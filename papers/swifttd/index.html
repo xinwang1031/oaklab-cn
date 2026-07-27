@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#196c3d">
+    <title>SwiftTD：一种快速且鲁棒的时序差分学习算法 · Oak Lab 中文站</title>
+    <link rel="icon" type="image/svg+xml" href="../../assets/favico.svg">
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+    <script defer src="../../vendor/katex/katex.min.js"></script>
+    <script defer src="../../vendor/katex/contrib/auto-render.min.js"
+      onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+    <style>
+      .paper-body { font-family: 'Source Serif 4', Georgia, serif; line-height: 1.85; max-width: 46rem; }
+      .paper-body h2 { font-size: 1.5rem; font-weight: 600; margin: 2.2rem 0 0.9rem; color: #196c3d; }
+      .paper-body h3 { font-size: 1.2rem; font-weight: 600; margin: 1.8rem 0 0.7rem; }
+      .paper-body h4 { font-size: 1.05rem; font-weight: 600; margin: 1.5rem 0 0.6rem; }
+      .paper-body p { margin: 0.9rem 0; text-align: justify; }
+      .paper-body figure { margin: 1.8rem 0; }
+      .paper-body figure img { max-width: 100%; border: 1px solid rgba(0,0,0,0.08); border-radius: 8px; background: #fff; }
+      .paper-body figcaption { font-size: 0.9rem; color: #555; margin-top: 0.55rem; line-height: 1.6; }
+      .paper-body table { border-collapse: collapse; margin: 1.4rem 0; font-size: 0.92rem; }
+      .paper-body th, .paper-body td { border: 1px solid rgba(0,0,0,0.15); padding: 0.4rem 0.7rem; }
+      .paper-body .abstract { background: rgba(25,108,61,0.06); border-left: 3px solid #196c3d; padding: 0.9rem 1.2rem; border-radius: 0 8px 8px 0; }
+      .paper-body .refs { font-size: 0.88rem; line-height: 1.6; }
+      .paper-body .refs li { margin: 0.45rem 0; }
+      .paper-body blockquote { border-left: 3px solid rgba(0,0,0,0.15); margin: 1.2rem 0; padding: 0.2rem 1.1rem; color: #444; }
+      .paper-body code { font-size: 0.9em; background: rgba(0,0,0,0.05); padding: 0.1em 0.35em; border-radius: 4px; }
+      .paper-body pre { background: rgba(0,0,0,0.05); padding: 0.9rem 1.1rem; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; line-height: 1.55; }
+      .translator-note { font-size: 0.85rem; color: #777; background: rgba(224,122,58,0.08); border-left: 3px solid #e07a3a; padding: 0.7rem 1.1rem; border-radius: 0 8px 8px 0; margin: 1.2rem 0; }
+      .footnote { font-size: 0.85rem; color: #666; border-top: 1px solid rgba(0,0,0,0.12); margin-top: 1.6rem; padding-top: 0.7rem; }
+    </style>
+  </head>
+  <body class="flex min-h-screen flex-col bg-fixed bg-background bg-radial from-white via-background-mid to-background-deep font-sans text-ink antialiased selection:bg-accent/15 selection:text-ink">
+    <main class="mx-auto w-full max-w-5xl flex-1 px-6 pt-8 pb-8 sm:px-10 sm:pt-10 sm:pb-10 lg:px-12 lg:pt-12 lg:pb-12">
+      <header class="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-8 sm:gap-y-4">
+        <a href="../../index.html" aria-label="Oak Lab" class="flex shrink-0 items-center rounded-sm py-0.5 outline-none">
+          <span class="font-serif text-3xl font-semibold text-ink">Oak Lab <span class="text-accent text-xl">中文站</span></span>
+        </a>
+        <nav class="flex shrink-0 items-center justify-end gap-4 self-end font-sans text-sm tracking-wide sm:gap-6 sm:self-auto" aria-label="Primary">
+          <a href="../../index.html" class="-my-1 py-1 text-ink-muted no-underline transition-colors hover:text-accent-orange">研究</a>
+          <a href="../../mission.html" class="-my-1 py-1 text-ink-muted no-underline transition-colors hover:text-accent-orange">使命</a>
+        </nav>
+      </header>
+
+      <article class="mt-12 flex flex-col gap-8 sm:mt-14 lg:mt-16">
+        <header class="emphasis-grid emphasis-grid--compact -mx-6 flex flex-col gap-4 px-6 sm:-mx-10 sm:px-10 lg:-mx-12 lg:px-12">
+          <a href="../../index.html" class="inline-flex w-fit items-center gap-1 rounded-sm font-sans text-sm tracking-wide text-ink-muted no-underline transition-colors hover:text-accent-orange">← 返回研究列表</a>
+          <h1 class="font-serif text-2xl font-medium leading-snug tracking-tight text-balance text-ink sm:text-3xl lg:text-4xl">SwiftTD：一种快速且鲁棒的时序差分学习算法</h1>
+          <p class="font-serif text-lg text-ink-muted sm:text-xl">SwiftTD: A Fast and Robust Algorithm for Temporal Difference Learning</p>
+          <p class="font-sans text-sm text-ink-muted">Khurram Javed, Arsalan Sharifnassab, Richard S. Sutton · Reinforcement Learning Journal / RLC 2024 · <a class="text-accent underline" href="https://rlj.cs.umass.edu/2024/papers/RLJ_RLC_2024_111.pdf" target="_blank" rel="noopener noreferrer">原文 PDF</a></p>
+        </header>
+
+        <div class="paper-body text-ink">
+          <div class="translator-note">本页为中文全文翻译，仅供个人学习研究使用。图表取自原论文。数学公式使用 KaTeX 本地渲染。作者单位：阿尔伯塔机器智能研究所（Amii），阿尔伯塔大学计算科学系，加拿大埃德蒙顿。</div>
+
+          <!-- ====== 正文从这里开始 ====== -->
+
+          <h2>摘要</h2>
+          <div class="abstract">
+            <p>学会做出时序预测是强化学习算法的关键组成部分。从在线数据流中学习预测的主流范式是时序差分（Temporal Difference，TD）学习。在本文中，我们提出了一种新的 TD 算法——SwiftTD——它能学到比现有算法更准确的预测。SwiftTD 将 True Online TD(λ) 与逐特征步长参数、步长优化、对资格迹向量更新量的一个上界、以及步长衰减结合在一起。逐特征步长参数与步长优化通过增大重要信号的步长参数、减小无关信号的步长参数来改进信用分配。对资格迹向量更新量的上界可以防止过度修正。步长衰减则在步长参数过大时将其减小。我们在 Atari 预测基准上对 SwiftTD 进行了评测，结果表明即使只用线性函数逼近，它也能学到准确的预测。我们进一步展示了 SwiftTD 在其超参数的很宽范围内都表现良好。最后，我们展示了 SwiftTD 可以用在神经网络的最后一层来提升其性能。</p>
+          </div>
+
+          <h2>1&ensp;用时序差分学习来学习预测</h2>
+          <p>能够学会预测未来的算法是有用的。预测未来对于合理的决策、规划和推理都不可或缺。想要采取最佳行动的智能体必须能够预测不同行动的价值。预测未来同时也是一种编码世界知识的方式。与需要真值标签的监督学习不同，预测可以完全从经验中学到，这使得预测性知识具有可扩展性。</p>
+          <p>学习预测性知识的一个常见难题是处理延迟反馈。许多预测——比如"两小时后会下雨吗？"——需要等到被预测的结果发生后才能获得真值。学习这类预测的朴素方法是存储智能体的经验并等待结果，但这种方法扩展性很差。另一种做法是使用时序差分（TD）学习和资格迹（eligibility trace）（Sutton, 1988）。</p>
+          <p>TD 学习是一种在线的、可扩展的预测性知识学习机制。它也是许多强化学习算法的关键组成模块，例如 Sarsa(λ)（Rummery &amp; Niranjan, 1994）、Q 学习（Watkins &amp; Dayan, 1992）、PPO（Schulman et al., 2017）以及 Actor-Critic（Konda &amp; Tsitsiklis, 1999）。改进 TD 学习有潜力改进所有这些算法。</p>
+          <p>现有的 TD 学习算法在增量式快速学习方面可能力不从心。使用现有算法时，我们被迫在以下三个都不令人满意的选项中做出选择。第一，我们可以用小步长参数进行长时间学习，这样学习稳定但缓慢。第二，我们可以尝试用大步长参数学习，这样可能学得更快，但有发散的风险。第三，我们可以用小步长参数学习，但把每个数据点用于多次更新（例如使用回放缓冲区）。第三种选择能实现样本高效且鲁棒的学习，也被流行的深度强化学习算法所采用（例如见 Mnih et al., 2015 和 Schulman et al., 2017）。然而，做多次更新在计算上是浪费的，并且在大世界（big worlds）中学习时会导致性能不佳（Javed &amp; Sutton, 2024）。此外，依赖多次更新进行学习会使智能体的反应变慢——反馈无法立即反映到预测和行为中。</p>
+
+          <figure>
+            <img src="./figs/fig1.png" alt="图 1">
+            <figcaption>图 1：True Online TD(λ) 与 SwiftTD 在 Atari 游戏上学习两小时游戏时间后所做出的预测。灰色虚线表示真值回报。SwiftTD 学到的预测明显比 True Online TD(λ) 准确得多。在某些游戏中——Pong、Pooyan——其预测近乎完美。即使在更困难的游戏中，如 SpaceInvaders，预测也能预见奖励的到来。</figcaption>
+          </figure>
+
+          <p>我们设计 SwiftTD 的目标是创造出第四种选择：一个能快速学习、不发散、且不需要多次更新就能从反馈中学习的 TD 学习器。这样的算法可以让学习器在经历数据流的同时进行学习，免去存储和回放数据的需要。</p>
+          <p>在两年多的时间里，我们发现了三个想法，将它们与 True Online TD(λ) 结合后实现了我们的目标。任何一个想法单独使用都不足以实现快速且鲁棒的学习；正是它们独特的组合才让 SwiftTD 表现出色。</p>
+          <p>这三个想法是：1）对逐特征步长参数进行步长优化；2）对资格迹向量的增量施加一个上界以防止过度修正；3）在步长参数过大时选择性地对其进行衰减的机制。在详细介绍这三个想法之前，我们先简要介绍这些想法所依托的两个算法的背景。</p>
+
+          <h2>2&ensp;背景</h2>
+          <p>SwiftTD 建立在两个已有算法之上——True Online TD(λ)（Van Seijen et al., 2016）和增量式 Delta-bar-Delta（Incremental Delta-bar Delta，IDBD）（Sutton, 1992）。True Online TD(λ) 使用 λ-回报作为学习的目标。</p>
+
+          <h3>2.1&ensp;λ-回报</h3>
+          <p>λ-回报是一种多步自举回报，它组合了所有 n 的 n 步回报。λ-回报定义为：</p>
+          $$ G_t^{\lambda} \overset{\text{def}}{=} (1-\lambda)\sum_{n=1}^{\infty} \lambda^{n-1} G_{t:t+n}, \tag{1} $$
+          <p>其中：</p>
+          $$ G_{t:t+n} \overset{\text{def}}{=} r_{t+1} + \gamma r_{t+2} + \cdots + \gamma^{n-1} r_{t+n} + \gamma^{n} v_{t+n}. \tag{2} $$
+          <p>这里 \(v_{t+n}\) 是智能体在时间步 \(t+n\) 对未来折扣奖励之和的估计。λ-回报的独特之处在于，资格迹提供了一种计算上高效的机制来从它学习。</p>
+          <p>使用 λ-回报学习的最简单算法是 TD(λ)（Sutton, 1988）。然而 TD(λ) 所做的权重更新并不与直接从 λ-回报学习的算法完全一致；只有当步长参数很小时，二者才是良好的近似。</p>
+
+          <h3>2.2&ensp;True Online TD(λ)</h3>
+          <p>True Online TD(λ) 修正了 TD(λ) 的近似误差，与不使用资格迹的在线 λ-回报算法（Online λ-return algorithm）（Sutton &amp; Barto, 2018）完全等价。Van Seijen 等人（2016）证明了在使用大步长参数学习时，True Online TD(λ) 的表现优于 TD(λ)。</p>
+          <p>在后面的章节中我们将展示，要想在大步长参数下实现鲁棒学习，使用 True Online TD(λ) 而非 TD(λ) 是至关重要的。</p>
+
+          <h3>2.3&ensp;增量式 Delta-bar-Delta（IDBD）</h3>
+          <p>IDBD 是一种为线性回归元学习逐特征步长参数的算法。它采用基于梯度的元学习，并使用前向视角微分（forward-view differentiation）（Williams &amp; Zipser, 1989）来增量式地近似梯度。直观地说，IDBD 会增大那些对未来样本泛化良好的特征的步长参数，并减小泛化不佳的特征的步长参数。</p>
+          <p>IDBD 与 RMSProp（Tieleman &amp; Hinton, 2012）、Adam（Kingma &amp; Ba, 2015）等流行的自适应步长算法有本质区别。Degris 等人（2024）指出，IDBD 在适配步长参数时做的是<em>步长优化</em>（step-size optimization），而 RMSProp（Tieleman &amp; Hinton, 2012）做的是<em>步长归一化</em>（step-size normalization）。他们用一个简单的问题阐明了这一区别：IDBD 会为了优化损失而适配步长参数，而 RMSProp 在适配步长参数时忽略了损失地形。</p>
+
+          <h2>3&ensp;时序预测问题的形式化</h2>
+          <p>我们的预测问题由观测和预测构成。智能体在时间步 \(t\) 感知到一个观测向量 \(\phi_t \in \mathbb{R}^n\)，并做出一个标量预测 \(v_t\)。评估预测的目标值由一个称为累积量（cumulant）的标量的未来取值求和得到。累积量可以是观测向量的任意一个标量分量。累积量的一个常见选择是奖励信号。</p>
+          <p>预测问题的性能用生命期误差（lifetime error）来衡量。令 \(r_t\)（\(\phi_t\) 的一个分量）为时间 \(t\) 的累积量。生命期误差定义为：</p>
+          $$ \text{Lifetime error}(T) = \frac{1}{T}\sum_{t=1}^{T}\left( v_t - \sum_{j=t+1}^{T} \gamma^{j-t-1} r_j \right)^2, \tag{3} $$
+          <p>其中 \(T\) 是智能体的生命期（lifetime），\(\gamma\) 是折扣因子。\(T\) 和 \(\gamma\) 是问题定义的一部分。生命期误差不仅刻画了智能体在学习结束时所找到的解的质量，也刻画了智能体找到该解的速度。</p>
+          <p>生命期误差这一指标不同于把数据划分为互不相交的训练集和测试集的流行范式。数据划分在离线学习场景中很重要，因为学习器可以访问完整的数据集；而在在线学习场景中则没有必要，因为智能体是根据其在获得真值之前做出的预测来评估的。</p>
+          <p>在介绍 SwiftTD 背后的三个想法之前，我们先在下一节介绍一个预测基准，用来解释这三个想法。</p>
+
+          <h2>4&ensp;Atari 预测基准</h2>
+          <p>Atari 预测基准（Atari Prediction Benchmark）（Javed et al., 2023）是一组预测问题。它建立在街机学习环境（Arcade Learning Environment，ALE）（Bellemare et al., 2013）之上，后者是一组 Atari 2600 游戏。在每个游戏中，玩家最多可采取 18 个离散动作，目标是最大化得分。Atari 预测基准通过使用取自 Chainer-RL 模型库（Fujita et al., 2021）的预训练 Rainbow-DQN（Hessel et al., 2018）策略来选择动作，从而由 ALE 构建预测问题。</p>
+          <p>要把 Atari 预测基准转化为第 3 节所定义的一组时序预测问题，我们需要为每个游戏指定观测向量、累积量、折扣因子 \(\gamma\) 以及智能体的生命期（\(T\)）。</p>
+          <p>我们通过对游戏帧做预处理并将其转换为二值向量来构造智能体的观测向量（详见下一小节）。我们通过对街机学习环境给出的奖励做预处理来生成累积量：来自 ALE 的正奖励将累积量置为 +1，负奖励将其置为 −1，奖励为零时累积量为零。所有游戏都使用 \(\gamma = 0.98\)。所有实验中，我们把生命期设为 210,000 步，按每秒 30 帧计算约相当于 2 小时的游戏时间。</p>
+
+          <h3>4.1&ensp;从游戏画面构造特征向量</h3>
+          <p>Atari 游戏帧是一个维度为 210 × 160 × 3 的张量，其每个分量是 [0, 255] 范围内的标量。</p>
+          <p>在预处理步骤中，我们首先把帧缩放到 105 × 80 × 3。然后对缩放后帧的三个通道中的每一个，通过对每个像素值做有损独热编码（one-hot coding），将其转换为一个 105 × 80 × 8 的张量：像素值 0 到 31 将第一个通道置 1、其余七个置 0；值 32 到 63 将第二个通道置 1、其余置 0；依此类推。图 2(a) 用一个简单例子演示了这一分箱（binning）过程，图 2(b) 展示了在游戏 Freeway 的一帧上应用分箱过程的结果。</p>
+          <p>分箱过程给出三个 105 × 80 × 8 的张量。我们把它们堆叠得到一个 105 × 80 × 24 的张量，再展平得到一个具有 201,600 个二值分量的向量。然后我们把上一步动作的独热编码（一个 18 维向量）和累积量拼接到这个长度为 201,600 的向量后面，得到最终具有 201,619 个分量的特征向量。</p>
+          <p>除第 7 节外，所有实验都使用带有上述预处理的 Atari 预测基准来比较不同算法；第 7 节中我们改用一个卷积网络把 105 × 80 × 24 的张量变换为向量。</p>
+
+          <figure>
+            <img src="./figs/fig2.png" alt="图 2">
+            <figcaption>图 2：(a) 用一个 3 × 3 图像演示分箱步骤的简化示例。我们通过把像素值分箱到两个通道，将图像转换为二值张量：像素值 0 到 127 分入第一个通道，128 到 255 分入第二个通道。(b) 在游戏 Freeway 的真实一帧上应用分箱过程。在我们的实验中，智能体从分箱过程生成的二值特征中学习。</figcaption>
+          </figure>
+
+          <h2>5&ensp;实现快速且鲁棒 TD 学习的三个想法</h2>
+          <p>SwiftTD 是三个想法的组合——对逐特征步长参数的步长优化、对资格迹向量更新量的上界、以及对逐特征步长参数的步长衰减。在接下来的小节中，我们分别介绍每个想法，然后在下一节把它们组合起来构成 SwiftTD。</p>
+          <p>我们算法中的每个智能体由权重向量 \(w \in \mathbb{R}^n\) 参数化，并通过特征与权重的线性组合做出预测：</p>
+          $$ v_t = \sum_{i=1}^{n} w_{t-1}[i]\,\phi_t[i], \tag{4} $$
+          <p>其中 \(\phi_t[i]\) 是 \(\phi_t\) 的第 \(i\) 个分量。权重向量的时间下标是 \(t-1\)，因为预测是在权重向量使用 \(\phi_t\) 更新之前做出的。</p>
+
+          <h3>5.1&ensp;想法 1：带步长优化的 TD 学习</h3>
+          <p>我们"在单次更新中快速学习"这一目标的直接推论是：必须对参数做大幅更新。同时，"鲁棒"这一要求的推论是：不能对与含噪或无关特征相关联的权重做大幅更新。如果我们局限于使用标量步长参数，这两个要求是相互冲突的。然而，如果允许智能体对不同权重使用不同的步长参数，两个要求就可以同时满足。</p>
+          <p>一旦决定对不同权重使用不同的步长参数，下一个重要问题就是如何设定这些参数。由于智能体可能有数百万个权重，我们不再能手工设定它们。一个可行的选择是从经验中学习步长参数。</p>
+          <p>使用可学习的逐特征步长参数正是 SwiftTD 背后的第一个关键想法。为了学习它们，我们用向量 \(\beta \in \mathbb{R}^n\) 来参数化步长参数，并在权重更新中使用 \(\alpha[i] = e^{\beta[i]}\)。</p>
+          <p>我们可以按如下方式更新来学习步长参数 \(\beta[i]\)：</p>
+          $$ \beta_t[i] = \beta_{t-1}[i] - \frac{\theta}{e^{\beta[i]}}\,\frac{\partial \left( v_t - G_t^{\lambda} \right)^2}{\partial \beta[i]}, \tag{5} $$
+          <p>其中 \(\frac{\theta}{e^{\beta[i]}}\) 是元步长参数（meta-step-size parameter）<sup>1</sup>。</p>
+          <p>精确计算元梯度的计算代价很高。我们转而使用与 IDBD 类似的元梯度近似。带步长优化的 TD(λ) 与带步长优化的 True Online TD(λ) 的推导和伪代码见附录 A。</p>
+
+          <h4>5.1.1&ensp;相关工作</h4>
+          <p>我们并不是第一个提出把步长优化用于 TD 学习的人。此前已有三项工作尝试把 IDBD 推广到 TD 学习。</p>
+          <p>其中两项——Thill（2015）和 Kearney 等人（2018）——对元梯度的估计是错误的。Thill（2015）在推导元梯度的更新规则时出了错。Kearney 等人（2018）正确地推导了元梯度，但即使在用 TD(λ) 学习时也使用了 TD(0) 目标来计算元梯度。这种不一致是有问题的，可能无法正确地增大特征的步长参数（Javed, 2024）。</p>
+          <p>Young 等人（2019）正确地把 IDBD 推广到了 TD(λ)。在开发出 SwiftTD 之后我们发现，我们对 IDBD 到 TD(λ) 的推广与 Young 等人（2019）的完全相同。而我们把 IDBD 推广到 True Online TD(λ) 则是本文的新贡献。</p>
+
+          <h4>5.1.2&ensp;实验与结果：步长优化对生命期误差的影响</h4>
+          <p>带步长优化的 TD 学习有两个关键超参数——元步长参数（\(\theta\)）和步长参数的初始值（\(\alpha^{init}\)）。为了理解步长优化的用处，我们测量这些算法的生命期误差随 \(\theta\) 和 \(\alpha^{init}\) 的变化。我们使用 Atari 预测基准中的 Pong 环境。</p>
+          <p>我们在游戏 Pong 上对 \(\alpha^{init}\) 和 \(\theta\) 各取 55 个值运行两种算法。两个参数都取自集合 \(\{0.7^x \mid x \in \{0, 1, \cdots, 54\}\}\)，总共 3025 组实验。我们把所有结果画在图 3 的单张二维图中，其中 x 轴是元步长参数，y 轴是步长参数的初始值，颜色代表生命期误差。</p>
+
+          <figure>
+            <img src="./figs/fig3.png" alt="图 3">
+            <figcaption>图 3：步长优化对 TD(λ) 和 True Online TD(λ) 生命期误差的影响，横纵轴分别为不同的初始步长参数值（\(\alpha^{init}\)）和元步长参数（\(\theta\)）。所有大于 0.5 的有限误差被截断到 0.5。生命期误差发散的点用斜线表示。增大元步长在一定范围内改善了两种算法的性能。这表明对逐特征步长参数做步长优化有助于提升 TD 学习的性能。</figcaption>
+          </figure>
+
+          <p>在 Pong 上，随着元步长参数从 \(10^{-8}\) 增大到 \(10^{-2}\)，两种算法的性能都在提升；当元步长超过 \(10^{-2}\) 时算法发散。在 \(\alpha^{init}\) 处于 \(10^{-8}\) 到 \(10^{-5}\) 的范围内，这一趋势都成立。当 \(\alpha^{init}\) 大于 \(10^{-4}\) 时算法同样发散。</p>
+          <p>这项敏感性分析的三个主要结论是：1）步长优化有助于达到更低的误差；2）当超参数选择不当时，带步长优化的 TD 学习可能发散；3）TD(λ) 与 True Online TD(λ) 在结合步长优化后表现相近。</p>
+          <p>在某些 \(\theta\) 和 \(\alpha^{init}\) 取值下发散是一个严重的问题。在 Pong 上表现好的超参数未必在其他问题上也表现好。我们需要一种能防止发散的机制。</p>
+
+          <h3>5.2&ensp;想法 2：带过冲界的 TD 学习</h3>
+          <p>带步长优化的 TD 学习的首要问题是：如果步长参数初始化得太大，学习器会发散。此外，即便步长参数的初始值很小，如果元步长参数太大，元学习更新最终也可能使步长参数变得过大。为了解决发散问题，我们引入了一个对资格迹向量更新量的上界，称为过冲界（overshoot bound）。</p>
+          <p>我们把一次更新的修正比（correction ratio）定义为衡量更新之后预测与目标接近程度的量。令 \(y^*_t\) 为时间 \(t\) 处预测的目标。对线性学习器而言，一次权重更新的修正比是更新后误差被消除的比例。更精确地，我们把它定义为：</p>
+          $$ \tau_t = \frac{\left(y^*_t - \sum_{i=1}^{n} w_{t-1}[i]\phi_t[i]\right) - \left(y^*_t - \sum_{i=1}^{n} w_{t'}[i]\phi_t[i]\right)}{\left(y^*_t - \sum_{i=1}^{n} w_{t-1}[i]\phi_t[i]\right)}, \tag{6} $$
+          <p>其中 \(w_{t'}\) 是更新后的权重向量。对于使用逐分量步长参数 \(\alpha_t\) 的线性回归，修正比可以简化为：</p>
+          $$ \tau_t = \sum_i \alpha_t[i]\,\phi_t[i]^2. \tag{7} $$
+          <p>修正比为 1.0 意味着预测已变为目标值；修正比为 0.5 意味着预测变到了旧预测与目标之间的中点。</p>
+          <p>如果我们能把每次更新的修正比限制在不超过 1，就能保证使用更新后权重做出的预测不会越过（overshoot）目标。这正是过冲界背后的想法。这一想法并不新颖：Mahmood 等人（2012）曾为线性回归提出过类似的界。我们的贡献是给出了在 TD 学习中实现这一界的机制。把这个界应用到 TD 学习有两个挑战：1）处理延迟的目标；2）处理目标也依赖于智能体权重这一事实。</p>
+          <p>对于第一个挑战，我们注意到 True Online TD(λ) 与一个不使用延迟目标的学习器（在线 λ-回报算法）完全等价，这使得把该界应用于 True Online TD(λ) 成为可能。应用这个界时必须小心：不能在参数更新的时刻施加，而必须在向资格迹向量添加增量时施加，如算法 6 所示。</p>
+          <p>对于第二个挑战，我们通过忽略权重对目标的影响（即半梯度假设）来解决。这样做是合理的，因为 TD 学习的目标不是最小化误差，而是通过让预测匹配目标来把信用传播给正确的特征。True Online TD(λ) 与 TD(λ) 的过冲界的伪代码和推导见附录 B。</p>
+
+          <h4>5.2.1&ensp;相关工作</h4>
+          <p>Dabney 与 Barto（2012）曾尝试对 TD 学习的修正比施加上界。他们的界没有采用半梯度假设，并且使用单步自举目标而非 λ-回报目标。我们试验了他们的界，发现它并不能解决发散问题。当相邻时间步的特征高度相关时，他们的界可能允许智能体的权重发生任意大的变化。</p>
+
+          <h4>5.2.2&ensp;实验与结果：过冲界对生命期误差的影响</h4>
+          <p>我们按算法 4 和算法 6 实现了该界，并在图 4 中绘制了两种算法在 Atari 预测基准中随机选取的一部分游戏上生命期误差随 \(\alpha\) 的变化。</p>
+
+          <figure>
+            <img src="./figs/fig4.png" alt="图 4">
+            <figcaption>图 4：\(\alpha\) 对带过冲界的 TD(λ) 与带过冲界的 True Online TD(λ) 生命期误差的影响。该界对 TD(λ) 并不成功：在多个游戏上，大步长参数下生命期误差发散。相反，带过冲界的 True Online TD(λ) 在任何游戏上都没有发散，即使在非常大的步长参数下表现也还不错。</figcaption>
+          </figure>
+
+          <p>带过冲界的 True Online TD(λ) 在任何 \(\alpha\) 值下都没有发散。而且该界并不保守：在最优的 \(\alpha\) 处它不改变性能，只有当 \(\alpha\) 大于最优值时才开始起作用。另一方面，带过冲界的 TD(λ) 在一些游戏上表现很差（例如 Frostbite、Kangaroo 和 Breakout），并在一些游戏上发散（例如 VideoPinball、DemonAttack 和 Battlezone）。</p>
+          <p>虽然过冲界能防止发散，但它被触发本身就表明步长参数太大了。我们可以把这个界与步长优化结合，寄希望于步长优化在步长参数过大时将其减小。然而，施加这个界的方式不是可微操作，基于梯度的步长优化无法应用于它。我们的第三个关键想法是：每当该界被触发时，就强制减小步长参数。我们把这个想法称为步长衰减（step-size decay）。</p>
+
+          <h3>5.3&ensp;想法 3：带过冲界与步长衰减的 TD 学习</h3>
+          <p>如果我们知道步长参数太大了，就不必依赖元梯度去适配它们，直接减小它们即可。</p>
+          <p>在机制上，步长衰减很容易实现。令 \(\alpha_t\) 为时间 \(t\) 的步长参数。在每个因过度修正比大于 1 而使界处于激活状态的时间步，我们按如下方式更新步长参数：</p>
+          $$ \alpha_{t+1}[i] = \alpha_t[i]\,\epsilon^{\phi_t[i]^2}, \tag{8} $$
+          <p>其中 \(\epsilon\) 是一个称为衰减率（decay rate）的超参数，其合理的取值是 0.99。注意我们并不是对所有特征都衰减步长参数，而是按特征值的平方成比例地进行衰减。带步长衰减的 True Online TD(λ) 的伪代码见算法 7。</p>
+
+          <h4>5.3.1&ensp;相关工作</h4>
+          <p>步长衰减的想法与 Ghiassian（2022）提出的 Step-size Ratchet 算法在精神上相似，但在三个重要方面有所不同。第一，Step-size Ratchet 为满足其界会突然地衰减步长参数，而不是缓慢地衰减。第二，它使用单步自举目标而非 λ-回报来计算过度修正比。第三，它使用标量步长参数，不会按各步长参数对过度修正比的贡献成比例地衰减它们。</p>
+
+          <figure>
+            <img src="./figs/alg1.png" alt="算法 1：SwiftTD">
+            <figcaption>算法 1：SwiftTD。带默认值的参数：\(\epsilon=0.99,\ \eta=0.1,\ \eta^{min}=e^{-15},\ \alpha^{init}=10^{-7},\ \lambda,\ \gamma,\ \theta\)。初始化：\(w, h^{old}, h^{temp}, z^{\delta}, p, h, z, \bar z \leftarrow 0 \in \mathbb{R}^n\)；\((v^{\delta}, v^{old}) = (0,0)\)；\(\beta \leftarrow \ln(\alpha^{init}) \in \mathbb{R}^n\)。粉色行实现步长优化，蓝色行实现过冲界，紫色行实现步长衰减，橙色行实现步长参数的裁剪；其余黑色行与 True Online TD(λ) 相同。</figcaption>
+          </figure>
+
+          <h2>6&ensp;SwiftTD：组合三个想法实现快速且鲁棒的学习</h2>
+          <p>在分别解释了三个想法之后，我们把它们组合成一个统一的算法，称为 SwiftTD。我们还做了两处额外的改动。第一，我们通过引入一个新超参数 \(\eta\) 来推广过冲界的思想：在 SwiftTD 中，过冲界在修正比大于 \(\eta\)（而非 1）时被触发。\(\eta\) 的一个合理默认值是 0.1。第二，在每一步，我们把每个步长参数裁剪（clip）到区间 \([\ln(\eta^{min}), \ln(\eta)]\) 内。</p>
+          <p>算法 1 是 SwiftTD 的伪代码。粉色的行实现步长优化，蓝色的行实现过冲界，紫色的行实现步长衰减，橙色的行实现步长参数的裁剪。其余黑色的行与 True Online TD(λ) 相同。</p>
+          <p>直观地说，SwiftTD 增大相关特征的步长参数、减小无关特征的步长参数。如果步长参数变得过大，它用过冲界防止糟糕的更新，同时按各步长参数对修正比的贡献成比例地衰减它们。</p>
+          <p>为了证明 SwiftTD 的有效性，我们在 Pong 上对 \(\alpha^{init}\) 和 \(\theta\) 做了超参数敏感性分析，结果见图 5。最右边的图使用了 \(\eta = 0.1\) 和 \(\epsilon = 0.999\)。SwiftTD 不仅对所有 \(\alpha^{init}\) 与 \(\theta\) 的组合都保持稳定，而且在几乎所有组合下表现都还不错。相反，去掉步长衰减的 SwiftTD 在初始步长参数或元步长参数过大时表现较差。图 5 也表明，SwiftTD 强大而鲁棒的性能需要全部三个想法。</p>
+
+          <figure>
+            <img src="./figs/fig5.png" alt="图 5">
+            <figcaption>图 5：SwiftTD 在 Pong 上对不同 \(\alpha^{init}\) 和 \(\theta\) 的性能。这里 SwiftTD 使用 \(\eta=0.1\)、\(\epsilon=0.999\)。它在任何 \(\alpha^{init}\) 与 \(\theta\) 的组合下都没有发散，且在几乎所有组合下表现都还不错。去掉步长衰减的 SwiftTD 同样没有发散，但在元步长参数和初始步长参数较大时表现不佳。</figcaption>
+          </figure>
+
+          <h3>6.1&ensp;超参数调优与所有游戏上的结果</h3>
+          <p>我们在所有 Atari 游戏上比较了 SwiftTD 与 True Online TD(λ)。对两种算法，我们都对其全部超参数做了扫描。由于 SwiftTD 的超参数比 True Online TD(λ) 多，为了公平比较，我们对其超参数做了更粗粒度的搜索。超参数扫描的细节见附录 D。</p>
+          <p>我们为每个 Atari 游戏单独调优所有超参数，并报告每个游戏在最佳超参数设置下的结果。另一种做法是在一部分游戏上调优超参数，然后对所有游戏使用相同的超参数。两种做法各有利弊。我们验证了无论采用哪种方式，结果在定性上都不会改变。</p>
+
+          <figure>
+            <img src="./figs/fig6.png" alt="图 6">
+            <figcaption>图 6：八个游戏的学习曲线。y 轴为生命期误差，x 轴为生命期。在所有游戏中，对于几乎所有生命期参数取值，SwiftTD 的生命期误差都低于 True Online TD(λ)。</figcaption>
+          </figure>
+
+          <p>我们在图 6 中绘制了八个游戏各自的学习曲线。每张图中 y 轴为生命期误差，x 轴为生命期。在图 6 的八个游戏中的每一个上，对于几乎所有生命期参数取值，SwiftTD 的生命期误差都更小。</p>
+          <p>我们在图 1 中把两种方法在四个游戏最后 3,000 步做出的预测可视化。灰色虚线是从各时间步出发的回报。SwiftTD 学到的预测明显更准确。在某些游戏——Atlantis、Pooyan——上，True Online TD(λ) 在所有超参数设置下都彻底失败，而 SwiftTD 学到了准确的预测。</p>
+          <p>我们还在所有游戏上比较了 SwiftTD 与 True Online TD(λ) 的性能。为了便于可视化，我们把两种方法的生命期误差都除以 True Online TD(λ) 所取得的生命期误差。除完之后，True Online TD(λ) 的归一化误差为 1。所有误差的可视化见图 7。SwiftTD 在所有游戏上的表现与 True Online TD(λ) 持平或更好；在一些游戏上，SwiftTD 的误差要低一个数量级。</p>
+
+          <figure>
+            <img src="./figs/fig7.png" alt="图 7">
+            <figcaption>图 7：SwiftTD 相对 True Online TD(λ) 在 Atari 预测基准上的相对生命期误差。SwiftTD 在几乎所有游戏上都取得了比 True Online TD(λ) 更低的生命期误差。</figcaption>
+          </figure>
+
+          <p>总体而言，SwiftTD 在 Atari 预测基准上表现优于 True Online TD(λ)，看起来实现了我们对快速且鲁棒的 TD 学习的目标。</p>
+
+          <h2>7&ensp;把 SwiftTD 与神经网络结合</h2>
+          <p>到目前为止，我们比较的都是线性学习器。在本节中，我们分享一种把 SwiftTD 与神经网络结合的方式。</p>
+          <p>我们不再使用前面描述的预处理，而是把 SwiftTD 与一个单层卷积神经网络结合使用。我们在分箱过程给出的三个张量堆叠得到的 105 × 80 × 24 张量上施加一个卷积层。卷积层有 25 个尺寸为 3 × 3 × 24 的卷积核，核权重从 \(\mathcal{U}(-1, 1)\) 中采样初始化。</p>
+          <p>我们以步幅 2 把所有卷积核应用到输入张量上。卷积层的输出是一个 52 × 40 × 25 的张量。我们把输出通过 ReLU 激活函数（Fukushima, 1969），再把张量展平得到一个 52,000 维的向量。该向量与一个权重向量线性组合来做出预测。</p>
+          <p>把 SwiftTD 应用到神经网络的主要挑战在于 SwiftTD 是为线性学习器设计的。我们绕过这一限制的方式是：只把 SwiftTD 应用于网络的最后一层，卷积核的权重则用 TD(λ) 更新，类似于 Tesauro（1995）。作为基线，我们在最后一层使用 True Online TD(λ)。卷积核权重的步长参数与最后一层学习器的超参数是独立调优的。</p>
+          <p>带 SwiftTD 与带 True Online TD(λ) 的卷积网络的结果见图 8。与线性情形类似，SwiftTD 在几乎所有游戏中都有帮助。卷积神经网络的结果表明：只需把现有深度强化学习系统最后一层的权重改用 SwiftTD，就有可能提升其性能。</p>
+
+          <figure>
+            <img src="./figs/fig8.png" alt="图 8">
+            <figcaption>图 8：卷积网络在 Atari 预测基准上的性能比较。即使与神经网络结合，SwiftTD 也显著优于 True Online TD(λ)。置信区间为均值 ± 两倍标准误，由 15 次运行计算得到。</figcaption>
+          </figure>
+
+          <h2>8&ensp;结论与未来工作</h2>
+          <p>SwiftTD 有潜力成为从在线数据流中学习预测的首选算法；它开启了计算高效的少样本学习（few-shot learning）的可能性。把 SwiftTD 与 RNN 的高效学习算法（Menick et al., 2021; Javed et al., 2023）结合，是从在线数据流进行免回放状态构建（replay-free state construction）的一个特别有前景的方向。</p>
+
+          <h2>致谢</h2>
+          <p>我们感谢阿尔伯塔机器智能研究所（Amii）和 NSERC 对本研究的资助，感谢加拿大数字研究联盟（The Digital Research Alliance of Canada）提供计算资源。我们也感谢匿名审稿人以有益的反馈帮助改进了本文。</p>
+
+          <div class="footnote">
+            <p><sup>1</sup> 我们用 \(e^{\beta[i]}\) 对 \(\theta\) 进行归一化，因为误差关于 \(\beta[i]\) 的元梯度的尺度正比于 \(e^{\beta[i]}\)。</p>
+          </div>
+
+          <h2>附录 A&ensp;TD 学习的步长优化</h2>
+          <p>本节中，我们为 TD(λ) 和 True Online TD(λ) 推导高效且近似的步长优化算法。</p>
+
+          <h3>A.1&ensp;TD(λ) 的步长优化</h3>
+          <p>TD(λ) 使用 λ-回报作为目标。时间步 \(t\) 的 λ-回报定义为：</p>
+          $$ G_t^{\lambda} = (1-\lambda)\sum_{n=1}^{\infty}\lambda^{n-1}G_{t:t+n}. \tag{9} $$
+          <p>步长参数被参数化为一个向量 \(\beta \in \mathbb{R}^n\)，第 \(i\) 个步长参数为 \(e^{\beta[i]}\)。TD(λ) 对第 \(i\) 个权重的更新为：</p>
+          $$ w_t[i] = w_{t-1}[i] + \delta_t z_{t-1}[i], \tag{10} $$
+          <p>其中 \(z_t[i]\) 按如下方式更新：</p>
+          $$ z_t[i] = \gamma\lambda z_{t-1}[i] + e^{\beta_t[i]}\phi_t[i]. \tag{11} $$
+          <p>时间步 \(t\) 的预测可以用更新前或更新后的权重向量（即 \(w_{t-1}\) 或 \(w_t\)）做出，两者在更新的不同部分都会用到。为了区分二者，我们定义 \(v_{t_1,t_2}\) 为：</p>
+          $$ v_{t_1,t_2} \overset{\text{def}}{=} \sum_{i=1}^{n} w_{t_1}[i]\,\phi_{t_2}[i]. \tag{12} $$
+          <p>步长优化的目标是最小化预测与 λ-回报之间的平方误差之和。为了更新步长参数，我们可以使用平方误差和的元梯度。该元梯度为：</p>
+          $$ \frac{\partial \mathcal{L}(t)}{\partial \beta[i]} = \frac{\partial}{\partial \beta[i]}\frac{(G_t^{\lambda}-v_{t-1,t})^2}{2} = (G_t^{\lambda}-v_{t-1,t})\frac{\partial v_{t-1,t}}{\partial \beta[i]} \tag{13} $$
+          $$ = (G_t^{\lambda}-v_{t-1,t})\frac{\partial}{\partial \beta[i]}\sum_{j=1}^{n} w_{t-1}[j]\phi_t[j] \tag{14} $$
+          $$ = (G_t^{\lambda}-v_{t-1,t})\sum_{j=1}^{n}\phi_t[j]\frac{\partial w_{t-1}[j]}{\partial \beta[i]}. \tag{15} $$
+          <p>与 IDBD 的作者类似，我们假设 \(\beta[i]\) 对 \(w[j]\)（\(j \neq i\)）的间接影响可以忽略。直观上，这个近似是合理的，因为改变 \(e^{\beta[i]}\) 主要影响 \(w[i]\)。关于该近似的更详细讨论见 Javed 等人（2021）。使用这个近似我们得到：</p>
+          $$ (G_t^{\lambda}-v_{t-1,t})\sum_{j=1}^{n}\phi_t[j]\frac{\partial w_{t-1}[j]}{\partial \beta[i]} \approx (G_t^{\lambda}-v_{t-1,t})\,\phi_t[i]\frac{\partial w_{t-1}[i]}{\partial \beta[i]}, \tag{16} $$
+          <p>其中 \(\delta_t\) 定义为：</p>
+          $$ \delta_t \overset{\text{def}}{=} r_t + \gamma v_{t-1,t} - v_{t-1,t-1}. \tag{17} $$
+          <p>我们把 \(\frac{\partial w_t[i]}{\partial \beta[i]}\) 记为 \(h_t[i]\)。\(h_t[i]\) 可以递归地计算：</p>
+          $$ h_t[i] = \frac{\partial w_t[i]}{\partial \beta[i]} = \frac{\partial w_{t-1}[i]}{\partial \beta[i]} + \frac{\partial(\delta_t z_{t-1}[i])}{\partial \beta[i]} = h_{t-1}[i] + z_{t-1}[i]\frac{\partial \delta_t}{\partial \beta[i]} + \delta_t\frac{\partial z_{t-1}[i]}{\partial \beta[i]}. \tag{18} $$
+          <p>梯度 \(\frac{\partial \delta_t}{\partial \beta[i]}\) 可以用与 IDBD 相同的近似计算：</p>
+          $$ \frac{\partial \delta_t}{\partial \beta[i]} = \frac{\partial\left(r_t + \gamma\sum_{j=1}^{n} w_{t-1}[j]\phi_t[j] - \sum_{j=1}^{n} w_{t-1}[j]\phi_{t-1}[j]\right)}{\partial \beta[i]} \approx -h_{t-1}[i]\,\phi_{t-1}[i]. \tag{19} $$
+          <p>最后，我们把 \(\bar z_t[i]\) 定义为 \(\frac{\partial z_t[i]}{\partial \beta[i]}\)。于是：</p>
+          $$ \bar z_t[i] = \frac{\partial}{\partial \beta[i]}\left(\gamma\lambda z_{t-1}[i] + e^{\beta_t[i]}\phi_t[i]\right) = \gamma\lambda\bar z_{t-1}[i] + e^{\beta_t[i]}\phi_t[i] = z_t[i]. \tag{20} $$
+          <p>最终的 \(h_t[i]\) 更新为：</p>
+          $$ h_t[i] \approx h_{t-1}[i] - z_{t-1}[i]h_{t-1}[i]\phi_{t-1}[i] + \delta_t z_{t-1}[i] = h_{t-1}[i]\left(1 - z_{t-1}[i]\phi_{t-1}[i]\right) + \delta_t z_{t-1}[i]. \tag{21} $$
+          <p>由式 (15) 可见，我们仍需计算 \((G_t^{\lambda}-v_{t-1,t})\)。这不成问题，因为它可以写成 TD 误差之和：</p>
+          $$ G_t^{\lambda}-v_{t-1,t} = \sum_{j=t+1}^{\infty}(\gamma\lambda)^{j-t-1}\delta_j. \tag{22} $$
+          <p>\(\beta[i]\) 的最终更新为：</p>
+          $$ \frac{\partial \mathcal{L}(t)}{\partial \beta[i]} = \left(\sum_{j=t+1}^{\infty}(\gamma\lambda)^{j-t-1}\delta_j\right)h_{t-1}[i]\phi_t[i] = h_{t-1}[i]\phi_t[i]\delta_{t+1} + \gamma\lambda\, h_{t-1}[i]\phi_t[i]\delta_{t+2} + \gamma^2\lambda^2 h_{t-1}[i]\phi_t[i]\delta_{t+3} + \cdots. \tag{23} $$
+          <p>这个更新涉及未来的项，但可以很容易地用资格迹在线完成：把 \(h_{t-1}[i]\phi_t[i]\) 累积到一条每步以 \(\lambda\gamma\) 衰减的迹中，并随时间逐步施加更新，如算法 2 所示。</p>
+
+          <figure>
+            <img src="./figs/alg2.png" alt="算法 2">
+            <figcaption>算法 2：带步长优化的 TD(λ)。</figcaption>
+          </figure>
+
+          <h3>A.2&ensp;True Online TD(λ) 的步长优化</h3>
+          <p>True Online TD(λ) 是一个更复杂的算法，其元梯度的更新也更繁琐。我们把 \(\delta'_t\) 定义为：</p>
+          $$ \delta'_t \overset{\text{def}}{=} r_t + \gamma v_{t-1,t} - v_{t-2,t-1}. \tag{24} $$
+          <p>True Online TD(λ)（Van Seijen et al., 2016）的权重更新为：</p>
+          $$ w_t[i] = w_{t-1}[i] + \delta'_t z_{t-1}[i] - e^{\beta_{t-1}[i]}\left(v_{t-1,t-1} - v_{t-2,t-1}\right)\phi_{t-1}[i], \tag{25} $$
+          <p>其中 \(z_t[i]\) 按如下方式更新：</p>
+          $$ z_t[i] = \gamma\lambda z_{t-1}[i] + e^{\beta_t[i]}\phi_t[i] - e^{\beta_t[i]}\phi_t[i]\,T_t. \tag{26} $$
+          <p>项 \(T_t\) 定义为：</p>
+          $$ T_t \overset{\text{def}}{=} \gamma\lambda\sum_{i=1}^{n} z_{t-1}[i]\phi_t[i]. \tag{27} $$
+          <p>我们把 \(\frac{\partial w_t[i]}{\partial \beta[i]}\) 记为 \(h_t[i]\)。于是可以递归地展开 \(h_t[i]\)：</p>
+          $$ \begin{aligned} h_t[i] &= \frac{\partial w_t[i]}{\partial \beta[i]} = \frac{\partial w_{t-1}[i]}{\partial \beta[i]} + \frac{\partial(\delta'_t z_{t-1}[i])}{\partial \beta[i]} - \phi_{t-1}[i]\frac{\partial\left(e^{\beta_{t-1}[i]}(v_{t-1,t-1}-v_{t-2,t-1})\right)}{\partial \beta[i]} \\ &= h_{t-1}[i] + z_{t-1}[i]\frac{\partial \delta'_t}{\partial \beta[i]} + \delta'_t\frac{\partial z_{t-1}[i]}{\partial \beta[i]} - \phi_{t-1}[i]e^{\beta_{t-1}[i]}\frac{\partial(v_{t-1,t-1}-v_{t-2,t-1})}{\partial \beta[i]} \\ &\quad - \phi_{t-1}[i]\left(v_{t-1,t-1}-v_{t-2,t-1}\right)e^{\beta_{t-1}[i]}. \end{aligned} \tag{28} $$
+          <p>再次使用 IDBD 近似，可以把梯度简化为：</p>
+          $$ \begin{aligned} h_t[i] &\approx h_{t-1}[i] + z_{t-1}[i]\frac{\partial \delta'_t}{\partial \beta[i]} + \delta'_t\frac{\partial z_{t-1}[i]}{\partial \beta[i]} - \phi_{t-1}[i]e^{\beta_{t-1}[i]}\left(h_{t-1}[i]\phi_{t-1}[i] - h_{t-2}[i]\phi_{t-1}[i]\right) \\ &\quad - \phi_{t-1}[i]\left(v_{t-1,t-1}-v_{t-2,t-1}\right)e^{\beta_{t-1}[i]}. \end{aligned} \tag{29} $$
+          <p>梯度 \(\frac{\partial \delta'_t}{\partial \beta[i]}\) 可以用与 IDBD 相同的近似计算：</p>
+          $$ \frac{\partial \delta'_t}{\partial \beta[i]} = \frac{\partial\left(r_t + \gamma\sum_{j=1}^{n} w_{t-1}[j]\phi_t[j] - \sum_{j=1}^{n} w_{t-2}[j]\phi_{t-1}[j]\right)}{\partial \beta[i]} \approx -h_{t-2}[i]\,\phi_{t-1}[i]. \tag{30} $$
+          <p>最后，把 \(\bar z_t[i]\) 定义为 \(\frac{\partial z_t[i]}{\partial \beta[i]}\)。于是：</p>
+          $$ \begin{aligned} \bar z_t[i] &= \frac{\partial}{\partial \beta[i]}\left(\gamma\lambda z_{t-1}[i] + e^{\beta_t[i]}\phi_t[i] - e^{\beta_t[i]}\phi_t[i]T_t\right) \\ &= \gamma\lambda\bar z_{t-1}[i] + e^{\beta_t[i]}\phi_t[i] - e^{\beta_t[i]}\phi_t[i]T_t - e^{\beta_t[i]}\phi_t[i]\frac{\partial T_t}{\partial \beta[i]} \\ &\approx \gamma\lambda\bar z_{t-1}[i] + e^{\beta_t[i]}\phi_t[i] - e^{\beta_t[i]}\phi_t[i]T_t - \gamma\lambda e^{\beta_t[i]}\phi_t[i]^2\bar z_{t-1}[i] \\ &= \gamma\lambda\bar z_{t-1}[i] + e^{\beta_t[i]}\phi_t[i]\left(1 - T_t - \gamma\lambda\phi_t[i]\bar z_{t-1}[i]\right). \end{aligned} \tag{31} $$
+          <p>最终的 \(h_t[i]\) 更新为：</p>
+          $$ \begin{aligned} h_t[i] &\approx h_{t-1}[i] - z_{t-1}[i]h_{t-2}[i]\phi_{t-1}[i] + \delta'_t\bar z_{t-1}[i] - \phi_{t-1}[i]e^{\beta_{t-1}[i]}\left(h_{t-1}[i]\phi_{t-1}[i] - h_{t-2}[i]\phi_{t-1}[i]\right) \\ &\quad - \phi_{t-1}[i]\left(v_{t-1,t-1}-v_{t-2,t-1}\right)e^{\beta_{t-1}[i]} \\ &= h_{t-1}[i] - h_{t-2}[i]\phi_{t-1}[i]\left(z_{t-1}[i] - e^{\beta_{t-1}[i]}\phi_{t-1}[i]\right) + \delta'_t\bar z_{t-1}[i] - \phi_{t-1}[i]e^{\beta_{t-1}[i]}h_{t-1}[i]\phi_{t-1}[i] \\ &\quad - \phi_{t-1}[i]\left(v_{t-1,t-1}-v_{t-2,t-1}\right)e^{\beta_{t-1}[i]}. \end{aligned} \tag{32} $$
+          <p>其余推导与带步长优化的 TD(λ) 相同。带步长优化的 True Online TD(λ) 的伪代码见算法 3。</p>
+
+          <figure>
+            <img src="./figs/alg3.png" alt="算法 3">
+            <figcaption>算法 3：带步长优化的 True Online TD(λ)。</figcaption>
+          </figure>
+
+          <h2>附录 B&ensp;过冲界的推导</h2>
+          <p>如果我们知道参数的更新规则，就可以为 \(\tau\) 推导出一个更简单的表达式。考虑线性回归的情形：权重用随机梯度下降更新，梯度针对平方损失计算，即</p>
+          $$ \frac{1}{2}\left(y^*_t - \sum_{i=0}^{n} w_{t-1}[i]\phi_t[i]\right)^2. \tag{33} $$
+          <p>参数向量第 \(i\) 个分量的权重更新为：</p>
+          $$ w_t[i] = w_{t-1}[i] + \alpha[i]\,\phi_t[i]\,\delta_t, \tag{34} $$
+          <p>其中 \(\delta_t\) 是预测误差。修正比可以化简为：</p>
+          $$ \begin{aligned} \tau &= \frac{\left(y^*_t - \sum_{i=1}^{n} w_t[i]\phi_t[i]\right) - \left(y^*_t - \sum_{i=1}^{n} w_{t+1}[i]\phi_t[i]\right)}{\left(y^*_t - \sum_{i=1}^{n} w_t[i]\phi_t[i]\right)} \\ \Longrightarrow\ \tau\left(y^*_t - \sum_{i=1}^{n} w_t[i]\phi_t[i]\right) &= \left(y^*_t - \sum_{i=1}^{n} w_t[i]\phi_t[i]\right) - \left(y^*_t - \sum_{i=1}^{n} w_{t+1}[i]\phi_t[i]\right) \\ \tau\left(y^*_t - \sum_{i=1}^{n} w_t[i]\phi_t[i]\right) &= -\sum_{i=1}^{n} w_t[i]\phi_t[i] + \sum_{i=1}^{n}\left(w_t[i] + \alpha\delta\phi[i]\right)\phi_t[i] \\ \tau\left(y^*_t - \sum_{i=1}^{n} w_t[i]\phi_t[i]\right) &= \sum_{i=1}^{n}\alpha\delta\phi[i]^2 = \delta\sum_{i=1}^{n}\alpha\phi[i]^2 = \left(y^*_t - \sum_{i=1}^{n} w_t[i]\phi_t[i]\right)\sum_{i=1}^{n}\alpha\phi[i]^2 \\ \tau &= \sum_{i=1}^{n}\alpha\,\phi[i]^2. \end{aligned} \tag{35} $$
+
+          <figure>
+            <img src="./figs/alg4.png" alt="算法 4">
+            <figcaption>算法 4：带过冲界的 TD(λ)。蓝色部分为过冲界相关计算。</figcaption>
+          </figure>
+
+          <h3>B.1&ensp;通过限制修正比来保证稳定性</h3>
+          <p>学习机制中一个通用而合理的归纳偏置是：对某个样本进行参数更新后，同一样本上的预测不应变得更差。如果某样本的目标是 \(y\)、智能体的预测是 \(0.5y\)，那么更新之后同一样本上的预测应比之前更接近 \(y\)——处于 \(0.5y\) 与 \(y\) 之间。<sup>2</sup></p>
+          <p>这一归纳偏置可以作为对更新规则的约束来实现。我们线性学习器的损失为：</p>
+          $$ \frac{1}{2}\left(y^*_t - \sum_{i=1}^{n} w_{t-1}[i]\phi_t[i]\right)^2. \tag{36} $$
+          <p>第 \(i\) 个参数的权重更新为：</p>
+          $$ w_t[i] = w_{t-1}[i] + \alpha\,\phi_t[i]\,\delta_t. \tag{37} $$
+          <p>我们可以用如下量衡量一次更新后该样本上误差的变化：</p>
+          $$ \left(y^*_t - \sum_{i=1}^{n} w_{t-1}[i]\phi_t[i]\right)^2 - \left(y^*_t - \sum_{i=1}^{n} w_t[i]\phi_t[i]\right)^2. \tag{38} $$
+          <p>要使误差减小，这个量应为正。这等价于：</p>
+          $$ \left(y^*_t - \sum_{i=1}^{n} w_t[i]\phi_t[i]\right)^2 - \left(y^*_t - \sum_{i=1}^{n} w_{t+1}[i]\phi_t[i]\right)^2 > 0. $$
+          <p><strong>情形 1：</strong>\(y^*_t - \sum_{i=1}^{n} w_t[i]\phi_t[i] \ge 0\) 且 \(y^*_t - \sum_{i=1}^{n} w_{t+1}[i]\phi_t[i] \ge 0\)。此时</p>
+          $$ \begin{aligned} &\Longrightarrow\ y^*_t - \sum_{i=1}^{n} w_t[i]\phi_t[i] > y^*_t - \sum_{i=1}^{n} w_{t+1}[i]\phi_t[i] \ge 0 \\ &\quad\ \sum_{i=1}^{n} w_t[i]\phi_t[i] < \sum_{i=1}^{n} w_{t+1}[i]\phi_t[i] \le y \\ &\quad\ \sum_{i=1}^{n} w_t[i]\phi_t[i] < \sum_{i=1}^{n}\left(w_t[i] + \alpha\phi_t[i]\delta\right)\phi_t[i] \le y \\ &\quad\ 0 < \sum_{i=1}^{n}\alpha\phi_t[i]^2\delta \le y - \sum_{i=1}^{n} w_t[i]\phi_t[i] \\ &\quad\ 0 < \delta_t\sum_{i=1}^{n}\alpha\phi_t[i]^2 \le \delta_t \\ &\quad\ 0 < \sum_{i=1}^{n}\alpha\phi_t[i]^2 \le 1. \end{aligned} \tag{39} $$
+          <p><strong>情形 2：</strong>\(y^*_t - \sum_{i=1}^{n} w_t[i]\phi_t[i] < 0\) 且 \(y^*_t - \sum_{i=1}^{n} w_{t+1}[i]\phi_t[i] < 0\)。类似推导同样给出</p>
+          $$ 0 < \sum_{i=1}^{n}\alpha\phi_t[i]^2 \le 1, \quad\text{即}\quad 0 < \tau_t \le 1. \tag{40} $$
+          <p>当 \(y^*_t - \sum_{i=1}^{n} w_t[i]\phi_t[i] > 0\) 而 \(y^*_t - \sum_{i=1}^{n} w_{t+1}[i]\phi_t[i] < 0\)（或反之）时，意味着学习器在更新后会越过目标。我们不考虑这种情况，因为我们要求更新后的预测绝不越过目标。</p>
+          <p>强制每次更新满足 \(0 < \tau \le 1\)，就能保证所有更新都减小预测误差，且更新后的预测不会越过目标。对线性回归而言，这个界很容易实现：在每个时间步把更新的步长设为 \(\min\!\left(\frac{\alpha}{\sum_{i=1}^{n}\alpha_t\phi_t[i]^2},\ \alpha_t\right)\)，如算法 5 所示。AutoStep（Mahmood, 2012）使用了类似的界来让线性回归更鲁棒。我们的贡献是把这个界推广到 TD 学习。</p>
+
+          <figure>
+            <img src="./figs/alg5.png" alt="算法 5">
+            <figcaption>算法 5：带学习率上界的线性回归。</figcaption>
+          </figure>
+
+          <p>Van Seijen 等人（2016）以及 Van Hasselt 与 Sutton（2015）证明了：如果我们把资格迹向量的增量乘以步长参数，并在权重更新中省略步长参数，就得到一个对 λ-回报目标的不同更新使用不同步长参数的算法。他们的分析同样适用于带逐特征步长参数的 TD 学习。</p>
+          <p>他们的分析提供了一种在 TD 学习中实现过冲界的途径：我们可以像算法 5 中限制权重更新那样，去限制资格迹向量的更新。</p>
+
+          <figure>
+            <img src="./figs/alg6.png" alt="算法 6">
+            <figcaption>算法 6：带过冲界的 True Online TD(λ)。蓝色部分为过冲界相关计算。</figcaption>
+          </figure>
+
+          <figure>
+            <img src="./figs/alg7.png" alt="算法 7">
+            <figcaption>算法 7：带过冲界与步长衰减的 True Online TD(λ)。</figcaption>
+          </figure>
+
+          <h2>附录 C&ensp;SwiftTD 对特征的信用分配</h2>
+          <p>我们把 SwiftTD 在不同游戏中分配给不同像素位置的信用可视化。为此，我们定义一个刻画第 \(i\) 个特征在整个生命期中所获信用的量：</p>
+          $$ \text{Credit}^{T}_{i} = \sum_{t=1}^{T} e^{\beta_t[i]}\,\phi_t[i]^2, \tag{41} $$
+          <p>其中 \(\phi_t[i]\) 和 \(\beta_t[i]\) 分别是时间 \(t\) 的第 \(i\) 个特征和步长参数。\(\text{Credit}^{T}_{i}\) 度量了第 \(i\) 个特征愿意接受的信用。</p>
+          <p>我们用 SwiftTD 运行了一个实验，其中步长参数的初始值非常小（\(10^{-8}\)），因此特征获得的全部信用都来自步长优化对其步长参数的增大。</p>
+          <p>为了可视化，我们去掉 \(\text{Credit}^{T}\) 向量中与上一步动作和奖励相关的特征分量。去掉之后得到一个 201,600 维的向量。我们把它重塑为 105 × 80 × 24 的张量并沿第三个维度求和，得到一个 105 × 80 的矩阵。最后我们在图 9 中把该矩阵可视化。SwiftTD 把信用分配给了游戏中对奖励和回报有预测力的、有意义的部分。例如在 Pong 中，它把信用分配给了球的轨迹；在 MsPacman 中，它把信用分配给了豆子和敌人。</p>
+
+          <figure>
+            <img src="./figs/fig9.png" alt="图 9">
+            <figcaption>图 9：可视化 SwiftTD 在智能体整个生命期中分配给每个像素的信用量。色图为对数尺度。可以看到 SwiftTD 把信用分配给了游戏中有意义的部分。例如在 Pong 中，它把信用分配给了球的轨迹；在 MsPacman 中，它把信用分配给了豆子和敌人；在 SpaceInvaders 中，它把信用分配给了敌人、子弹以及顶部飞过的 UFO 的位置。</figcaption>
+          </figure>
+
+          <h2>附录 D&ensp;超参数扫描</h2>
+          <p>对于 SwiftTD 和 True Online TD(λ)，我们都按表 1 所示对超参数进行了扫描。线性函数逼近实验和神经网络实验使用相同的超参数集合。线性函数逼近（LFA）实验是完全确定性的，不需要多次运行。卷积网络实验因权重随机初始化而具有随机性；为了统计显著性，我们对每个配置做 5 次运行的超参数扫描，找出最佳配置后再额外做 15 次运行来报告结果。</p>
+
+          <table>
+            <thead>
+              <tr><th>符号</th><th>描述</th><th>算法</th><th>取值</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>\(e^{\beta}\)</td><td>步长向量</td><td>SwiftTD</td><td><strong>0.0001, 0.00001</strong></td></tr>
+              <tr><td>\(e^{\beta}\)</td><td>步长标量</td><td>True Online TD(λ)</td><td>3e−1, 1e−1, 3e−2, 1e−2,<br>3e−3, 1e−3, 3e−4, 1e−4,<br>3e−5, 1e−5, 3e−6, 1e−6</td></tr>
+              <tr><td>\(\alpha_{nn}\)</td><td>卷积核的标量步长</td><td>两者</td><td>1e−1, 1e−2, 1e−3, 1e−4</td></tr>
+              <tr><td>\(\lambda\)</td><td>复合回报参数</td><td>SwiftTD</td><td>0.95, 0.90, 0.80, 0.50, 0.0</td></tr>
+              <tr><td>\(\lambda\)</td><td>复合回报参数</td><td>True Online TD(λ)</td><td>0.95, 0.90, 0.80, 0.50, 0.0</td></tr>
+              <tr><td>\(\theta\)</td><td>元步长</td><td>SwiftTD</td><td>1e−2, 1e−3, 1e−4</td></tr>
+              <tr><td>\(\eta\)</td><td>最大修正比</td><td>SwiftTD</td><td>1.0, 0.5</td></tr>
+              <tr><td>\(\epsilon\)</td><td>衰减因子</td><td>SwiftTD</td><td>0.9, 0.8</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:0.9rem;color:#555;">表 1：实验中使用的超参数。注意 SwiftTD 与 True Online TD(λ) 的配置数量是相同的，这是通过对 True Online TD(λ) 的步长参数做更细粒度的搜索来实现的。</p>
+
+          <h2>附录 E&ensp;带与不带半梯度假设的步长优化</h2>
+          <p>在为 TD(λ) 和 True Online TD(λ) 推导步长优化的元梯度时，我们都使用了半梯度假设。直观上，算法的半梯度版本是合理的，因为步长和参数都在朝同一个目标优化。然而，也有人会说：虽然半梯度对更新参数是合理的，但优化步长时用全梯度更好。方便的是，两个版本都可以用迹来实现。作为一项健全性检查，我们在图 10 中比较了带半梯度步长优化的 TD(λ) 与带全梯度步长优化的 TD(λ) 的性能。结果支持"半梯度版本是更好的选择"这一论断。</p>
+
+          <figure>
+            <img src="./figs/fig10.png" alt="图 10">
+            <figcaption>图 10：我们比较了带半梯度步长优化的 TD(λ) 与带全梯度步长优化的 TD(λ)。平均而言，半梯度表现更好。在某些环境中，半梯度的误差不到全梯度的一半；而即使在最差的 Atlantis 上，全梯度也只比半梯度好 20%。</figcaption>
+          </figure>
+
+          <div class="footnote">
+            <p><sup>2</sup> 一个更一般的约束是：更新后的预测应处于 \(0.5y\) 与 \(1.5y\) 之间，但本文中我们只限于"绝不越过目标"这一约束。</p>
+          </div>
+
+          <h2>参考文献</h2>
+          <ol class="refs">
+            <li>Bellemare, M. G., Naddaf, Y., Veness, J., &amp; Bowling, M. (2013). The arcade learning environment: An evaluation platform for general agents. Journal of Artificial Intelligence Research.</li>
+            <li>Dabney, W., &amp; Barto, A. (2012). Adaptive step-size for online temporal difference learning. AAAI Conference on Artificial Intelligence.</li>
+            <li>Degris, T., Javed, K., Sharifnassab, A., Liu, Y., &amp; Sutton, R. S. (2024). Step-size optimization for continual learning. arXiv preprint arXiv:2401.17401.</li>
+            <li>Fukushima, K. (1969). Visual feature extraction by a multilayered network of analog threshold elements. IEEE Transactions on Systems Science and Cybernetics.</li>
+            <li>Fujita, Y., Nagarajan, P., Kataoka, T., &amp; Ishikawa, T. (2021). ChainerRL: A deep reinforcement learning library. Journal of Machine Learning Research.</li>
+            <li>Ghiassian, S. (2022). Online off-policy prediction. [Doctoral dissertation, University of Alberta].</li>
+            <li>Hessel, M., Modayil, J., Van Hasselt, H., Schaul, T., Ostrovski, G., Dabney, W., ... &amp; Silver, D. (2018). Rainbow: Combining improvements in deep reinforcement learning. AAAI Conference on Artificial Intelligence.</li>
+            <li>Javed, K., White, M., &amp; Sutton, R. S. (2021). Scalable online recurrent learning using columnar neural networks. arXiv preprint arXiv:2103.05787.</li>
+            <li>Javed, K., Shah, H., Sutton, R. S., &amp; White, M. (2023). Scalable real-time recurrent learning using columnar-constructive networks. Journal of Machine Learning Research.</li>
+            <li>Javed, K. (2024). Real-time Reinforcement Learning for Achieving Goals in Big Worlds. [Doctoral dissertation, University of Alberta].</li>
+            <li>Javed, K., Sutton, R. S. (2024). The big world hypothesis and its ramifications for artificial intelligence. Finding the Frame Workshop, Reinforcement Learning Conference.</li>
+            <li>Kingma, D. P., &amp; Ba, J. (2015). Adam: A method for stochastic optimization. International Conference on Learning Representations.</li>
+            <li>Kearney, A., Veeriah, V., Travnik, J. B., Sutton, R. S., &amp; Pilarski, P. M. (2018). Tidbd: Adapting temporal-difference step-sizes through stochastic meta-descent. arXiv preprint arXiv:1804.03334.</li>
+            <li>Konda, V., &amp; Tsitsiklis, J. (1999). Actor-critic algorithms. Advances in Neural Information Processing Systems.</li>
+            <li>Li, Z., Zhou, F., Chen, F., &amp; Li, H. (2017). Meta-SGD: Learning to learn quickly for few-shot learning. arXiv preprint arXiv:1707.09835.</li>
+            <li>Mahmood, A. R., Sutton, R. S., Degris, T., &amp; Pilarski, P. M. (2012). Tuning-free step-size adaptation. IEEE International Conference on Acoustics, Speech and Signal processing.</li>
+            <li>Menick, J., Elsen, E., Evci, U., Osindero, S., Simonyan, K., &amp; Graves, A. (2021). A practical sparse approximation for real time recurrent learning. International Conference on Learning Representations.</li>
+            <li>Mnih, V., Kavukcuoglu, K., Silver, D., Rusu, A. A., Veness, J., Bellemare, M. G., ..., &amp; Hassabis, D. (2015). Human-level control through deep reinforcement learning. Nature.</li>
+            <li>Rummery, A., &amp; Niranjan, M. On-line Q-learning using connectionist systems (1994). Department of Engineering, University of Cambridge.</li>
+            <li>Schulman, J., Wolski, F., Dhariwal, P., Radford, A., &amp; Klimov, O. (2017). Proximal policy optimization algorithms. arXiv preprint arXiv:1707.06347.</li>
+            <li>Sutton, R. S. (1988). Learning to predict by the methods of temporal differences. Machine Learning.</li>
+            <li>Sutton, R. S., &amp; Barto, A. G. (2018). Reinforcement learning: An introduction. MIT Press.</li>
+            <li>Sutton, R. S. (1992). Adapting bias by gradient descent: An incremental version of delta-bar-delta. AAAI Conference on Artificial Intelligence.</li>
+            <li>Sutton, R. S., Modayil, J., Delp, M., Degris, T., Pilarski, P. M., White, A., &amp; Precup, D. (2011). Horde: A scalable real-time architecture for learning knowledge from unsupervised sensorimotor interaction. International Conference on Autonomous Agents and Multiagent Systems.</li>
+            <li>Tesauro, G. (1995). Temporal difference learning and TD-gammon. Communications of the ACM.</li>
+            <li>Thill, M. (2015). Temporal difference learning methods with automatic step-size adaption for strategic board games: Connect-4 and Dots-and-Boxes. [Masters dissertation, Cologne University of Applied Sciences].</li>
+            <li>Tieleman, T., &amp; Hinton, G. (2012). Lecture 6.5-rmsprop, Coursera: Neural networks for machine learning. [Technical report, University of Toronto].</li>
+            <li>Van Hasselt, H., &amp; Sutton, R. S. (2015). Learning to predict independent of span. arXiv preprint arXiv:1508.04582.</li>
+            <li>Van Seijen, H., Mahmood, A. R., Pilarski, P. M., Machado, M. C., &amp; Sutton, R. S. (2016). True online temporal-difference learning. Journal of Machine Learning Research.</li>
+            <li>Watkins, C. J., &amp; Dayan, P. (1992). Q-learning. Machine Learning.</li>
+            <li>Williams, R. J., &amp; Zipser, D. (1989). A learning algorithm for continually running fully recurrent neural networks. Neural Computation.</li>
+            <li>Young, K., Wang, B., &amp; Taylor, M. E. (2018). Metatrace actor-critic: Online step-size tuning by meta-gradient descent for reinforcement learning control. arXiv preprint arXiv:1805.04514.</li>
+          </ol>
+
+        </div>
+      </article>
+    </main>
+
+    <footer id="site-footer" class="mt-auto text-ink/70">
+      <div class="mx-auto w-full max-w-5xl px-6 sm:px-10 lg:px-12">
+        <div class="border-t border-ink/10 py-10">
+          <p class="text-xs tracking-wide text-ink/60">Oak Lab 中文翻译站 · 仅供个人学习</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

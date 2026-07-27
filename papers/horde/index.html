@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#196c3d">
+    <title>Horde：一种从无监督感知运动交互中学习知识的可扩展实时架构 · Oak Lab 中文站</title>
+    <link rel="icon" type="image/svg+xml" href="../../assets/favico.svg">
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+    <script defer src="../../vendor/katex/katex.min.js"></script>
+    <script defer src="../../vendor/katex/contrib/auto-render.min.js"
+      onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+    <style>
+      .paper-body { font-family: 'Source Serif 4', Georgia, serif; line-height: 1.85; max-width: 46rem; }
+      .paper-body h2 { font-size: 1.5rem; font-weight: 600; margin: 2.2rem 0 0.9rem; color: #196c3d; }
+      .paper-body h3 { font-size: 1.2rem; font-weight: 600; margin: 1.8rem 0 0.7rem; }
+      .paper-body p { margin: 0.9rem 0; text-align: justify; }
+      .paper-body figure { margin: 1.8rem 0; }
+      .paper-body figure img { max-width: 100%; border: 1px solid rgba(0,0,0,0.08); border-radius: 8px; background: #fff; }
+      .paper-body figcaption { font-size: 0.9rem; color: #555; margin-top: 0.55rem; line-height: 1.6; }
+      .paper-body table { border-collapse: collapse; margin: 1.4rem 0; font-size: 0.92rem; }
+      .paper-body th, .paper-body td { border: 1px solid rgba(0,0,0,0.15); padding: 0.4rem 0.7rem; }
+      .paper-body .abstract { background: rgba(25,108,61,0.06); border-left: 3px solid #196c3d; padding: 0.9rem 1.2rem; border-radius: 0 8px 8px 0; }
+      .paper-body .refs { font-size: 0.88rem; line-height: 1.6; }
+      .paper-body .refs li { margin: 0.45rem 0; }
+      .paper-body blockquote { border-left: 3px solid rgba(0,0,0,0.15); margin: 1.2rem 0; padding: 0.2rem 1.1rem; color: #444; }
+      .paper-body code { font-size: 0.9em; background: rgba(0,0,0,0.05); padding: 0.1em 0.35em; border-radius: 4px; }
+      .paper-body pre { background: rgba(0,0,0,0.05); padding: 0.9rem 1.1rem; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; line-height: 1.55; }
+      .translator-note { font-size: 0.85rem; color: #777; background: rgba(224,122,58,0.08); border-left: 3px solid #e07a3a; padding: 0.7rem 1.1rem; border-radius: 0 8px 8px 0; margin: 1.2rem 0; }
+    </style>
+  </head>
+  <body class="flex min-h-screen flex-col bg-fixed bg-background bg-radial from-white via-background-mid to-background-deep font-sans text-ink antialiased selection:bg-accent/15 selection:text-ink">
+    <main class="mx-auto w-full max-w-5xl flex-1 px-6 pt-8 pb-8 sm:px-10 sm:pt-10 sm:pb-10 lg:px-12 lg:pt-12 lg:pb-12">
+      <header class="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-8 sm:gap-y-4">
+        <a href="../../index.html" aria-label="Oak Lab" class="flex shrink-0 items-center rounded-sm py-0.5 outline-none">
+          <span class="font-serif text-3xl font-semibold text-ink">Oak Lab <span class="text-accent text-xl">中文站</span></span>
+        </a>
+        <nav class="flex shrink-0 items-center justify-end gap-4 self-end font-sans text-sm tracking-wide sm:gap-6 sm:self-auto" aria-label="Primary">
+          <a href="../../index.html" class="-my-1 py-1 text-ink-muted no-underline transition-colors hover:text-accent-orange">研究</a>
+          <a href="../../mission.html" class="-my-1 py-1 text-ink-muted no-underline transition-colors hover:text-accent-orange">使命</a>
+        </nav>
+      </header>
+
+      <article class="mt-12 flex flex-col gap-8 sm:mt-14 lg:mt-16">
+        <header class="emphasis-grid emphasis-grid--compact -mx-6 flex flex-col gap-4 px-6 sm:-mx-10 sm:px-10 lg:-mx-12 lg:px-12">
+          <a href="../../index.html" class="inline-flex w-fit items-center gap-1 rounded-sm font-sans text-sm tracking-wide text-ink-muted no-underline transition-colors hover:text-accent-orange">← 返回研究列表</a>
+          <h1 class="font-serif text-2xl font-medium leading-snug tracking-tight text-balance text-ink sm:text-3xl lg:text-4xl">Horde：一种从无监督感知运动交互中学习知识的可扩展实时架构</h1>
+          <p class="font-serif text-lg text-ink-muted sm:text-xl">Horde: A Scalable Real-time Architecture for Learning Knowledge from Unsupervised Sensorimotor Interaction</p>
+          <p class="font-sans text-sm text-ink-muted">Richard S. Sutton, Joseph Modayil, Michael Delp, Thomas Degris, Patrick M. Pilarski, Adam White（阿尔伯塔大学强化学习与人工智能实验室）；Doina Precup（麦吉尔大学计算机学院） · AAMAS 2011（台北），第 761–768 页 · <a class="text-accent underline" href="http://www.incompleteideas.net/papers/horde-aamas-11.pdf" target="_blank" rel="noopener noreferrer">原文 PDF</a></p>
+        </header>
+
+        <div class="paper-body text-ink">
+          <div class="translator-note">本页为中文全文翻译，仅供个人学习研究使用。图表取自原论文。数学公式使用 KaTeX 本地渲染。译名约定：general value function (GVF) = 通用价值函数；demon = 分身（demon）；off-policy learning = 离策略学习；sensorimotor = 感知运动。</div>
+
+          <!-- ====== 正文从这里开始 ====== -->
+
+          <h2>摘要</h2>
+          <div class="abstract">
+            <p>在复杂多变的环境中维持准确的世界知识，是机器人和其他人工智能系统面临的一个经久不衰的难题。我们为解决这一问题提出的架构名为 <em>Horde</em>（部落大军），它由大量相互独立的强化学习子智能体——即<em>分身</em>（demon）——构成。每个分身负责回答一个关于世界的预测性或目标导向性的问题，从而以分解式、模块化的方式为系统的整体知识做出贡献。这些问题以价值函数的形式表达，但每个分身都拥有自己的策略、奖励函数、终止函数和终末奖励函数，它们与基础问题的对应函数没有必然关联。所有分身并行地同时学习，以便从系统整体所采取的任何动作中榨取最多的训练信息。我们采用基于梯度的时序差分学习方法，从而在这种离策略（off-policy）且带函数逼近的设定下高效而可靠地学习。Horde 的每个时间步只需常数时间和常数内存，因而适用于机器人等实时应用中的在线学习。我们给出了在一台多传感器移动机器人上运行 Horde 的实验结果：它成功地从离策略经验中学到了目标导向的行为和长时程预测。Horde 是朝着「从无监督感知运动交互中高效学习通用知识的实时架构」这一目标迈出的重要一步。</p>
+          </div>
+
+          <h3>类别与主题描述符</h3>
+          <p>I.2.9 [<strong>人工智能</strong>]：机器人学</p>
+          <h3>一般术语</h3>
+          <p>算法，实验</p>
+          <h3>关键词</h3>
+          <p>人工智能、知识表示、机器人学、强化学习、离策略学习、实时、时序差分学习、价值函数逼近</p>
+
+          <h2>1&emsp;表达力强且可学习的知识难题</h2>
+          <p>如何在一般意义上学习、表示和使用关于世界的知识，仍然是人工智能领域一个关键的未解问题。目前存在一些基于一阶谓词逻辑和贝叶斯网络的高层表示语言，表达力很强，但用这类语言表示的知识很难学习，使用起来的计算开销也很大。也存在一些低层语言，例如微分方程和状态转移矩阵，它们可以在无监督的条件下从数据中学得，但表达力弱得多。哪怕只是稍微带一点前瞻性的知识，例如「如果我继续前进，几秒钟之内就会撞到什么东西」，都无法用微分方程直接表达，即便能从微分方程推算出来，代价也可能很高。因此，探索另一类知识表示形式——既有表达力、又能从无监督的感知运动数据中学得——仍有很大空间。</p>
+          <p>本文追求一种新颖的知识表示途径，它建立在价值函数的概念以及强化学习的其他思想与算法之上。在我们的方案中，知识被表示为大量并行学习的近似价值函数，每个近似价值函数都有自己的策略、伪奖励函数、伪终止函数和伪终末奖励函数。使用多个这类近似价值函数的学习系统此前已有探索，即带选项（option）的时序差分网络（Sutton, Rafols &amp; Koop 2006；Sutton, Precup &amp; Singh 1999）。我们的架构名为 <em>Horde</em>，它与时序差分网络的不同之处在于：对状态和函数逼近的处理更为直接（不使用预测性状态表示），并且采用了更高效的离策略学习算法（Maei &amp; Sutton 2010；Sutton et al. 2009）。本文还在以下方面拓展了先前的工作：我们在一台真实机器人上演示了实时学习。</p>
+          <p>关于「既表达一般意义上的知识、又扎根于感知运动数据并可从中学习」这一问题，前人的研究至少可以追溯到 Cunningham（1972）和 Becker（1973）。Drescher（1991）研究了一个仿真的机器婴儿学习布尔事件的条件概率表。Ring（1997）探索了对序列的层次化表示进行持续学习。Cohen 等（1997）探索了从仿真经验中形成符号化流变量（fluent）。Kaelbling 等（2001）和 Pasula 等（2007）探索了在随机域中学习关系规则表示。这些系统都学到了可观的知识，但距离从感知运动数据中学习还相去甚远。真正从感知运动数据中学习的先行者包括：Pierce 和 Kuipers（1997）学习空间模型与控制律；Oates 等（2000）学习机器人轨迹的聚类；Yu 和 Ballard（2004）学习词语含义；Natale（2005）学习目标导向的物理动作。这些工作同样学到了可观的知识，但都专注于某种特定类型的知识；它们所用的知识表示不如「多个近似价值函数」这种表示来得通用。</p>
+
+          <h2>2&emsp;作为语义的价值函数</h2>
+          <p>把近似价值函数当作知识表示语言，其一个独特而迷人的特性在于：它们具有明确的语义，即一种扎根于感知运动交互之中的清晰「真值」概念。一条以近似价值函数表达的知识，其为真——更准确地说，为<em>准确</em>——的程度，取决于其数值与它所逼近的那个数学上定义的价值函数的数值相吻合的程度。价值函数提出一个<em>问题</em>——未来累计奖励将是多少？——而近似价值函数则给出该问题的一个<em>答案</em>。近似价值函数就是知识本身，而它与真实价值函数（亦即与实际未来奖励）的吻合程度，则定义了这条知识「准确」意味着什么。本工作的核心想法是：这种用价值函数为语义奠基的途径，可以从奖励扩展出去，成为一种关于全部世界知识的理论。本节我们先针对奖励和常规价值函数把这些概念形式化（同时借此引入我们的记号），下一节再把它们扩展到一般知识和通用价值函数。</p>
+          <p>在标准的强化学习框架中（Sutton &amp; Barto 1998），AI 智能体与其世界之间的交互被划分为一系列离散时间步 \(t = 1, 2, 3, \ldots\)，每一步可能对应一秒的几分之一。每一步上世界的状态记为 \(S_t \in \mathcal{S}\)，智能体（可能不完整地）感知到它，并据此选择一个动作 \(A_t \in \mathcal{A}\) 作为响应。一步之后，智能体收到一个实数值奖励 \(R_{t+1} \in \mathbb{R}\) 和下一个状态 \(S_{t+1} \in \mathcal{S}\)，如此循环往复。不失一般性，我们可以认为奖励是由一个确定性的<em>奖励函数</em> \(r : \mathcal{S} \to \mathbb{R}\) 生成的，即 \(R_t = r(S_t)\)。</p>
+          <p>常规强化学习的重点是学习一个随机的动作选择<em>策略</em> \(\pi : \mathcal{S} \times \mathcal{A} \to [0,1]\)，它给出在每个状态下选择各个动作的概率，\(\pi(s,a) = \mathbb{P}(A_t = a \mid S_t = s)\)。通俗地说，好策略就是能让智能体获得跨时间步累计的大量奖励的策略。例如，在博弈游戏中，奖励可能对应每一回合赢得或输掉的点数；而在竞速比赛中，奖励可能是每个时间步 \(-1\)。在<em>分幕式</em>（episodic）问题中，智能体与世界的交互由多条有限轨迹（幕）组成，每条轨迹的结局或好或坏。例如，一局游戏会产生一个动作序列，最终以胜、负或平收场，每种结局对应不同的数值，比如 \(+1\)、\(-1\) 和 \(0\)。一场竞速可能顺利完赛，也可能因犯规出局——即使耗时的秒数完全相同，这也是两种截然不同的结局。另一个例子是最优控制，其中常见的做法是每一步都有代价（例如与能耗相关），再加上一项终末代价（例如与最终状态离目标状态的距离相关）。一般而言，一个问题除了如前所述的奖励函数之外，还可以有一个<em>终末奖励函数</em> \(z : \mathcal{S} \to \mathbb{R}\)，其中 \(z(s)\) 是当终止发生在状态 \(s\) 时所收到的终末奖励。</p>
+          <p>我们现在把终止过程形式化。在许多强化学习问题中，尤其是非分幕式问题中，常见的做法是对延迟的奖励打折扣——具体说，每延迟一步就乘上一个因子 \(\gamma \in [0,1)\)。理解折扣的一种方式是：把它看作一个常数的终止概率 \(1-\gamma\)，并且终止时的终末奖励恒为零。更一般地，我们可以让这个概率是任意的<em>终止函数</em> \(\gamma : \mathcal{S} \to [0,1]\)，其中 \(1-\gamma(s)\) 表示到达状态 \(s\) 时发生终止的概率，此时会登记一个相应的终末奖励 \(z(s)\)。于是，总的<em>回报</em>——从时刻 \(t\) 出发的轨迹对应的随机变量，记作 \(G_t\)——就是直到终止（设终止发生在时刻 \(T\)）为止所收到的各步奖励之和，<em>再加上</em>在 \(S_T\) 处收到的最终终末奖励：</p>
+          <p>$$G_t \;=\; \sum_{k=t+1}^{T} r(S_k) \;+\; z(S_T). \tag{1}$$</p>
+          <p>常规的<em>动作价值函数</em> \(Q^\pi : \mathcal{S} \times \mathcal{A} \to \mathbb{R}\) 就被定义为：从给定状态和动作出发、之后按策略 \(\pi\) 选取动作、直到按 \(\gamma\) 终止（终止时刻 \(T\) 由此确定）的轨迹的期望回报：</p>
+          <p>$$Q^\pi(s,a) \;=\; \mathbb{E}\!\left[\, G_t \;\middle|\; S_t = s,\; A_t = a,\; A_{t+1:T-1} \sim \pi,\; T \sim \gamma \,\right].$$</p>
+          <p>只要给定世界的某个特定状态转移结构（比如一个马尔可夫决策过程），这个期望就是良定义的。如果 AI 智能体拥有一个近似价值函数 \(\hat{Q} : \mathcal{S} \times \mathcal{A} \to \mathbb{R}\)，那么就可以根据它与 \(Q^\pi\) 的接近程度来评估其准确性——例如按照平方误差 \(\bigl(Q^\pi(s,a) - \hat{Q}(s,a)\bigr)^2\) 在某个状态–动作对分布上的期望来度量。实践中很少能精确地测出这一误差，但价值函数 \(Q^\pi\) 仍然为知识 \(\hat{Q}\) 提供了有用的理论语义和真值基准。价值函数是那个精确的、有据可依的问题——「如果从每个状态–动作对出发遵循策略 \(\pi\)，回报会是多少？」——的精确数值答案，而近似价值函数则给出一个近似的数值答案。正是在这一确切意义上，我们说价值函数为 AI 智能体的近似价值函数所表示的知识提供了语义。</p>
+          <p>最后我们指出，对某个策略的价值函数进行估计，往往只是为了改进该策略。给定策略 \(\pi\) 及其价值函数 \(Q^\pi\)，我们可以构造一个新的确定性<em>贪心</em>策略 \(\pi' = greedy(Q^\pi)\)，使得 \(\pi'(s, \arg\max_a Q^\pi(s,a)) = 1\)。可以保证新策略是一种改进，即对所有 \(s \in \mathcal{S}\) 和 \(a \in \mathcal{A}\) 都有 \(Q^{\pi'}(s,a) \ge Q^\pi(s,a)\)，且只有当两个策略都已最优时等号才成立。通过一轮轮相继的估计与改进，就可以找到最大化期望回报的策略。这样一来，价值函数理论不仅为预测性知识、也为目标导向的知识（控制）提供了语义。</p>
+
+          <h2>3&emsp;从价值到知识（通用价值函数）</h2>
+          <p>前面已经阐明了常规价值函数如何为「即将到来的奖励」这类知识提供有据可依的语义；本节我们说明<em>通用价值函数</em>（general value functions, GVFs）如何为更一般的世界知识提供同样有据可依的语义。借助上一节建立的思想与记号，这几乎是水到渠成的。</p>
+          <p>首先注意到，动作价值函数 \(Q^\pi\) 按惯例只以策略为上标，但它其实同样依赖于奖励函数和终末奖励函数 \(r\) 与 \(z\)。这两个函数完全可以像 \(\pi\) 一样被视为价值函数的输入。也就是说，我们本可以定义一个更一般的价值函数，不妨记为 \(Q^{\pi,r,z}\)：它使用式 (1) 定义的回报，但其中的 \(r\) 和 \(z\) 是任意函数，分别充当<em>伪奖励函数</em>和<em>伪终末奖励函数</em>。举个例子：假设我们在玩一个游戏，基础问题的终末奖励是赢为 \(z = +1\)、输为 \(z = -1\)（每步奖励 \(r = 0\)）。除此之外，我们还可以另外提出一个独立的问题：这局游戏还会持续多少步？这个问题就可以表述为一个通用价值函数，其伪奖励函数为 \(r = 1\)、伪终末奖励函数为 \(z = 0\)。本文后面还会给出若干来自机器人领域的例子。</p>
+          <p>从价值函数走向 GVF 的第二步，是把终止函数 \(\gamma\) 也转化为「伪」的形式。这一步的实质性稍强一些，因为与完全不影响状态演化的奖励和终末奖励不同，按照惯例，「终止」指的是状态转移的正常流程被打断，并重置到某个起始状态或起始状态分布。而对于<em>伪终止</em>，我们干脆略去常规终止所附带的这层含义。真实的基础问题可能仍有真实的终止，也可能根本没有终止；但无论如何，我们都可以认为伪终止可以发生在任何时刻。例如在一场竞速中，我们可以考虑一个在半程处终止的伪终止函数——这是一个定义完全良好的问题，具有一般意义下的价值函数。又或者，如果我们是赛手的配偶，那我们关心的可能不是比赛何时结束，而是赛手何时回家吃晚饭——那也可以是我们的伪终止。对于同一个世界——同样的动作和同样的状态转移——可以定义出许多不同的预测性问题，它们都能表述成通用价值函数的形式。</p>
+          <p>形式化地，我们把<em>通用价值函数</em>（GVF）定义为函数 \(q : \mathcal{S} \times \mathcal{A} \to \mathbb{R}\)，它带有四个辅助函数输入 \(\pi, \gamma, r, z\)。这四个函数的定义域和值域与前文相同，但如今取值任意，与基础问题的奖励、终末奖励和终止函数没有任何必然关系：</p>
+          <p>$$q(s, a;\, \pi, \gamma, r, z) \;=\; \mathbb{E}\!\left[\, G_t \;\middle|\; S_t = s,\; A_t = a,\; A_{t+1:T-1} \sim \pi,\; T \sim \gamma \,\right],$$</p>
+          <p>其中 \(G_t\) 仍由式 (1) 定义，只不过现在是相对于这几个给定函数而言。这四个函数 \(\pi, \gamma, r, z\) 统称为该 GVF 的<em>问题函数</em>（question functions）：它们定义了这个 GVF 的问题，亦即它的语义。注意，常规价值函数仍是 GVF 的特例，因此我们可以把一切价值函数都视为 GVF。在本文其余部分，为简洁起见，我们有时用「价值函数」一词泛指一般情形，需要区分时才说「常规价值函数」；在不引起歧义的场合，我们也省略问题函数前的「伪」字。在后文的机器人实验中并不存在拥有特殊地位的基础问题，因此不会造成混淆。</p>
+
+          <h2>4&emsp;Horde 架构</h2>
+          <p>Horde 架构是一个由许多子智能体（称为<em>分身</em>，demons）组成的总体智能体。每个分身都是一个独立的强化学习智能体，负责学习关于「基础智能体与环境的交互」的一小块知识。每个分身学习其 GVF \(q\) 的一个近似 \(\hat{q}\)，这个 GVF 由该分身对四个问题函数 \(\pi, \gamma, r, z\) 的设定所确定。</p>
+          <p>下面我们描述 Horde 用有限个权重来逼近 GVF、并学习这些权重的机制。本文采用标准的线性函数逼近方法。我们假设每个时间步上世界的状态和动作 \(S_t\) 与 \(A_t\)（大概率是不完整地、经由传感器读数）被转换成一个固定长度的<em>特征向量</em> \(\phi_t = \phi(S_t, A_t) \in \mathbb{R}^n\)，其中 \(n \ll |\mathcal{S}|\)。我们把所有状态–动作对的全部特征的集合记作 \(\Phi\)。在我们的实验中，特征向量通过瓦片编码（tile coding）构造，因而是二值的，\(\phi_t \in \{0,1\}^n\)，且取值为 1 的特征个数恒定（见 Sutton &amp; Barto 1998）。我们还专注于这样的情形：\(|\mathcal{S}|\) 很大、甚至可能无穷，而 \(|\mathcal{A}|\) 有限且相对较小——这在强化学习问题中很常见。这些都是便于处理的特殊情形，但没有任何一条对我们的方法是本质性的。我们的近似 GVF 记作 \(\hat{q} : \mathcal{S} \times \mathcal{A} \times \mathbb{R}^n \to \mathbb{R}\)，它对特征向量是线性的：</p>
+          <p>$$\hat{q}(s, a, \theta) \;=\; \theta^\top \phi(s, a),$$</p>
+          <p>其中 \(\theta \in \mathbb{R}^n\) 是待学习的权重向量，\(v^\top w = \sum_i v_i w_i\) 表示两个向量 \(v\) 与 \(w\) 的内积。</p>
+          <p>学习权重时，我们使用近年发展起来的梯度下降型时序差分算法（Sutton et al. 2009, 2008；Maei et al. 2009, 2010）。这类算法的独特之处在于：即便在函数逼近下、面对离策略经验，也能够稳定而高效地学习。所谓离策略经验，是指由一个称为<em>行为策略</em>的策略生成的经验，而它不同于被学习的对象——后者称为<em>目标策略</em>。要想从无监督的交互中高效地学习知识，似乎必然会面对这种局面：我们希望并行地学习许多策略（即各个 GVF 各自的目标策略 \(\pi\)），而系统在任一时刻当然只能按一种策略行事。</p>
+          <p>对一个典型的 GVF 来说，行为策略采取的动作只是偶尔与其目标策略吻合，而且很少能连续吻合超过几步。要想高效学习，我们必须能够从这些零星相关的经验片段中学习，而这正需要离策略学习。相反的做法——同策略（on-policy）学习——则要求只从「完整」的片段中学习，即动作序列必须与该 GVF 的目标策略一路吻合直到伪终止为止，而这种情形要罕见得多。如果学习能够以离策略方式利用不完整的经验片段，那么它就可以大规模并行化，并有可能远快于同策略学习。</p>
+          <p>直到最近几年，才出现了在函数逼近下可靠工作、且计算规模适合实时学习和预测的离策略学习算法（Sutton et al. 2008, 2009）。具体地，本工作使用 GQ(λ) 算法（Maei &amp; Sutton 2010）。对每个 GVF，该算法除 \(\theta\) 之外还维护第二组权重 \(w \in \mathbb{R}^n\)，以及一个资格迹向量 \(e \in \mathbb{R}^n\)。三个向量都初始化为零。之后每一步，GQ(λ) 先计算两个临时量 \(\bar{\phi}_t \in \mathbb{R}^n\) 与 \(\delta_t \in \mathbb{R}\)：</p>
+          <p>$$\bar{\phi}_t \;=\; \sum_a \pi(S_{t+1}, a)\, \phi(S_{t+1}, a),$$</p>
+          <p>$$\delta_t \;=\; r(S_{t+1}) + \bigl(1-\gamma(S_{t+1})\bigr) z(S_{t+1}) + \gamma(S_{t+1})\, \theta^\top \bar{\phi}_t - \theta^\top \phi(S_t, A_t),$$</p>
+          <p>然后更新三个向量：</p>
+          <p>$$\theta_{t+1} \;=\; \theta_t + \alpha_\theta \Bigl( \delta_t e_t - \gamma(S_{t+1}) \bigl(1 - \lambda(S_{t+1})\bigr) \bigl(w_t^\top e_t\bigr) \bar{\phi}_t \Bigr),$$</p>
+          <p>$$w_{t+1} \;=\; w_t + \alpha_w \Bigl( \delta_t e_t - \bigl(w_t^\top \phi(S_t, A_t)\bigr)\, \phi(S_t, A_t) \Bigr),$$</p>
+          <p>$$e_t \;=\; \phi(S_t, A_t) + \gamma(S_t)\, \lambda(S_t)\, \frac{\pi(S_t, A_t)}{b(S_t, A_t)}\, e_{t-1},$$</p>
+          <p>其中 \(b : \mathcal{S} \times \mathcal{A} \to [0,1]\) 是行为策略，\(\lambda : \mathcal{S} \to [0,1]\) 是资格迹函数，它决定资格迹的衰减速率，与 TD(λ) 算法（Sutton 1988）中的作用相同。注意，该算法每个时间步的计算量与特征数 \(n\) 成线性关系。此外，若特征是二值的，只需稍加用心，就能把每步的计算复杂度控制在「取值为 1 的特征数」的一个小倍数以内。</p>
+          <p>GQ(λ) 算法渐近收敛到的近似解取决于特征向量 \(\Phi\)、行为策略 \(b\) 和资格迹函数 \(\lambda\)——这三者统称为<em>答案函数</em>（answer functions）。在本文的实验中，我们始终使用常数 \(\lambda\)，且所有分身共享同一套 \(\Phi\) 和 \(b\)。最后需要说明的是，Maei 和 Sutton 定义的终止函数 \(\beta\) 与我们的 \(\gamma\) 含义相反，即 \(\beta(s) = 1 - \gamma(s)\)。这纯粹是记号上的差别，对算法本身没有任何影响。</p>
+          <p>可以把分身分为两类。目标策略 \(\pi\) 事先给定的分身称为<em>预测分身</em>（prediction demon）；而目标策略是对自身近似 GVF 的贪心策略（即 \(\pi = greedy(\hat{q})\)，亦即 \(\pi(s, \arg\max_a \hat{q}(s, a, \theta)) = 1\)）的分身，则称为<em>控制分身</em>（control demon）。控制分身能够学习并表示如何达成目标，而预测分身所含的知识更适合被理解为陈述性的事实。分身之间并非完全独立，一种关联方式是：预测分身可以引用某个控制分身的目标策略。例如，借助这种方式可以提出诸如「如果我尽可能久地沿着这堵墙走，那时我的光传感器读数会很高吗？」这样的问题。分身还可以在自己的问题中使用其他分身的答案（就像时序差分网络那样）。这使得一个分身可以先学习「靠近障碍物」这样的概念——比如定义为「随机动作几秒钟内碰撞传感器出现高读数的概率」——然后第二个分身在此基础上学习别的东西，例如「如果我沿这堵墙走到头，那时我会不会靠近障碍物？」：只需把第一个分身的近似 GVF 用进自己的终末奖励函数即可（例如 \(z(s) = \max_a \hat{q}(s, a, \theta_{\text{第一个分身}})\)）。</p>
+
+          <h2>5&emsp;Horde 在 Critterbot 上的实验结果</h2>
+          <figure>
+            <img src="figs/fig1.png" alt="Critterbot 机器人平台照片">
+            <figcaption><strong>图 1：Critterbot 机器人平台。</strong></figcaption>
+          </figure>
+          <p>为了评估 Horde 架构的有效性，我们将其部署在 <em>Critterbot</em> 上——一台定制的移动机器人（图 1）。Critterbot 的机身呈逗号形，带有一条便于与物体交互的「尾巴」，由三个彼此相隔 120 度的全向轮驱动。机器人顶部部署了多种多样的传感器，包括环境光、热量、红外光、磁场和声音传感器。另一批传感器捕捉本体感受信息，包括电池电压、加速度、旋转速度、电机转速、电机电流、电机温度和电机电压。机器人可以通过分布在两侧和尾部的十个红外接近传感器探测附近的障碍物。这台机器人的设计足以经受强化学习实验的严酷考验：它可以连续数小时往墙上撞而不损坏、也不烧毁电机；它能自主与充电站对接；不充电也能连续运行十二个小时。</p>
+          <p>Critterbot 的传感器提供了关于它与世界交互的有用信息，但要对这些信息进行显式建模却颇具挑战。例如，磁力计的读数可能受到隔壁房间数据服务器运行的影响；环境光传感器则受自然日光、室内荧光灯、走近的人投下的影子以及墙面反光的影响。手工建模这些交互既困难，也可能徒劳无功。Horde 架构提供了另一条路：让每个分身从无监督经验中自主地学到一点点关于传感器与执行器之间关系的知识。</p>
+          <p>我们进行了一系列实验来检验该架构对学习的支持程度。每个实验中，观测和动作都经过瓦片编码，构成状态–动作特征表示 \(\Phi\)；并选取了一个离散动作集合，与 GQ(λ) 算法的表述形式相匹配。在这些选择下，整个架构每步只需常数时间。我们已经用笔记本电脑实时运行过带有数千个分身、使用数十亿个二值特征（其中同一时刻只有几千个处于激活状态）的 Horde 架构。</p>
+
+          <h3>5.1&emsp;主观预测实验</h3>
+          <figure>
+            <img src="figs/fig2.png" alt="图 2：准确预测撞到障碍物所需时间的学习曲线">
+            <figcaption><strong>图 2：准确预测「距障碍还有多久」（time-to-obstacle）。</strong>机器人以恒定轮速反复驶向一堵墙。对于传感器空间的三个区域中的每一个，在处于该区域的每个时间步上，我们画出该步的分身预测 \(\hat{q}\)（粗线）以及从该步出发的实际回报（细线）。</figcaption>
+          </figure>
+          <figure>
+            <img src="figs/fig3.png" alt="图 3：准确追踪停止所需时间的学习曲线">
+            <figcaption><strong>图 3：准确追踪「停下来需要多久」（time-to-stop）。</strong>机器人被反复加速旋转到一个标准轮速，随后切换到一个始终执行 STOP 动作的策略，先后在三种不同的地面材质上进行。图中所示为停止过程中每次进入高速度区域时做出的预测 \(\hat{q}\)（粗线）以及那次访问的实际回报（细线）。地面材质在第 338 次和第 534 次访问之后被更换。</figcaption>
+          </figure>
+          <p>头两个实验考察的是 Horde 回答主观设定的预测性问题的能力。图 2 和图 3 展示了在 Critterbot 上运行 Horde 架构实例的结果，每个实例只含一个预测分身。所提的这两个具体问题都可能对保障安全有用：「离撞上障碍物还剩多少时间？」和「我需要多少时间才能停下来？」。两种情形下都做出了准确的预测；并且在后一种情形中，随着实验条件从「在地毯上停止」变为「悬空停止」再变为「在木地板上停止」，预测还能相应地自适应调整以保持准确。这些实验所用的时间步长约为 30 毫秒。</p>
+          <p>图 2 比较了前进行驶时到达障碍物所需时间步数的预测值与观测值。图中画出了在传感器空间某一区域内度过的每个时间步（一次「访问」）上分身的预测 \(\hat{q}\)（粗线），以及从该步出发的实际回报（细线）。该预测是从一个在「前进、后退、静止」三个动作之间循环的行为策略中学得的。图中对传感器空间的三个区域分别绘制了曲线：IR=190–199、IR=210–219 和 IR=230–239，它们对应 Critterbot 前向红外接近传感器的三个不同取值范围。</p>
+          <p>该分身的问题函数为：\(\pi(s, \text{FORWARD}) = 1\)，\(r(s) = 1\)，\(z(s) = 0\)（对所有 \(s \in \mathcal{S}\)）；当 Critterbot 前向红外接近传感器的读数超过某个固定阈值时 \(\gamma(s) = 0\)，否则 \(\gamma(s) = 1\)。其余的答案函数为：\(\lambda(s) = 0.4\)（对所有 \(s \in \mathcal{S}\)），\(\Phi\) 为把前向红外传感器划分成二十六个区域的单层瓦片编码。GQ(λ) 的步长为 \(\alpha_\theta = 0.3\)、\(\alpha_w = 0.00001\)。如图 2 所示，该分身学会了对其传感器的每个取值范围准确预测回报（即距撞击的时间步数）。</p>
+          <p>图 3 展示了分身在不同地面材质上准确预测停止时间的能力。图中所示为停止过程中每次进入高速度区域时做出的预测 \(\hat{q}\)（粗线），以及那次访问的实际回报（细线）。针对这个预测性问题，我们定义了单个分身，用来预测在当前环境条件下、直到机器人某个轮子的速度趋近于零（即完全停下）所需的时间步数。机器人的行为策略是按固定间隔在「全速旋转」和「静止」之间交替。地面材质——亦即停止问题的性质——在第 338 次和第 534 次访问之后被更换。</p>
+          <p>该分身的问题函数为：\(\pi(s, \text{STOP}) = 1\)，\(r(s) = 1\)，\(z(s) = 0\)（对所有 \(s \in \mathcal{S}\)）；当轮子的速度传感器读数低于某个固定阈值时 \(\gamma(s) = 0\)，否则 \(\gamma(s) = 1\)。其余的答案函数为：\(\lambda(s) = 0.1\)（对所有 \(s \in \mathcal{S}\)），\(\Phi\) 为把轮速传感器划分成八个区域的单层瓦片编码。GQ(λ) 的步长为 \(\alpha_\theta = 0.1\)、\(\alpha_w = 0.001\)。如图 3 所示，该分身先学会了在地毯上正确预测回报（距停止的时间步数），随后当环境先后变为悬空和木地板时，它也相应调整了自己的预测。</p>
+
+          <h3>5.2&emsp;多种旋转控制策略的离策略学习</h3>
+          <figure>
+            <img src="figs/fig4.png" alt="图 4：旋转实验中四个控制分身学到的策略示意照片">
+            <figcaption><strong>图 4：旋转实验中四个控制分身学到的策略示意。</strong>第一格照片是标准起始位置，其余四格照片展示了把控制权交给八个已学成的分身策略之一后、从该位置产生的运动，每个分身的任务是最大化一个不同的传感器。按被最大化的传感器分述：IR9）机器人快速顺时针旋转，停在使其尾部一侧红外接近传感器读数最大的位置；IR0）机器人快速逆时针旋转，略微过头，然后稳定在使其两「眼」之间的接近传感器读数最大的位置；MAGX）机器人顺时针旋转，停在使磁场 x 轴传感器读数最大的位置；VEL）机器人持续不停地旋转，以最大化轮速传感器。</figcaption>
+          </figure>
+          <figure>
+            <img src="figs/fig5.png" alt="图 5：八个控制分身在旋转实验中离策略学习的学习曲线">
+            <figcaption><strong>图 5：旋转实验中八个控制分身离策略学习的学习曲线。</strong>凭借大量的旋转经验，八个控制分身学到了各不相同的策略，分别最大化一个不同的传感器。图中给出这些策略的性能，数据采集自专门的同策略评估环节（评估期间关闭学习）。所有分身都学到了接近最优的表现。奖励已缩放到 \([0,1]\) 区间，但由于信标灯是闪烁的（时亮时灭），其最大平均值为 0.5。</figcaption>
+          </figure>
+          <p>第三个实验考察的是：控制分身能否在跟随一个随机行为策略的同时并行地学习各自的策略——换言之，分身能否离策略地学习。这是该架构可扩展性的关键能力。本实验的动作集为 {右转、左转、停止}。行为策略是从三个动作中随机选取，并带有重复上一时间步动作的偏置（概率 50%）。这一行为策略的结果是：机器人会在原地朝两个方向旋转，速度和持续时间随时间各不相同。状态空间用跨三个传感器（磁力计、一个红外传感器、一个轮子的速度）的四层相互重叠的联合瓦片编码来表示，每个传感器为此被划分成八个区域，共产生 \(3 \times 4 \times 8^3 = 6144\) 个二值特征。另外提供了一个作为偏置单元的特征（恒为 1），以及三个用于编码上一动作的二值特征。时间步长约为 100 毫秒。其他参数为 \(\alpha_\theta = 0.1\)、\(\alpha_w = 0.001\)，以及 \(\lambda(s) = 0.4, \forall s \in \mathcal{S}\)。学习是在线进行的，但数据也被保存下来，以便在需要时可以不动用机器人而重放整个学习过程（这正是具备离策略学习能力的好处之一）。</p>
+          <p>本实验中，我们让八个控制分身并行运行了 100,000 个时间步的离策略学习，期间动作按行为策略选取。每个分身的任务是学会如何最大化一个不同的传感器读数。也就是说，它们的问题函数为 \(\pi = greedy(\hat{q})\)，并且对所有 \(s \in \mathcal{S}\)：\(\gamma(s) = 0.98\)、\(z(s) = 0\)、\(r(s) =\) 八个传感器之一的读数（近似归一化到 0 到 1 区间）。用作奖励的八个传感器是：四个红外接近传感器、磁力计、一个轮子的速度传感器、一个热传感器，以及充电站的红外信标传感器。为了客观地衡量八个分身学到的策略的质量，我们不时中断学习，对它们进行同策略评估：即在关闭学习的情况下，让机器人执行八个已学分身策略之一共 250 个时间步，并测量该分身的回报。对每个分身，我们从三个初始起始位置（角度）各重复十次，从而得到该训练时点上衡量其策略效果的 30 个数据。把这些数据平均起来，就得到了图 5 所示的学习曲线。</p>
+          <p>图 4 展示了其中四个分身最终学到的行为示例。这些照片展示的是典型行为；就全部八个分身而言，它们看起来都成功地最大化了各自的目标传感器。在另外的独立运行中我们发现，若采用同策略训练（即每个分身按自己边学边用的策略行动），学到同等水平的控制策略、每个分身大约需要 25,000 步。而我们只用了四倍的时间就并行学出了八个分身——并且借助离策略学习，本可以再多学成千上万乃至上百万个。</p>
+
+          <h3>5.3&emsp;趋光行为的离策略学习</h3>
+          <figure>
+            <img src="figs/fig6.png" alt="图 6：从随机行为中学习趋光行为">
+            <figcaption><strong>图 6：从随机行为中学习趋光行为。</strong>图中为机器人位置的叠加影像。左）测试时，受分身策略控制的机器人转身后径直驶向画面底部的光源；中）在相同时长内受随机行为策略控制的机器人则在围栏里到处游荡；右）对七组这样的运行对取平均的光传感器读数，显示学到的目标策略取得了高得多的数值。</figcaption>
+          </figure>
+          <p>最后一个实验考察的是：当获得广度大得多的经验时，控制分身能否学到目标导向的策略。具体地，我们选取的问题函数对应「最大化某个光传感器的近期读数」这一目标：\(\pi = greedy(\hat{q})\)，\(\gamma(s) = 0.9\)，\(z(s) = 0\)，\(r(s) =\) 前向光传感器的缩放读数。行为策略是从集合 \(\{+10, -10, 0\}^3\) 中随机选取，其含义是机器人三个轮子各自的速度，共 27 个可能的动作。状态空间用对四个方向光传感器各自独立的 32 层瓦片编码表示，每个瓦片约覆盖量程的 1/8。加上一个偏置单元后，共有 \(27 \times (32 \times 4 \times 8 + 1) = 27{,}675\) 个二值特征，其中每个时间步有 \(32 \times 4 + 1 = 129\) 个处于激活状态。时间步长约为 500 毫秒。我们使用该随机行为策略采集了 61,200 个时间步（约 8.5 小时）的训练集，其间围栏一侧近地面处放着一盏亮灯。在此期间，机器人以各种朝向游遍了整个围栏。我们以离线、离策略的方式对训练集扫了两遍来训练这个控制分身。为了检验学到了什么，我们随后把机器人放到围栏中央、背对灯光，并把控制权交给分身学到的策略。机器人通常会立即转身并朝灯光驶去，如图 6 第一格所示。这一结果表明：分身能够从与目标行为差异巨大的训练行为中学到有效的目标导向行为。</p>
+          <p>综合来看，我们的结果表明：Horde 架构可以应用于机器人系统，实时地从无监督经验中学习潜在有用的知识片段。该方法在多种特征表示、参数、问题和目标下都行之有效。机器人得以学到一些知识片段，它们可以充当解决更复杂任务的有用组件。</p>
+
+          <h2>6&emsp;结论</h2>
+          <p>Horde 架构是一场建立在强化学习思想与算法之上的、关于知识表示与知识学习的实验。其思路是把知识表达成广义化的价值函数（GVF）的形式，从而把知识的语义奠基于感知运动数据之中。这条路之所以有希望，是因为：1）价值函数使我们能够刻画时间上延展的预测性知识和目标导向知识；2）大量重要的知识正是这种形式的；3）常规的「有据可依」型知识表示（例如微分方程）难以表示这种形式的知识；4）能够刻画这类知识的常规方法（规则、算子、产生式系统等高层符号方法）不像价值函数那样有据可依，因而也不像价值函数那样易于学习。虽然价值函数一直都具备可学习的潜质，但直到最近，可扩展的学习方法才使得「在离策略学习和函数逼近下探索 GVF」这一想法变得切实可行。本工作首次尝试了在一个带有并行离策略学习器的架构中应用和诠释 GVF。</p>
+          <p>本文的重心是把知识表示为 GVF 并加以学习，因此对于这些知识可以如何被使用，我们只给出了一些提示性的说明。尽管这是本工作的一个重要局限，我们仍然认为这是分解该问题的恰当方式。我们在此处理的 GVF 学习与表示问题绝非平凡，此前也未曾得到充分解决——至少从未在一个有身体的机器人形态中得到解决。此外，价值函数等强化学习概念本来就与已知的动作选择和规划方法关系紧密；不难设想 GVF 可以以多种方式用于生成和改进行为。我们已经简要演示了其中一些，例如把控制权交给单个分身学到的策略（如第 5.2 节的传感器最大化分身和第 5.3 节的趋光分身），并指出了多个分身可以如何组合起来去调制一个既有策略（例如像第 5.1 节所提示的那样，依据撞击时间和停止时间的预测来调整行为）。Horde 架构使得构建丰富多样的分身与问题的集合成为可能，从而支持一大类这样的融合方式。我们尚未展开的一个自然可能性是：用 GVF 表示世界动态的多时间尺度、依赖于策略的模型（即选项模型；Sutton, Precup &amp; Singh 1999），然后像动态规划、蒙特卡洛树搜索（见 Chaslot 2010）或 Dyna 架构（Sutton 1990）那样用这些模型做规划。这是未来工作的又一个自然方向。</p>
+
+          <h2>7&emsp;致谢</h2>
+          <p>作者感谢 Anna Koop、Mark Ring、Hamid Maei 和 Chris Rayner 对本文所述想法提出的洞见。我们还感谢 Michael Sokolsky 和 Marc Bellemare 在 Critterbot 的设计、建造和维护方面提供的协助。本研究受到 iCORE 和 Alberta Ingenuity（均隶属于 Alberta Innovates – Technology Futures）、加拿大自然科学与工程研究理事会（NSERC）以及 MITACS 的资助。</p>
+
+          <h2>8&emsp;参考文献</h2>
+          <ol class="refs">
+            <li>Becker, J. D. (1973). A model for the encoding of experiential information. In <em>Computer Models of Thought and Language</em>, Schank, R. C., Colby, K. M., Eds. W. H. Freeman and Company.</li>
+            <li>Chaslot, G. M. J-B. (2010). Monte-Carlo tree search. PhD thesis, Dutch Research School for Information and Knowledge Systems.</li>
+            <li>Cohen, P. R., Atkin, M. S., Oates, T., Beal, C. R. (1997). Neo: Learning conceptual knowledge by sensorimotor interaction with an environment. In <em>Agents '97</em>, Marina del Rey, CA. ACM.</li>
+            <li>Cunningham, M. (1972). <em>Intelligence: Its Organization and Development</em>. Academic Press.</li>
+            <li>Drescher, G. L. (1991). <em>Made-Up Minds: A Constructivist Approach to Artificial Intelligence</em>. MIT Press, Cambridge, MA.</li>
+            <li>Kaelbling, L. P., Oates, T., Hernandez, N., Finney, S. (2001). Learning in worlds with objects. <em>Working Notes of the AAAI Stanford Spring Symposium on Learning Grounded Representations</em>.</li>
+            <li>Maei, H. R., Sutton, R. S. (2010). GQ(λ): A general gradient algorithm for temporal-difference prediction learning with eligibility traces. In <em>Proceedings of the Third Conference on Artificial General Intelligence</em>, Lugano, Switzerland.</li>
+            <li>Maei, H. R., Szepesvári, Cs., Bhatnagar, S., Precup, D., Silver, D., Sutton, R. S. (2009). Convergent temporal-difference learning with arbitrary smooth function approximation. In <em>Advances in Neural Information Processing Systems 22</em>, Vancouver, BC. MIT Press.</li>
+            <li>Maei, H. R., Szepesvári, Cs., Bhatnagar, S., Sutton, R. S. (2010). Toward off-policy learning control with function approximation. In <em>Proceedings of the 27th International Conference on Machine Learning</em>, Haifa, Israel.</li>
+            <li>Natale, L. (2005). Linking action to perception in a humanoid robot: A developmental approach to grasping. MIT PhD thesis.</li>
+            <li>Oates, T., Schmill, M. D., Cohen, P. R. (2000). A method for clustering the experiences of a mobile robot that accords with human judgments. <em>Proceedings AAAI</em>, 846–851, AAAI/MIT Press.</li>
+            <li>Pasula, H., Zettlemoyer, L., Kaelbling L. (2007). Learning symbolic models of stochastic domains. <em>Journal of Artificial Intelligence Research 29</em>:309–352.</li>
+            <li>Pierce, D. M., Kuipers, B. J. (1997). Map learning with uninterpreted sensors and effectors. <em>Artificial Intelligence 92</em>:169–227.</li>
+            <li>Ring, M. B. (1997). CHILD: A first step toward continual learning. <em>Machine Learning 28</em>:77–104.</li>
+            <li>Sutton, R. S. (1988). Learning to predict by the method of temporal differences. <em>Machine Learning 3</em>:9–44.</li>
+            <li>Sutton, R. S. (1990). Integrated architectures for learning, planning, and reacting based on approximating dynamic programming. In <em>Proceedings of the Seventh International Conference on Machine Learning</em>, pp. 216–224. Morgan Kaufmann, San Mateo, CA.</li>
+            <li>Sutton, R. S., Barto, A. G. (1998). <em>Reinforcement Learning: An Introduction</em>. MIT Press.</li>
+            <li>Sutton, R. S., Maei, H. R., Precup, D., Bhatnagar, S., Silver, D., Szepesvari, Cs., Wiewiora, E. (2009). Fast gradient-descent methods for temporal-difference learning with linear function approximation. In <em>Proceedings of the 26th International Conference on Machine Learning</em>, Montreal, Canada.</li>
+            <li>Sutton, R. S., Precup D., Singh, S. (1999). Between MDPs and semi-MDPs: A framework for temporal abstraction in reinforcement learning. <em>Artificial Intelligence 112</em>:181–211.</li>
+            <li>Sutton, R. S., Rafols, E. J., Koop, A. (2006). Temporal abstraction in temporal-difference networks. <em>Advances in Neural Information Processing Systems 18</em>.</li>
+            <li>Sutton, R. S., Szepesvári, Cs., Maei, H. R. (2008). A convergent O(n) algorithm for off-policy temporal-difference learning with linear function approximation. <em>Advances in Neural Information Processing Systems 21</em>.</li>
+            <li>Yu, C., Ballard, D. (2004). A multimodal learning interface for grounding spoken language in sensory perceptions. <em>ACM Transactions on Applied Perception 1</em>:57–80.</li>
+          </ol>
+
+        </div>
+      </article>
+    </main>
+
+    <footer id="site-footer" class="mt-auto text-ink/70">
+      <div class="mx-auto w-full max-w-5xl px-6 sm:px-10 lg:px-12">
+        <div class="border-t border-ink/10 py-10">
+          <p class="text-xs tracking-wide text-ink/60">Oak Lab 中文翻译站 · 仅供个人学习</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

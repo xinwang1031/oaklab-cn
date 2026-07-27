@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#196c3d">
+    <title>阿尔伯塔 AI 研究计划 · Oak Lab 中文站</title>
+    <link rel="icon" type="image/svg+xml" href="../../assets/favico.svg">
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+    <script defer src="../../vendor/katex/katex.min.js"></script>
+    <script defer src="../../vendor/katex/contrib/auto-render.min.js"
+      onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+    <style>
+      .paper-body { font-family: 'Source Serif 4', Georgia, serif; line-height: 1.85; max-width: 46rem; }
+      .paper-body h2 { font-size: 1.5rem; font-weight: 600; margin: 2.2rem 0 0.9rem; color: #196c3d; }
+      .paper-body h3 { font-size: 1.2rem; font-weight: 600; margin: 1.8rem 0 0.7rem; }
+      .paper-body p { margin: 0.9rem 0; text-align: justify; }
+      .paper-body figure { margin: 1.8rem 0; }
+      .paper-body figure img { max-width: 100%; border: 1px solid rgba(0,0,0,0.08); border-radius: 8px; background: #fff; }
+      .paper-body figcaption { font-size: 0.9rem; color: #555; margin-top: 0.55rem; line-height: 1.6; }
+      .paper-body table { border-collapse: collapse; margin: 1.4rem 0; font-size: 0.92rem; }
+      .paper-body th, .paper-body td { border: 1px solid rgba(0,0,0,0.15); padding: 0.4rem 0.7rem; }
+      .paper-body .abstract { background: rgba(25,108,61,0.06); border-left: 3px solid #196c3d; padding: 0.9rem 1.2rem; border-radius: 0 8px 8px 0; }
+      .paper-body .refs { font-size: 0.88rem; line-height: 1.6; }
+      .paper-body .refs li { margin: 0.45rem 0; }
+      .paper-body blockquote { border-left: 3px solid rgba(0,0,0,0.15); margin: 1.2rem 0; padding: 0.2rem 1.1rem; color: #444; }
+      .paper-body code { font-size: 0.9em; background: rgba(0,0,0,0.05); padding: 0.1em 0.35em; border-radius: 4px; }
+      .paper-body pre { background: rgba(0,0,0,0.05); padding: 0.9rem 1.1rem; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; line-height: 1.55; }
+      .translator-note { font-size: 0.85rem; color: #777; background: rgba(224,122,58,0.08); border-left: 3px solid #e07a3a; padding: 0.7rem 1.1rem; border-radius: 0 8px 8px 0; margin: 1.2rem 0; }
+      .paper-body .step { margin: 1.8rem 0; }
+      .paper-body .step-title { font-size: 1.08rem; font-weight: 600; margin: 1.8rem 0 0.5rem; color: #14532d; }
+      .paper-body ol.roadmap-list { margin: 0.9rem 0 0.9rem 1.4rem; padding-left: 0.4rem; }
+      .paper-body ol.roadmap-list li { margin: 0.35rem 0; }
+      .paper-body .notes { font-size: 0.88rem; line-height: 1.65; }
+      .paper-body .notes li { margin: 0.5rem 0; }
+    </style>
+  </head>
+  <body class="flex min-h-screen flex-col bg-fixed bg-background bg-radial from-white via-background-mid to-background-deep font-sans text-ink antialiased selection:bg-accent/15 selection:text-ink">
+    <main class="mx-auto w-full max-w-5xl flex-1 px-6 pt-8 pb-8 sm:px-10 sm:pt-10 sm:pb-10 lg:px-12 lg:pt-12 lg:pb-12">
+      <header class="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-8 sm:gap-y-4">
+        <a href="../../index.html" aria-label="Oak Lab" class="flex shrink-0 items-center rounded-sm py-0.5 outline-none">
+          <span class="font-serif text-3xl font-semibold text-ink">Oak Lab <span class="text-accent text-xl">中文站</span></span>
+        </a>
+        <nav class="flex shrink-0 items-center justify-end gap-4 self-end font-sans text-sm tracking-wide sm:gap-6 sm:self-auto" aria-label="Primary">
+          <a href="../../index.html" class="-my-1 py-1 text-ink-muted no-underline transition-colors hover:text-accent-orange">研究</a>
+          <a href="../../mission.html" class="-my-1 py-1 text-ink-muted no-underline transition-colors hover:text-accent-orange">使命</a>
+        </nav>
+      </header>
+
+      <article class="mt-12 flex flex-col gap-8 sm:mt-14 lg:mt-16">
+        <header class="emphasis-grid emphasis-grid--compact -mx-6 flex flex-col gap-4 px-6 sm:-mx-10 sm:px-10 lg:-mx-12 lg:px-12">
+          <a href="../../index.html" class="inline-flex w-fit items-center gap-1 rounded-sm font-sans text-sm tracking-wide text-ink-muted no-underline transition-colors hover:text-accent-orange">← 返回研究列表</a>
+          <h1 class="font-serif text-2xl font-medium leading-snug tracking-tight text-balance text-ink sm:text-3xl lg:text-4xl">阿尔伯塔 AI 研究计划</h1>
+          <p class="font-serif text-lg text-ink-muted sm:text-xl">The Alberta Plan for AI Research</p>
+          <p class="font-sans text-sm text-ink-muted">Richard S. Sutton, Michael Bowling, Patrick M. Pilarski · arXiv:2208.11173v3, 2023 · <a class="text-accent underline" href="https://arxiv.org/abs/2208.11173" target="_blank" rel="noopener noreferrer">原文 PDF</a></p>
+        </header>
+
+        <div class="paper-body text-ink">
+          <div class="translator-note">本页为中文全文翻译，仅供个人学习研究使用。图表取自原论文。数学公式使用 KaTeX 本地渲染。</div>
+
+          <!-- ====== 正文从这里开始 ====== -->
+
+          <p class="font-sans text-sm text-ink-muted">阿尔伯塔大学 · 阿尔伯塔机器智能研究所（Amii） · DeepMind Alberta</p>
+
+          <blockquote><p>历史表明，通向一个坚实的研究共识之路异常艰辛。<br>—— 托马斯·库恩，《科学革命的结构》</p></blockquote>
+
+          <p>本文描述我们从事人工智能（AI）研究的路线，我们称之为<strong>阿尔伯塔计划</strong>（the Alberta Plan）。阿尔伯塔计划正在我们位于阿尔伯塔的多个研究组中推进，世界各地志同道合者也在共同践行。我们欢迎所有愿意加入这一事业的人。</p>
+
+          <p>阿尔伯塔计划是一项面向<strong>计算智能之基础理解</strong>的长期计划，是一份为今后 5–10 年制定的计划。它并不关心如何立即应用我们当下已经会做的东西，而是着眼于填补我们现有理解中的空白。随着计算智能逐渐被理解，它无疑将深刻影响我们的经济、社会和每个人的生活。尽管所有后果都难以预见，而且任何强大的技术都蕴含被滥用的可能，但我们坚信，更有远见、更复杂的智能的存在，总体上将有益于这个世界。</p>
+
+          <p>遵循阿尔伯塔计划，我们力求理解并创造出<strong>长期存续的计算智能体</strong>：它们与一个远比自身复杂的世界交互，并逐渐学会预测和控制自己的感觉输入信号。这些智能体之所以复杂，仅仅是因为它们与复杂世界进行了长时间的交互；它们的初始设计应尽可能简单、通用、可扩展。为了控制输入信号，智能体必须采取行动；为了适应变化和世界的复杂性，它们必须<strong>持续学习</strong>（continual learning）；为了快速适应，它们必须利用习得的世界模型进行<strong>规划</strong>（planning）。</p>
+
+          <p>本文档有两个目的。其一是阐述我们对 AI 研究的愿景，及其背后的思想承诺与优先级。其二是描绘这一愿景可能展开的路径，以及我们将要追寻的研究问题和项目。面向第一个目的所写的内容，是为了清楚地记录我们的出发点；我们研究战略的这一部分预期相对稳定。面向第二个目的所写的内容则更具时效性。旅程充满不确定；我们的路径尚有缺口与疑问。尽管如此，我们仍试图尽可能具体地绘出前路，以便清楚自己想去往何方——哪怕最终我们会另辟蹊径，或抵达一个多少有些不同的终点。</p>
+
+          <h2>研究愿景：智能是随时间演进的信号处理</h2>
+
+          <p>我们力求理解并创造长期存续的计算智能体，它们与一个远比自身复杂的世界交互，并逐渐学会预测和控制自己的感觉输入信号，尤其是一个被特别指定的标量信号——<strong>奖励</strong>（reward）。我们考虑的总体设定来自大家熟悉的强化学习领域<sup>1</sup>（图 1）。智能体与环境在细粒度的时间尺度上交换信号：智能体向环境发送动作，并从环境接收感觉信号。较大的那个感觉信号称为<strong>观测</strong>（observation），我们明确地<em>不</em>期望它提供关于环境状态的完整信息。<sup>2</sup> 第二个感觉信号即奖励，它是标量，定义了智能体的终极目标——最大化随时间累加的总奖励。这三条时间序列——<em>观测、动作、奖励</em>——构成了智能体的<strong>经验</strong>（experience）。我们期望一切学习都扎根于这三种信号，而不依赖环境内部的变量。智能体所能获得的只有经验；环境仅仅作为这些信号的源与汇而被知晓。</p>
+
+          <figure>
+            <img src="figs/fig1.png" alt="图 1：智能体与环境交互示意图">
+            <figcaption><strong>图 1：</strong>在阿尔伯塔计划的研究愿景中，智能体从环境接收观测（Observation）与奖励（Reward）信号，并试图用自己的动作（Action）来控制这些信号。这是高等强化学习中的标准视角。</figcaption>
+          </figure>
+
+          <p>阿尔伯塔计划研究愿景的<strong>第一个显著特征</strong>，是强调如上所述的<strong>普通经验</strong>——而非特制的训练集、人类协助或对世界内部结构的访问。尽管有许多办法可以利用人类输入和领域知识来提升 AI 的性能，但这类方法通常无法随计算资源扩展，因此不是我们的研究重点。<sup>3</sup></p>
+
+          <p>阿尔伯塔计划研究愿景的<strong>第二个显著特征</strong>可以用一个短语概括：<strong>时间均匀性</strong>（temporal uniformity）。时间均匀性意味着，对于运行在智能体上的算法而言，所有时刻一律平等。不存在特殊的训练期——不存在只在某段时间才提供训练信息、或某些时刻的奖励被计重或计轻的情况。如果提供训练信息（例如通过奖励信号提供），那就在每一个时间步都提供。如果智能体要学习或规划，那它就在每个时间步都学习或规划。如果智能体要构造自己的表征或子任务，那么用于构造它们的元算法也在每个时间步运转。如果智能体在环境的某些部分看起来稳定时可以放慢对它们的学习速度，那么当这些部分开始变化时它也应能加快学习速度。我们对时间均匀的问题与算法的关注，把我们引向对非平稳、持续性（continuing）环境的兴趣，以及对<strong>持续学习</strong>与<strong>元学习</strong>（meta-learning）算法的兴趣。<sup>4</sup></p>
+
+          <p>时间均匀性一部分是对我们研究内容的约束，一部分是我们对自己施加的纪律。让一切保持时间均匀可以减少自由度、缩小智能体设计空间。为什么不让一切保持时间均匀呢？在抛出这个反问之后，我们也承认，某些情境下偏离绝对的时间均匀性也许更为可取。但当我们这样做时，我们清楚自己正在踏出这条纪律之外。</p>
+
+          <p>阿尔伯塔计划研究愿景的<strong>第三个显著特征</strong>，是对<strong>计算因素</strong>的自觉。摩尔定律及其推广带来了计算机算力稳定的指数级增长，我们必须优先考虑那些能随算力成比例扩展的方法。算力虽然指数级地日益充裕，却永远不是无限的。我们拥有的算力越多，高效使用它就越重要，因为它日益成为决定智能体性能的关键因素。我们必须铭记 AI 历史上的"苦涩教训"（bitter lesson），优先研究学习与搜索这类能随算力广泛扩展的方法，而降低对不可扩展方法的倚重——比如人类对问题领域的洞见和人工标注的训练集。<sup>3</sup></p>
+
+          <p>除了这些宏观层面的含义之外，计算因素还渗入智能体设计的方方面面。例如，智能体通常需要能对观测的变化做出快速反应。但在计算受限的前提下，反应时间与决策质量之间永远存在权衡。时间步的长度应当一致。如果我们希望智能体反应迅速，时间步就必须很短——短到来不及找出最优动作。规划或许能给出更好的动作，但规划、甚至学习本身都需要时间；有时候，快速行动比完美行动更重要。</p>
+
+          <p>像这样把反应式动作放在优先地位，并不排斥规划扮演重要角色。反应式策略可以先推荐一个观望性的动作，等规划改进了策略之后再采取更具决定性的动作——就像棋手会等到确信之后才落子。规划是智能、也是我们研究愿景的核心组成部分。</p>
+
+          <p>阿尔伯塔计划研究愿景的<strong>第四个显著特征</strong>，是关注一个特例：环境中还包含<strong>其他智能体</strong>。在这种情形下，主智能体可以学会与环境进行交流、合作与竞争，并且应当意识到环境可能针对它的动作做出不同的反应。博弈类 AI 研究常常要处理这些问题。两个或多个合作智能体的情形还包括认知助理与义肢（认知假体）。这类情形作为<strong>智能增强</strong>（Intelligence Amplification, IA）来研究，它是人机交互的一个子领域。<sup>5</sup> 存在一些一般性原则，使一个智能体能够利用自己学到的东西去放大和增强另一个智能体的行动、感知与认知；这种增强是充分发挥 AI 潜力的重要一环。</p>
+
+          <p>阿尔伯塔计划把 AI 问题刻画为：<strong>在计算受限、且可能存在其他智能体的条件下，通过持续的感知与行动在线地最大化奖励</strong>。这一刻画看似自然、甚至显而易见，但它与当前的主流实践背道而驰——当前实践往往聚焦于离线学习、事先准备好的训练集、人类协助和不设限的计算。阿尔伯塔计划的研究愿景既是古典的又是逆潮流的，并且在"追本溯源"的意义上是激进的。</p>
+
+          <h2>研究计划</h2>
+
+          <p>一切研究计划都值得怀疑、都只是暂定的。尽管如此，我们仍必须制定计划，以便相互沟通、高效协作。阿尔伯塔计划无意限制团队成员各自的工作，而是试图就我们的共同行动达成共识。</p>
+
+          <h3>围绕一个基础智能体展开设计</h3>
+
+          <p>我们的智能体设计研究，始于图 2 所示的标准或<strong>基础智能体</strong>（base agent）。它本身基于"<strong>智能体通用模型</strong>"（Common Model of the Intelligent Agent）——该模型被认为是 AI、心理学、控制论、神经科学和经济学共有的模型（Sutton 2022）。我们的基础智能体包含四个主要的内部组件。<strong>感知</strong>（perception）组件负责更新智能体对其过往经验的总结，即<strong>状态</strong>（state），随后供所有组件使用。<strong>反应式策略</strong>（reactive policies）组件包含主策略（primary policy）：主策略选择将要发送给环境的动作，并朝着最大化奖励的目标不断更新。感知与主策略合在一起把观测映射为动作，因而可以构成一个最小化的智能体。我们的基础智能体也允许存在其他反应式策略，它们最大化的量可能不是奖励。每个策略都对应一个用于学习它的<strong>价值函数</strong>（value function）；全部价值函数构成<strong>价值函数</strong>组件。允许多个策略和多个价值函数，是我们的基础智能体不同于智能体通用模型的主要之处。</p>
+
+          <figure>
+            <img src="figs/fig2.png" alt="图 2：阿尔伯塔计划的基础智能体架构图">
+            <figcaption><strong>图 2：</strong>阿尔伯塔计划的基础智能体由四个组件构成，它们通过感知组件构造的状态（state）信号相互连接。所有组件都可以通过学习获得。图中：Perception = 感知，Reactive policies = 反应式策略，Value functions = 价值函数，Transition model = 转移模型，Planning = 规划，Learning = 学习，Last action = 上一个动作。</figcaption>
+          </figure>
+
+          <p>基础智能体的第四个组件是<strong>转移模型</strong>（transition model）组件，它承载智能体关于世界动态规律的知识。转移模型从观测到的动作、奖励和状态中学习，不涉及观测本身。一旦学成，转移模型便能接受一个状态和一个动作，预测下一个状态与下一个奖励。更一般地，模型可以是<strong>时间抽象</strong>的（temporally abstract）：它接受的不是动作，而是一个<strong>选项</strong>（option，即一个策略加一个终止条件）<sup>6</sup>，并预测选项终止时刻的状态以及沿途累积的奖励。转移模型用于<em>想象</em>采取某动作/选项可能产生的结果，再由价值函数评估这些结果，从而改进策略以及价值函数自身。这个过程称为<strong>规划</strong>（planning）。与架构中的其他一切一样，规划也应当是持续的、时间均匀的。每一步都会做一定量的规划——也许是一连串小的规划步骤——但规划通常不会在单个时间步内完成，因此相对于智能体—环境交互的节奏而言，规划是缓慢的。</p>
+
+          <p>规划是一个持续进行的过程，它异步地运行于<strong>后台</strong>（background），只要不干扰前三个组件即可随时进行；而前三个组件必须在每个时间步上运转，被称为运行于<strong>前台</strong>（foreground）。<sup>7</sup> 在每一步，新的观测都必须经感知处理产生状态，状态再经主策略处理产生该时间步的动作。价值函数同样必须在前台运转，以评估每个时间步的新状态以及采取上一个动作的决策。我们强烈倾向于在事件发生的当下就将其完全处理。特别地，四个组件都由运行在前台的学习过程更新，这些过程利用最近发生的事件，配合诸如资格迹（eligibility traces）这类短期信用分配记忆。<sup>8</sup></p>
+
+          <p>基础智能体是一个出发点，我们常常会偏离或扩展它。感知组件也许是理解得最少的。虽然我们有一些静态的、人工设计的感知过程的例子（如信念状态更新，或 Atari 中记住最近四帧画面），但感知应当如何被学习、或被元学习，以最大程度地支撑其他组件，仍是开放的研究问题。规划同样有若干被充分理解的实例，然而如何普遍而有效地做规划——带上函数近似、时间抽象与随机性——仍不清楚。基础智能体也未包含<strong>子任务</strong>（subtasks），尽管子任务可能是发现有用选项的关键。<sup>9</sup> 基础智能体同样未提及引导规划过程的算法，例如优先扫描（prioritized sweeping）<sup>10</sup>，这类算法一般统称为<strong>搜索控制</strong>（search control）。基础智能体中理解得最透彻的，也许是价值函数与反应式策略的学习算法，但即便在这里，其高级形态——如涉及平均奖励、离策略（off-policy）学习和持续非线性学习的形态——仍有改进空间。<sup>1</sup> 最后，在给定选项的前提下学习世界模型，概念上是清晰的，但依然充满挑战、探索不足。更好地理解所有这些算法的高级形态，是重要的后续研究方向。其中一部分将在下一节进一步讨论。</p>
+
+          <h2>通向 AI 原型的路线图</h2>
+
+          <p>"路线图"一词让人联想到一条线性路径：一串应当依次踏过的台阶。这并非全错，但它未能体现研究中的种种不确定与机遇。我们下面列出的各步骤之间存在多重相互依赖，不止是从前到后的顺承关系。路线图给出的排序是自然的，但实践中常会偏离。从任何一步切入或挂靠，都可以做出有价值的研究。举个例子：尽管集成架构只出现在排序的最后几步，我们中的许多人最近已在集成架构上取得了有意思的进展。</p>
+
+          <p>先来总览一下路线图及其理据。路线图共有十二步，标题如下：</p>
+
+          <ol class="roadmap-list">
+            <li><strong>表征 I：</strong>给定特征下的持续监督学习。</li>
+            <li><strong>表征 II：</strong>监督式特征发现。</li>
+            <li><strong>预测 I：</strong>持续的通用价值函数（GVF）预测学习。</li>
+            <li><strong>控制 I：</strong>持续的 actor-critic 控制。</li>
+            <li><strong>预测 II：</strong>平均奖励 GVF 学习。</li>
+            <li><strong>控制 II：</strong>持续性控制问题。</li>
+            <li><strong>规划 I：</strong>平均奖励下的规划。</li>
+            <li><strong>AI 原型 I：</strong>带持续函数近似的单步基于模型的强化学习。</li>
+            <li><strong>规划 II：</strong>搜索控制与探索。</li>
+            <li><strong>AI 原型 II：</strong>STOMP 递进。</li>
+            <li><strong>AI 原型 III：</strong>Oak。</li>
+            <li><strong>IA 原型：</strong>智能增强。</li>
+          </ol>
+
+          <p>这些步骤从为核心能力（表征、预测、规划、控制）开发新算法起步，逐渐走向把这些算法组合起来，产出持续的、基于模型的 AI 的完整原型系统。</p>
+
+          <p>AI 中有一个永恒的两难：<strong>部分与整体</strong>。核心能力的有效算法尚不存在时，完整的 AI 系统无法搭建；而在完整系统组装出来之前，又无从确知究竟需要哪些核心能力。要解决这个"鸡生蛋、蛋生鸡"的问题，我们必须同时研究鸡和蛋——系统与组件算法、部分与整体——并行推进。结果注定不完美、会有白费的功夫，但这大概不可避免。</p>
+
+          <p>这一排序的用意在于<strong>前置难题</strong>——尽早遭遇棘手问题，以便先在最简单的设定中把它们彻底解决。</p>
+
+          <div class="step">
+            <p class="step-title">第 1 步 · 表征 I：给定特征下的持续监督学习</p>
+            <p>第 1 步是阿尔伯塔计划核心策略的典型示范：聚焦某个特定问题时，先考虑该问题出现的最简单设定，尝试在那里将其<em>彻底</em>解决，然后再推广到更复杂的设定。第 1 步聚焦的问题是<strong>持续学习</strong>与<strong>表征的元学习</strong>。学习如何才能在长期持续进行的同时保持快速、鲁棒、高效？如何利用长期的学习历程来元学习出更好的表征，从而学得最高效？</p>
+            <p>第 1 步采用的简单设定是：监督学习 + 随机梯度下降 + 线性函数近似器 + 静态给定的特征。在此设定下，即使问题非平稳，最小均方（Least-Mean-Square, LMS）学习规则等常规随机梯度下降方法也能运转得还不错。然而，这些方法在效率与鲁棒性上仍可显著改进，而这正是第 1 步的目标。首先，这些方法通常带有一个全局步长参数，必须由专家用户借助对目标输出、特征、特征数量的了解以及各种启发式经验来设置。这些用户专长应当全部由一个自动设置步长参数的<strong>元算法</strong>取代，使同一方法可用于任何问题、或大问题的任何部分。其次，不应只有一个全局步长参数，而应为每个特征设置不同的步长参数，取决于沿该特征应做多大程度的泛化。这样一来，需要设置的步长参数会很多，用算法来设置它们就愈发重要。</p>
+            <p>在这个设定里，表征就是特征，而特征是给定且固定的，因此把它当作探索表征学习的途径也许令人意外。的确，此设定无法用于发现特征或搜索新特征，但它可以用于<strong>评估给定特征的效用</strong>——这是通往完全表征发现的重要前奏。即使不改变特征，也可以学出哪些特征相关、哪些无关：给相关特征分配大的步长参数，给无关特征分配小的步长参数。这本身就是一种表征学习——即便不改变特征本身，也能影响学习效率。</p>
+            <p>最后，还存在对特征的归一化（缩放与偏移），它们在不改变线性函数近似器表达能力的前提下能极大影响学习效率；我们把这些也纳入第 1 步。</p>
+            <p>具体而言，我们考虑一个无穷的期望行为示例序列，每个示例由一个实值输入向量与一个实值期望输出配对而成。记第 \(t\) 个示例为 \((x_t, y^*_t)\)。学习器要寻找一个从输入向量 \(x_t\) 到输出 \(y_t\) 的仿射映射，使 \(y_t\) 尽量逼近期望输出 \(y^*_t\)。该仿射映射由权重向量 \(w_t\) 和一个标量偏置项 \(b_t\) 表示，即输出为 \(y_t \doteq w_t^\top x_t + b_t\)。目标是通过学习 \(w_t\) 与 \(b_t\)，最小化平方误差 \((y^*_t - y_t)^2\)。各示例相互独立，但生成示例的分布随时间改变，使问题成为非平稳的。特别地，我们可以令期望输出关于输入向量与一个随时间缓慢变化的未知目标权重向量 \(w^*_t\) 呈仿射关系，并叠加一个独立的零均值噪声信号：\(y^*_t \doteq {w^*_t}^\top x_t + b^*_t + \eta_t\)。若 \(w^*_t\) 或 \(b^*_t\) 随时间变化，或 \(x_t\) 的分布随时间变化，问题即为非平稳。</p>
+            <p>即使在这个简单设定里，仍有本质性的问题尚未得到定论。我们尤其关注<strong>归一化</strong>与<strong>步长自适应</strong>问题。在不改变线性学习单元表达能力、也不改变其计算复杂度阶数的前提下，我们可以变换各个输入分量 \(x^i_t\)，产生归一化信号
+            $$\tilde{x}^i_t \doteq \frac{x^i_t - \mu^i_t}{\sigma^i_t},$$
+            其中 \(\mu^i_t\) 与 \(\sigma^i_t\) 是对第 \(i\) 个信号的均值与标准差的非平稳（跟踪式）估计。令人惊讶的是，这种在线归一化的效果至今尚未在文献中得到定论。我们考虑如下形式的学习规则：
+            $$w^i_{t+1} \doteq w^i_t + \alpha^i_t\,(y^*_t - y_t)\,\tilde{x}^i_t, \qquad \forall i, \tag{1}$$
+            其中每个 \(\alpha^i_t\) 都是一个经元学习得到的、逐权重的步长参数；以及
+            $$b_{t+1} \doteq b_t + \alpha^b_t\,(y^*_t - b_t), \tag{2}$$
+            其中 \(\alpha^b_t\) 是另一个可能经元学习得到的步长参数。第 1 步的初期研究将聚焦于在既有算法基础上<sup>11</sup>元学习步长参数的算法，并论证其鲁棒性的提升。</p>
+            <p>第 1 步的总体思路是：在特征表征固定的前提下，设计出尽可能强大的算法。它应当涵盖（固定线性特征下）问题非平稳性的所有最重要方面，包括对特征相关性变化的跟踪。它应当包含特征相关性的元学习——这是表征学习中的一个难题，可以说是<em>最</em>难的问题——但它不包含真正改变所考虑的特征集合；那是第 2 步要探索的。</p>
+          </div>
+
+          <div class="step">
+            <p class="step-title">第 2 步 · 表征 II：监督式特征发现</p>
+            <p>本步聚焦于在第 1 步那样的持续监督学习语境下<strong>创造并引入新特征</strong>（由既有特征组合而成），不同之处是现在的目标是向量 \(y^*_t\)，由输出向量 \(y_t\) 来逼近。让 \(y_t\) 的每个分量去匹配 \(y^*_t\) 的对应分量，称为一个独立的<strong>任务</strong>（task）。应当如何从既有特征构造新特征，使新特征的潜在效用及其兑现速度最大化，同时不牺牲过渡期的性能？如何借助以往在各任务上构造与供给特征的经验，来帮助特征的构造？</p>
+            <p>现在我们拥有一个非平稳的多层、多任务系统。如何为所有特征分配效用，并把各特征的全部影响及其未来的可能效用都考虑在内？系统的性能将取决于资源预算（即可以并行考察多少个新的非线性特征）。一个好的解决方案应包括评估既有特征、并淘汰前景较差者以便为新特征腾出空间的机制。求解方法大体上应是某种"聪明地生成有前景的特征，再聪明地测试以进行排序与替换"的形式。</p>
+            <p>本步的要义在于探索"用有限资源来表征和学习特征"所涉及的难题。你只能表征并收集有限数量特征的数据。什么时候应当丢弃一个旧特征，以便为新特征收集数据？新特征如何构造？被丢弃的特征如何选定？</p>
+          </div>
+
+          <div class="step">
+            <p class="step-title">第 3 步 · 预测 I：持续的 GVF 预测学习</p>
+            <p>将前两步在<strong>序贯、实时</strong>的设定下重做一遍：此时数据不再是独立同分布的，而是来自一个带状态的过程，任务是<strong>通用价值函数</strong>（generalized value function, GVF）预测。<sup>12</sup> 先用给定的线性特征，再加入特征发现。新特征将不仅包括非线性组合，还包括对较早信号与迹（traces）的纳入。类似经典条件反射的测试平台、辅以适当的非平稳性扩展，或许适用于此。理想情况下，这应当一路推进到<strong>离策略学习</strong>。同样理想的是，这应当在实时设定中完成，使用每次观测只做有限计算量的循环网络。</p>
+            <p>在这里，我们明确面对<strong>状态构造</strong>问题，即标准智能体模型中的感知部分。</p>
+          </div>
+
+          <div class="step">
+            <p class="step-title">第 4 步 · 控制 I：持续的 actor-critic 控制</p>
+            <p>将前三步在<strong>控制</strong>问题上重做一遍。先在常规的 k 臂老虎机设定中，再到带离散 softmax 动作的上下文老虎机设定，然后是给定特征的序贯设定，最后是带特征发现的序贯设定。在后两个子步骤中，我们要寻找一个 actor-critic 算法。critic 大体上就是第 1–3 步的成果；actor 与之类似但仍有差别，而 actor 与 critic（及其支撑特征）之间的相互作用仍有待理清，以使学习持续而鲁棒。</p>
+          </div>
+
+          <div class="step">
+            <p class="step-title">第 5 步 · 预测 II：平均奖励 GVF 学习</p>
+            <p>本步的总体思路是把我们的 GVF 通用预测学习算法扩展到<strong>平均奖励</strong>（average-reward）情形。我们把累积量（cumulant）与终止价值（terminal value）分开，且累积量始终是奖励。这样似乎存在两种相关情形。其一，所学的价值应当逼近<strong>差分价值</strong>（differential value）：此时我们同时学习平均奖励率，将其从观测到的奖励中减去，且永不发生终止。其二，学习常规价值（不减去平均奖励率），外加选项的期望持续时长。这两者也许可以合并，但看起来这两种情形已经足够。</p>
+            <p>前四步学到的东西，应当只需极小的改动便可迁移到平均奖励 GVF 的预测与控制学习算法上。</p>
+          </div>
+
+          <div class="step">
+            <p class="step-title">第 6 步 · 控制 II：持续性控制问题</p>
+            <p>我们需要一些<strong>持续性</strong>（continuing）问题来测试平均奖励的学习与规划算法。目前我们有 River Swim、接入控制排队（Access-control Queuing）、Jellybean World 之类的觅食问题，以及 GARNET。OpenAI Gym 中有大量分幕式（episodic）问题，应当把它们改造成持续性版本。</p>
+          </div>
+
+          <p>以上前六步的目标是设计<strong>更持续化的无模型学习方法</strong>。它们构成对全部标准无模型方法的一次彻底革新。这些方法为接下来涉及环境模型与规划的步骤打下基础。</p>
+
+          <p>与智能体所做的其他一切一样，模型的学习与使用也应当以时间均匀的方式进行——如同 Dyna，如同异步动态规划。较早的一步，就是在持续性设定下、以平均奖励为目标把规划理清楚。</p>
+
+          <div class="step">
+            <p class="step-title">第 7 步 · 规划 I：平均奖励下的规划</p>
+            <p>基于异步动态规划，为平均奖励准则开发<strong>增量式规划方法</strong>。这里的初期工作面向表格型（tabular）情形，但函数近似的情形应紧随其后。后者应当吸收我们在第 1–3 步和第 5 步中关于持续学习、元学习与特征发现的全部所学。</p>
+          </div>
+
+          <div class="step">
+            <p class="step-title">第 8 步 · AI 原型 I：带持续函数近似的单步基于模型的强化学习</p>
+            <p>我们的第一个 AI 原型将建立在平均奖励强化学习、模型、规划以及持续非线性函数近似之上。相比过去 Dyna 的工作，它引入了通用的持续函数近似，从而更进一步，但仍限于<strong>单步模型</strong>。换言之，AI 原型 1 将是一个"除时间抽象（选项）之外一应俱全"的集成架构。没有时间抽象，AI 原型 1 会在许多方面弱小而受限（或许并不那么令人印象深刻），但它必定会带来自己的挑战。也可能它很容易、且平平无奇——那样我们就完成它，继续推进 AI 原型 II。</p>
+            <p>AI 原型 1 将包含：a) 一个递归的状态更新（感知）过程；b) 一个单步环境模型，大概是期望模型、样本模型或介于两者之间的某种模型；c) 如第 2 步那样的特征发现，并利用来自模型的重要性反馈；d) 一个特征排序，既用于特征发现，也用于决定哪些特征进入环境模型；e) 模型学习与规划对特征排序的反向影响（形成闭环）；f) 某种形式的搜索控制，可能包括类似 MCTS 或优先扫描的机制。子步骤 b、e、f 将涉及此前未曾面对的新难题，在引入时间抽象之前也许无法得到完全令人满意的解决。</p>
+            <p>本步以及后续各步，都需要开发有针对性的实验域，用以打磨并展示这些 AI 原型的能力。</p>
+          </div>
+
+          <div class="step">
+            <p class="step-title">第 9 步 · 规划 II：搜索控制与探索</p>
+            <p>在这第二个规划步骤中，我们研究<strong>对规划过程的控制</strong>。规划被视为带函数近似的异步价值迭代。异步价值迭代允许状态以任意次序更新，但所选次序对规划效率影响极大；引入函数近似后影响更甚。控制规划过程的早期尝试包括优先扫描与"小备份"（small backups），也有一些工作尝试把这些表格型思想推广到线性函数近似，并把模型各部分的不确定性纳入考虑。<sup>13</sup> 从最一般的角度看，搜索控制（改变状态更新的次序）能让规划发生根本性的形态变化——例如从蒙特卡洛树搜索（MCTS）变为经典启发式搜索。</p>
+          </div>
+
+          <div class="step">
+            <p class="step-title">第 10 步 · AI 原型 II：STOMP 递进</p>
+            <p>现在我们引入<strong>子任务与时间抽象</strong>。把排序最高的那些特征各自变成一个单独的"尊重奖励的子任务"（reward-respecting subtask），其终止价值鼓励在该特征取值高时结束。求解每个子任务得到一个<strong>选项</strong>。对每个这样的选项，学习它的模型，并将其加入用于规划的转移模型。这个递进——<strong>S</strong>ub<strong>T</strong>ask（子任务）、<strong>O</strong>ption（选项）、<strong>M</strong>odel（模型）、<strong>P</strong>lanning（规划）——称为 <strong>STOMP 递进</strong>，用于发展时间抽象的认知结构（见图 3）。<sup>14</sup> 这些学习过程以选项为条件，因此需要以离策略方式完成；它们还需要吸收我们在前面各步中关于持续学习、元学习与规划的全部所学。</p>
+          </div>
+
+          <figure>
+            <img src="figs/fig3.png" alt="图 3：STOMP 递进与 Oak 架构中抽象的发展">
+            <figcaption><strong>图 3：</strong>STOMP 递进与 Oak 架构中抽象的发展。被选中的状态特征（State features）定义了以达成它们为目标的子任务（右下，Subtasks to attain features），子任务进而定义了学习策略与终止条件（即选项）及其对应价值函数的准则（左下，Options/values that solve (sub)tasks）。选项又定义了学习其转移模型的准则（左上，Models of options），这些模型被规划过程（紫色箭头，Planning）用来改进策略与价值函数。从经验中学习（红色箭头，Experience）以当前可用的特征（绿色箭头）作为函数近似器的输入。从基于特征的子任务到选项再到模型的递进构成 STOMP 递进。完整的 Oak 架构在此之上增加反馈过程：持续评估所有元素的效用，并决定哪些元素（特征、子任务、选项、选项模型）应被移除并替换为新元素（见第 11 步正文）。特别地，被选为子任务基础的状态特征会发生变化，从而改变所有下游元素。在 Oak 架构中，状态抽象与时间抽象都在持续地变化与改进。</figcaption>
+          </figure>
+
+          <div class="step">
+            <p class="step-title">第 11 步 · AI 原型 III：Oak</p>
+            <p><strong>Oak 架构</strong>在 AI 原型 II 的基础上增加反馈过程：持续评估所有元素（特征、子任务、选项、选项模型）的效用，并决定哪些元素应被移除、替换为新元素。例如，若某个选项模型在规划中从未派上用场，那么它以及对应的选项和子任务最终应被删除，替换为基于某个尚未成为子任务基础的新特征的对应元素。特征本身也在持续接受"其在学习与规划过程中是否有用"的评估。这将促使特征按重要性重新排序，不时导致用处较小的子任务被移除、由新子任务取代。通过这些及其他方式，状态抽象与时间抽象在持续变化与改进。</p>
+            <p>此外，在这一步我们引入<strong>选项键盘</strong>（option keyboard）。<sup>15</sup> 键盘这个隐喻的意思是：选项可以用一个实值向量来引用，向量的每个分量对应一个子任务。也就是说，键盘上的每个"键"引用的是基于"达成对应特征"这一子任务的选项。一个含多个非零分量的键盘向量——像和弦一样同时按下多个键——引用的则是基于各分量选项之组合的选项。</p>
+            <p>在一种设计中，各选项按常规的离策略方式学习，各自最大化其对应特征；而一个"和弦选项"是各分量选项的固定混合，混合时考虑和弦中每个音符/选项/特征/子任务的强度。在这种设计中，环境模型学习的不是各分量选项（AI 原型 2 中是学它们的），而是键盘上实际弹奏出的和弦选项。</p>
+            <p>在另一种设计中，键盘向量首先被解释为一个<strong>问题</strong>——即这样一个子任务：它使用通常的奖励，并在终止时获得与键盘向量所有非零分量成比例的终止价值。若弹奏的和弦有两个音符都是 1，则该子任务的目标就是最大化选项终止时对应两个特征值之和。模型的学习与第一种设计完全相同（模型对键盘向量的含义"无感"，只把它当作选项的一个不加解释的名字或描述符），但此时各选项是朝着多分量子任务学习的，而不是朝着单独达成各特征学习的（除非恰好弹奏的键盘向量都是 one-hot 的）。</p>
+          </div>
+
+          <div class="step">
+            <p class="step-title">第 12 步 · IA 原型：智能增强</p>
+            <p>做一个<strong>智能增强</strong>（IA）的演示：证明一个 AI 原型 II 智能体能够以非平凡的方式提高第二个智能体的决策速度与整体决策能力。我们设想这种 IA 智能体的第一个版本可以被恰当地称为"计算型外小脑"（computational exo-cerebellum）——一个主要建立在 Oak 及上述各步骤的预测与持续特征构造元素之上的系统。<sup>16</sup> 第二个版本则更像"计算型外皮层"（computational exo-cortex）：它充分体现 IA 智能体形成策略、运用规划的能力，从而成倍地增强另一个伙伴智能体（或单个智能体的另一部分）的智能。我们设想这两个版本都将在人—智能体与智能体—智能体两种交互情境中开展研究。</p>
+          </div>
+
+          <p>如前所述，这份计划是暂定的，是一份草稿、一份工作计划。我们预期会不断修订它。尤其是最后几步不那么具体，随着我们逐步逼近，它们很可能会大幅演化。若有我们遗漏的相关工作或相关计划，欢迎向我们指出。</p>
+
+          <p>我们研究愿景中还有一些重要部分，或许最好把它们看作与上述步骤<strong>并行推进</strong>的研究：这里我们指的是智能增强研究（在最后的第 12 步中提到）与机器人学研究。这些工作将与前十一步互相影响、互相启发，但大概应当在各自平行的步骤序列中发展——那些序列尚待列出和排序。</p>
+
+          <h2>注释</h2>
+
+          <ol class="notes">
+            <li>例如参见 Sutton &amp; Barto (2018)。</li>
+            <li>严格来说这种环境是部分可观测马尔可夫决策过程（POMDP，参见如 Lovejoy 1991），但该形式化框架在这里用处不大。</li>
+            <li>这类方法的局限，在博客文章 <em>The Bitter Lesson</em>（苦涩的教训，Sutton 2019）与演讲 <em>The Future of Artificial Intelligence Belongs to Search and Learning</em>（Sutton 2016）中有通俗的阐述。</li>
+            <li>非平稳环境、持续学习与元学习之间的相互作用已在多项工作中开始得到探索。Hadsell et al. (2020)、Parisi et al. (2019) 与 Khetarpal et al. (2020) 提供了有用的综述。我们还推荐 Thrun &amp; Pratt (1998)、Sutton, Koop &amp; Silver (2004)、Sutton (1991)、Dohare (2020)、Rahman (2020) 以及 Samani (2022) 的工作。</li>
+            <li>"智能增强"（Intelligence Amplification）一词及其作为一个研究子领域的地位确立于 1950–60 年代，代表性工作有 Ashby (1956)，以及后来的 Licklider (1960) 和 Engelbart (1962)。</li>
+            <li>关于选项，详见 Sutton, Precup &amp; Singh (1999)、Precup (2000) 以及 Sutton &amp; Barto (2018, 第 7.2 节)。</li>
+            <li>类似 Daniel Kahneman (2011) 关于系统 1 与系统 2 的论述。</li>
+            <li>参见 Sutton &amp; Barto (2018) 第 13 章。</li>
+            <li>参见如 Jaderberg et al. (2016)、Sutton et al. (2022)。</li>
+            <li>参见 Moore &amp; Atkeson (1993)、Peng &amp; Williams (1993)。</li>
+            <li>既有算法包括 NADALINE (Sutton 1988b)、IDBD (Sutton 1992a,b)、Autostep (Mahmood et al. 2012)、面向 GTD(λ) 的 Autostep (Kearney et al. 2022)、Auto (Degris，撰写中)、Adam (Kingma &amp; Ba 2014)、RMSprop (Tieleman &amp; Hinton 2012) 以及批归一化（如 Ioffe &amp; Szegedy 2015）。</li>
+            <li>如 Sutton et al. (2011) 所述、最早见于 Sutton (1988a)：GVF（通用价值函数）是价值函数的推广，用于估计各种非奖励信号在时间上延展的期望累积和。</li>
+            <li>优先扫描由 Peng &amp; Williams (1993) 与 Moore &amp; Atkeson (1993) 提出。Sutton, Szepesvári, Geramifard &amp; Bowling (2008) 将该思想推广到线性函数近似。McMahan &amp; Gordon (2005) 的工作具有开创性，并进一步引出了 Van Seijen &amp; Sutton (2013) 关于"小备份"的工作。</li>
+            <li>参见 Sutton, Machado, Holland et al. (2022)。</li>
+            <li>如 Barreto et al. (2019)。</li>
+            <li>基于预测的 IA 原型的一个初步例子，是 Pilarski et al. (2022) 所描述的、从基于 GVF 的协同智能体（co-agent）向决策智能体发送信号的机制。</li>
+          </ol>
+
+          <h2>参考文献</h2>
+
+          <ol class="refs">
+            <li>Ashby, W. R. (1956). An Introduction to Cybernetics. Chapman and Hall, London, UK.</li>
+            <li>Barreto, A., Borsa, D., Hou, S., Comanici, G., Aygün, E., Hamel, P., Toyama, D., Hunt, J., Mourad, S., Silver, D., Precup D. (2019). The option keyboard: Combining skills in reinforcement learning. In: Proceedings of the Conference on Neural Information Processing Systems.</li>
+            <li>Dohare, S. (2020). The Interplay of Search and Gradient Descent in Semi-stationary Learning Problems. University of Alberta MSc thesis.</li>
+            <li>Engelbart, D. C. (1962). Augmenting Human Intellect: A Conceptual Framework. Summary Report AFOSR-3223, Stanford Research Institute, Menlo Park, CA.</li>
+            <li>Hadsell, R., Rao, D., Rusu, A. A., Pascanu, R. (2020). Embracing change: Continual learning in deep neural networks. Trends in Cognitive Sciences, 24(12):1028–1040.</li>
+            <li>Ioffe, S., Szegedy, C. (2015). Batch normalization: Accelerating deep network training by reducing internal covariate shift. In: Proceedings of the International Conference on Machine Learning (pp. 448–456).</li>
+            <li>Jaderberg, M., Mnih, V., Czarnecki, W. M., Schaul, T., Leibo, J. Z., Silver, D., Kavukcuoglu, K. (2016). Reinforcement learning with unsupervised auxiliary tasks. arXiv:1611.05397.</li>
+            <li>Kahneman, D. (2011). Thinking, Fast and Slow. Macmillan.</li>
+            <li>Kearney, A., Koop, A., Pilarski, P. M. (2022). What's a good prediction? Challenges in evaluating an agent's knowledge. Adaptive Behavior.</li>
+            <li>Khetarpal, K., Riemer, M., Rish, I., Precup, D. (2020). Towards continual reinforcement learning: A review and perspectives, arXiv:2012.13490.</li>
+            <li>Kingma, D., Ba, J. (2014). Adam: A method for stochastic optimization. arXiv:1412.6980.</li>
+            <li>Licklider, J. C. R. (1960). Man-computer symbiosis. IRE Transactions on Human Factors in Electronics, HFE-1:4–11.</li>
+            <li>Lovejoy, W. S. (1991). A survey of algorithmic methods for partially observed Markov decision processes. Annals of Operations Research, 28(1):47–66.</li>
+            <li>Mahmood, A. R., Sutton, R. S., Degris, T., Pilarski, P. M. (2012). Tuning-free step-size adaptation. In Proceedings of the IEEE International Conference on Acoustics, Speech and Signal Processing, pp. 2121–2124. IEEE.</li>
+            <li>McMahan, H. B., Gordon, G. J. (2005). Fast exact planning in Markov decision processes. In Proceedings of the International Conference on Automated Planning and Scheduling, pp. 151–160.</li>
+            <li>Moore, A. W., Atkeson, C. G. (1993). Prioritized sweeping: Reinforcement learning with less data and less real time. Machine Learning, 13(1):103–130.</li>
+            <li>Parisi, G. I., Kemker, R., Part, J. L., Kanan, C., Wermter, S. (2019). Continual lifelong learning with neural networks: A review. Neural Networks, 113:54–71.</li>
+            <li>Peng, J., Williams, R. J. (1993). Efficient learning and planning within the Dyna framework. Adaptive Behavior, 1(4):437–454.</li>
+            <li>Pilarski, P. M., Butcher, A., Davoodi, E., Johanson, M. B., Brenneis, D. J. A., Parker, A. S. R., Acker, L., Botvinick, M. M., Modayil, J., White, A. (2022). The Frost Hollow experiments: Pavlovian signalling as a path to coordination and communication between agents, arXiv:2203.09498.</li>
+            <li>Precup, D. (2000). Temporal Abstraction in Reinforcement Learning. PhD thesis, University of Massachusetts, Amherst.</li>
+            <li>Rahman, P. (2020). Toward Generate-and-Test Algorithms for Continual Feature Discovery. University of Alberta MSc thesis.</li>
+            <li>Samani, A. (2022). Learning Agent State Online with Recurrent Generate-and-Test. University of Alberta MSc thesis.</li>
+            <li>Sutton, R. S. (1988a). Learning to predict by the methods of temporal differences. Machine Learning, 3(1):9–44.</li>
+            <li>Sutton, R. S. (1988b). NADALINE: A normalized adaptive linear element that learns efficiently. GTE Laboratories Technical Report TR88-509.4.</li>
+            <li>Sutton, R. S. (1992a). Adapting bias by gradient descent: An incremental version of delta-bar-delta. Proceedings of the Tenth National Conference on Artificial Intelligence, pp. 171–176, MIT Press.</li>
+            <li>Sutton, R. S. (1992b). Gain adaptation beats least squares? Proceedings of the Seventh Yale Workshop on Adaptive and Learning Systems, pp. 161–166, Yale University, New Haven, CT.</li>
+            <li>Sutton, R. (2016). The Future of Artificial Intelligence Belongs to Search and Learning, Talk at the University of Toronto, https://youtu.be/fztxE3Ga8kU.</li>
+            <li>Sutton, R. (2019). The bitter lesson. Incomplete Ideas (blog), http://www.incompleteideas.net/IncIdeas/BitterLesson.html.</li>
+            <li>Sutton, R. S. (2022). The quest for a common model of the intelligent decision maker. In: Multi-disciplinary Conference on Reinforcement Learning and Decision Making, arXiv:2202.13252.</li>
+            <li>Sutton, R. S., Barto, A. G. (2018). Reinforcement Learning: An Introduction, second edition. MIT Press.</li>
+            <li>Sutton, R. S., Machado, M. C., Holland, G. Z., Timbers, D. S. F., Tanner, B., White, A. (2022). Reward-respecting subtasks for model-based reinforcement learning, arXiv:2202.03466.</li>
+            <li>Sutton, R. S., Modayil, J., Delp, M., Degris, T., Pilarski, P. M., White, A., Precup, D. (2011). Horde: A scalable real-time architecture for learning knowledge from unsupervised sensorimotor interaction. In Proceedings of the 10th International Conference on Autonomous Agents and Multiagent Systems, Volume 2, pp. 761–768.</li>
+            <li>Sutton, R. S., Precup, D., Singh, S. (1999). Between MDPs and semi-MDPs: A framework for temporal abstraction in reinforcement learning. Artificial Intelligence 112:181–211.</li>
+            <li>Sutton, R. S., Szepesvári, Cs., Geramifard, A., Bowling, M. (2008). Dyna-style planning with linear function approximation and prioritized sweeping. In Proceedings of the 24th Conference on Uncertainty in Artificial Intelligence, pp. 528–536.</li>
+            <li>Thrun, S., Pratt, L. (1998). Learning to Learn. Springer, Boston, MA.</li>
+            <li>Tieleman, T., Hinton, G. (2012). Lecture 6.5–RMSProp. COURSERA: Neural networks for machine learning 4.2:26–31.</li>
+            <li>van Seijen, H., Sutton, R. S. (2013). Efficient planning in MDPs by small backups. In: Proceedings of the 30th International Conference on Machine Learning, pp. 361–369.</li>
+          </ol>
+
+        </div>
+      </article>
+    </main>
+
+    <footer id="site-footer" class="mt-auto text-ink/70">
+      <div class="mx-auto w-full max-w-5xl px-6 sm:px-10 lg:px-12">
+        <div class="border-t border-ink/10 py-10">
+          <p class="text-xs tracking-wide text-ink/60">Oak Lab 中文翻译站 · 仅供个人学习</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

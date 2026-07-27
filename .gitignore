@@ -1,0 +1,4 @@
+src_pdfs/
+papers/*/pages/
+_raw_*
+.venv/

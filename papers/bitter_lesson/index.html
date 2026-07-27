@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#196c3d">
+    <title>苦涩的教训 · Oak Lab 中文站</title>
+    <link rel="icon" type="image/svg+xml" href="../../assets/favico.svg">
+    <link rel="stylesheet" href="../../css/style.css">
+    <style>
+      .paper-body { font-family: 'Source Serif 4', Georgia, serif; line-height: 1.85; max-width: 46rem; }
+      .paper-body h2 { font-size: 1.5rem; font-weight: 600; margin: 2.2rem 0 0.9rem; color: #196c3d; }
+      .paper-body h3 { font-size: 1.2rem; font-weight: 600; margin: 1.8rem 0 0.7rem; }
+      .paper-body p { margin: 0.9rem 0; text-align: justify; }
+      .paper-body figure { margin: 1.8rem 0; }
+      .paper-body figure img { max-width: 100%; border: 1px solid rgba(0,0,0,0.08); border-radius: 8px; background: #fff; }
+      .paper-body figcaption { font-size: 0.9rem; color: #555; margin-top: 0.55rem; line-height: 1.6; }
+      .paper-body table { border-collapse: collapse; margin: 1.4rem 0; font-size: 0.92rem; }
+      .paper-body th, .paper-body td { border: 1px solid rgba(0,0,0,0.15); padding: 0.4rem 0.7rem; }
+      .paper-body .abstract { background: rgba(25,108,61,0.06); border-left: 3px solid #196c3d; padding: 0.9rem 1.2rem; border-radius: 0 8px 8px 0; }
+      .paper-body .refs { font-size: 0.88rem; line-height: 1.6; }
+      .paper-body .refs li { margin: 0.45rem 0; }
+      .paper-body blockquote { border-left: 3px solid rgba(0,0,0,0.15); margin: 1.2rem 0; padding: 0.2rem 1.1rem; color: #444; }
+      .paper-body code { font-size: 0.9em; background: rgba(0,0,0,0.05); padding: 0.1em 0.35em; border-radius: 4px; }
+      .paper-body pre { background: rgba(0,0,0,0.05); padding: 0.9rem 1.1rem; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; line-height: 1.55; }
+      .translator-note { font-size: 0.85rem; color: #777; background: rgba(224,122,58,0.08); border-left: 3px solid #e07a3a; padding: 0.7rem 1.1rem; border-radius: 0 8px 8px 0; margin: 1.2rem 0; }
+    </style>
+  </head>
+  <body class="flex min-h-screen flex-col bg-fixed bg-background bg-radial from-white via-background-mid to-background-deep font-sans text-ink antialiased selection:bg-accent/15 selection:text-ink">
+    <main class="mx-auto w-full max-w-5xl flex-1 px-6 pt-8 pb-8 sm:px-10 sm:pt-10 sm:pb-10 lg:px-12 lg:pt-12 lg:pb-12">
+      <header class="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-8 sm:gap-y-4">
+        <a href="../../index.html" aria-label="Oak Lab" class="flex shrink-0 items-center rounded-sm py-0.5 outline-none">
+          <span class="font-serif text-3xl font-semibold text-ink">Oak Lab <span class="text-accent text-xl">中文站</span></span>
+        </a>
+        <nav class="flex shrink-0 items-center justify-end gap-4 self-end font-sans text-sm tracking-wide sm:gap-6 sm:self-auto" aria-label="Primary">
+          <a href="../../index.html" class="-my-1 py-1 text-ink-muted no-underline transition-colors hover:text-accent-orange">研究</a>
+          <a href="../../mission.html" class="-my-1 py-1 text-ink-muted no-underline transition-colors hover:text-accent-orange">使命</a>
+        </nav>
+      </header>
+
+      <article class="mt-12 flex flex-col gap-8 sm:mt-14 lg:mt-16">
+        <header class="emphasis-grid emphasis-grid--compact -mx-6 flex flex-col gap-4 px-6 sm:-mx-10 sm:px-10 lg:-mx-12 lg:px-12">
+          <a href="../../index.html" class="inline-flex w-fit items-center gap-1 rounded-sm font-sans text-sm tracking-wide text-ink-muted no-underline transition-colors hover:text-accent-orange">← 返回研究列表</a>
+          <h1 class="font-serif text-2xl font-medium leading-snug tracking-tight text-balance text-ink sm:text-3xl lg:text-4xl">苦涩的教训</h1>
+          <p class="font-serif text-lg text-ink-muted sm:text-xl">The Bitter Lesson</p>
+          <p class="font-sans text-sm text-ink-muted">Richard S. Sutton · 2019 年 3 月 13 日 · <a class="text-accent underline" href="http://www.incompleteideas.net/IncIdeas/BitterLesson.html" target="_blank" rel="noopener noreferrer">原文链接</a></p>
+        </header>
+
+        <div class="paper-body text-ink">
+          <div class="translator-note">本页为中文全文翻译，仅供个人学习研究使用。</div>
+
+          <!-- ====== 正文从这里开始 ====== -->
+
+          <p>回顾 70 年的人工智能研究，能读出的最大教训是：善于利用计算的通用方法最终总是最有效的，而且优势巨大。其根本原因在于摩尔定律——或者更准确地说，在于它的推广形式：单位计算成本持续呈指数下降。绝大多数 AI 研究都是在默认智能体可用的计算量恒定的前提下进行的（若真如此，利用人类知识几乎就是提升性能的唯一途径）；然而，只要把时间尺度稍微拉长到超过一个典型研究项目的周期，海量的额外计算就必然会到来。为了在短期内做出看得见的改进，研究者总是设法利用自己对该领域的人类知识；但从长远看，唯一真正重要的是对计算的利用。这两者本不必彼此对立，可在实践中却往往如此：花在其中一边的时间，就是没有花在另一边的时间；人们会对自己所投入的路线产生心理上的执着；而且，基于人类知识的路线往往会把方法弄得复杂，使其更难受益于那些利用计算的通用方法。AI 研究者事后才领悟这一苦涩教训的例子有很多，回顾其中最著名的几个颇有教益。</p>
+
+          <p>在计算机国际象棋中，1997 年击败世界冠军卡斯帕罗夫的方法，靠的是大规模的深度搜索。当时，大多数计算机象棋研究者对此深感沮丧——他们一直在钻研利用人类对国际象棋特殊结构之理解的方法。当一种更简单的、基于搜索并配以专用软硬件的方法被证明远为有效时，这些以人类知识为本的象棋研究者们输得并不体面。他们说，"蛮力"搜索这次也许赢了，但它不是通用的策略，而且无论如何也不是人类下棋的方式。这些研究者希望基于人类输入的方法获胜，结果落空时，他们感到失望。</p>
+
+          <p>计算机围棋上演了如出一辙的研究进程，只是又推迟了 20 年。最初的巨大努力都用在了如何借助人类知识、借助围棋的特殊性质来回避搜索上；可一旦搜索被有效地大规模应用，所有这些努力都被证明是无关紧要的，甚至是有害的。同样重要的还有通过自我对弈来学习价值函数（这在许多其他棋类乃至国际象棋中也是如此，尽管在 1997 年那个首次击败世界冠军的程序里，学习并未扮演重要角色）。自我对弈学习，以及广义上的学习，与搜索相似之处在于：它们都能让海量计算发挥作用。搜索与学习，正是 AI 研究中利用海量计算的两大类最重要的技术。在计算机围棋中，和在计算机象棋中一样，研究者最初的努力都指向利用人类的理解（以便少用搜索），直到很久之后，人们才通过拥抱搜索与学习取得远为巨大的成功。</p>
+
+          <p>在语音识别领域，早在 20 世纪 70 年代就有一场由 DARPA 赞助的竞赛。参赛者中有一大批利用人类知识的特殊方法——关于词汇的知识、关于音素的知识、关于人类声道的知识，等等。另一边则是更新的、更偏统计性质的方法，它们基于隐马尔可夫模型（HMM），进行的计算要多得多。结果，统计方法再次战胜了基于人类知识的方法。这引发了整个自然语言处理领域在此后几十年间的重大转向：统计与计算逐渐主宰了这个领域。近年来深度学习在语音识别中的崛起，只是这一一以贯之方向上最新的一步。深度学习方法对人类知识的依赖更少，使用的计算更多，再加上在巨大训练集上的学习，造就了显著更好的语音识别系统。和在棋类中一样，研究者总想造出按照他们自认为的自身思维方式来运作的系统——他们试图把这种知识塞进系统里——但事实最终证明这适得其反，是对研究者时间的巨大浪费：因为借助摩尔定律，海量计算终会到来，而人们也终会找到善用它的办法。</p>
+
+          <p>计算机视觉领域也呈现出相似的模式。早期方法把视觉设想为搜索边缘、广义圆柱体，或是用 SIFT 特征来刻画。但如今这一切都被抛弃了。现代深度学习神经网络只使用卷积和某几类不变性的概念，性能却好得多。</p>
+
+          <p>这是一个重大的教训。作为一个领域，我们至今仍未把它彻底学会，因为我们还在犯同一类错误。要看清这一点并有效地抵制它，我们必须理解这类错误的诱人之处。我们必须学会这个苦涩的教训：把我们自以为的思维方式构建进系统，从长远看是行不通的。这个苦涩的教训基于如下历史观察：1）AI 研究者常常试图把知识构建进他们的智能体；2）这在短期内总是有帮助的，而且让研究者本人颇有成就感；但 3）从长远看，它会陷入瓶颈，甚至阻碍进一步的发展；4）突破性的进展最终来自与之相反的路线——通过搜索和学习来扩展计算规模。这种最终的成功带着苦涩的滋味，而且往往难以被完全消化，因为它是对那条备受青睐的、以人为中心的路线的胜利。</p>
+
+          <p>从这个苦涩的教训中应当学到的一点，是通用目的方法的巨大威力——那些即使在可用计算已经变得非常庞大之时，仍能随计算的增长而继续扩展的方法。看起来能够以这种方式无限扩展的两种方法，就是<em>搜索</em>和<em>学习</em>。</p>
+
+          <p>从这个苦涩的教训中应当学到的第二个要点是：心智的实际内容是极其复杂、且无可救药地复杂的；我们应当停止寻找那些看待心智内容的简单方式，比如对空间、物体、多智能体或对称性的简单化理解。所有这些都属于那个任意的、本质上复杂的外部世界。它们不是应该被构建进系统的东西，因为其复杂性没有尽头；我们应该构建进去的，只有那些能够发现并捕捉这种任意复杂性的元方法。这些方法的关键在于它们能找到好的近似，但寻找近似的过程应当交给我们的方法去完成，而不是由我们代劳。我们想要的是能像我们一样去发现的 AI 智能体，而不是装着我们已有发现的智能体。把我们的发现构建进去，只会让我们更难看清发现的过程本身该如何完成。</p>
+
+        </div>
+      </article>
+    </main>
+
+    <footer id="site-footer" class="mt-auto text-ink/70">
+      <div class="mx-auto w-full max-w-5xl px-6 sm:px-10 lg:px-12">
+        <div class="border-t border-ink/10 py-10">
+          <p class="text-xs tracking-wide text-ink/60">Oak Lab 中文翻译站 · 仅供个人学习</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

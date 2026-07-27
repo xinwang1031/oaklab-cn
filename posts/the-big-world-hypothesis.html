@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#196c3d">
+    <title>大世界假说及其对人工智能的启示 · Oak Lab 中文站</title>
+    <link rel="alternate" type="application/rss+xml" title="Oak Lab Research" href="/feed.xml">
+    <link rel="icon" type="image/svg+xml" href="../assets/favico.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+  </head>
+  <body class="flex min-h-screen flex-col bg-fixed bg-background bg-radial from-white via-background-mid to-background-deep font-sans text-ink antialiased selection:bg-accent/15 selection:text-ink">
+    <main class="mx-auto w-full max-w-5xl flex-1 px-6 pt-8 pb-8 sm:px-10 sm:pt-10 sm:pb-10 lg:px-12 lg:pt-12 lg:pb-12">
+      <h1 class="sr-only">Oak Lab</h1>
+
+      <header class="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-8 sm:gap-y-4">
+        <a
+          href="../index.html"
+          aria-label="Oak Lab"
+          class="flex shrink-0 items-center rounded-sm py-0.5 outline-none focus-visible:ring-2 focus-visible:ring-ink/30 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+        >
+          <svg class="logo block h-[2.8rem] w-auto aspect-[544/135] contrast-[1.07] saturate-[1.05] md:h-14 lg:h-[4.2rem] text-ink" viewBox="0 0 544.25 135.01" aria-hidden="true" focusable="false">
+            <g class="logo__mark">
+              <path class="logo__part logo__part--stem" fill="currentColor" d="M53.69,0h14.12C78.68,0,87.5,8.82,87.5,19.69v65.79c0,27.33-22.19,49.53-49.53,49.53h-16.23c-12,0-21.74-9.74-21.74-21.74v-59.57C0,24.07,24.06.01,53.69.01h0Z"/>
+              <path class="logo__part logo__part--dot" fill="currentColor" d="M114.99,0h0C126.04,0,135,8.97,135,20.01h0c0,11.03-8.96,19.99-19.99,19.99h0c-11.05,0-20.01-8.97-20.01-20.01h0c0-11.03,8.96-19.99,19.99-19.99h0Z"/>
+              <path class="logo__part logo__part--mid" fill="currentColor" d="M105.75,47.5h0c16.14,0,29.25,13.11,29.25,29.25h0c0,5.93-4.82,10.75-10.75,10.75h-18.5c-5.93,0-10.75-4.82-10.75-10.75v-18.5c0-5.93,4.82-10.75,10.75-10.75Z"/>
+              <path class="logo__part logo__part--base" fill="currentColor" d="M105.79,95h18.43c5.95,0,10.79,4.83,10.79,10.79v9.23c0,11.03-8.95,19.98-19.98,19.98h0c-11.05,0-20.02-8.97-20.02-20.02v-9.19c0-5.95,4.83-10.79,10.79-10.79h0Z"/>
+            </g>
+            <g class="logo__wordmark">
+              <path class="logo__part logo__part--O" fill="currentColor" d="M160.71,65.87c0-23.19,13.62-37.03,34.74-37.03s34.84,13.83,34.84,37.13-13.73,37.13-34.84,37.13-34.74-13.83-34.74-37.23ZM219.05,65.97c0-15.91-8.32-25.06-23.61-25.06s-23.5,9.15-23.5,25.06,8.32,25.06,23.5,25.06,23.61-9.15,23.61-25.06Z"/>
+              <path class="logo__part logo__part--a1" fill="currentColor" d="M239.33,85.42c0-9.78,6.76-16.43,20.49-16.43,8.32,0,14.04,3.74,16.54,7.8h.52v-8.94c0-7.49-5.93-10.82-13.73-10.82-7.18,0-9.67,2.29-11.02,4.68-1.35,2.08-2.18,4.37-5.51,4.37s-5.2-2.08-5.2-5.41c0-9.05,10.5-15.08,22.67-15.08,14.25,0,23.61,5.72,23.61,21.53v22.26l.94,7.59c.42,3.12-2.08,5.93-5.3,5.93-2.7,0-4.89-2.08-5.3-4.78l-.73-6.55h-.52c-2.7,7.07-9.05,11.23-18.72,11.23-10.82,0-18.72-5.62-18.72-17.37h-.02ZM277.29,84.9c0-4.47-6.66-6.76-14.04-6.76s-13.31,1.77-13.31,6.97c0,5.62,5.82,7.28,13.21,7.28s14.14-2.81,14.14-7.49Z"/>
+              <path class="logo__part logo__part--k" fill="currentColor" d="M343.43,93.64c2.91,3.85.52,9.36-4.06,9.36-2.29,0-3.95-.94-5.1-2.5l-18.72-23.3h-3.85v20.49c0,3.02-2.39,5.41-5.41,5.41s-5.41-2.39-5.41-5.41v-63.44c0-3.02,2.39-5.41,5.41-5.41s5.41,2.39,5.41,5.41v37.34l21.42-23.61c1.35-1.56,2.81-2.5,4.89-2.5,4.58,0,6.76,5.2,3.85,8.53l-16.54,17.47,18.1,22.15h0Z"/>
+              <path class="logo__part logo__part--L" fill="currentColor" d="M385.03,101.85c-2.81,0-5.51-2.08-5.51-5.82v-61.36c0-3.64,2.7-5.82,5.51-5.82s5.41,2.08,5.41,5.82v54.91h26.83c3.33,0,5.93,2.81,5.93,6.24s-2.6,6.03-5.93,6.03h-32.24Z"/>
+              <path class="logo__part logo__part--a2" fill="currentColor" d="M429.75,85.42c0-9.78,6.76-16.43,20.49-16.43,8.32,0,14.04,3.74,16.54,7.8h.52v-8.94c0-7.49-5.93-10.82-13.73-10.82-7.18,0-9.67,2.29-11.02,4.68-1.35,2.08-2.18,4.37-5.51,4.37s-5.2-2.08-5.2-5.41c0-9.05,10.5-15.08,22.67-15.08,14.25,0,23.61,5.72,23.61,21.53v22.26l.94,7.59c.42,3.12-2.08,5.93-5.3,5.93-2.7,0-4.89-2.08-5.3-4.78l-.73-6.55h-.52c-2.7,7.07-9.05,11.23-18.72,11.23-10.82,0-18.72-5.62-18.72-17.37h-.02ZM467.71,84.9c0-4.47-6.66-6.76-14.04-6.76s-13.31,1.77-13.31,6.97c0,5.62,5.82,7.28,13.21,7.28s14.14-2.81,14.14-7.49Z"/>
+              <path class="logo__part logo__part--b" fill="currentColor" d="M491.11,97.38l.62-12.38v-50.86c0-3.02,2.39-5.3,5.41-5.3s5.3,2.29,5.3,5.3v11.96c0,5.1-.31,10.3-.83,15.29h.73c2.39-10.19,10.61-15.91,19.76-15.91,11.96,0,22.15,7.28,22.15,28.29s-10.71,29.12-22.15,29.12c-9.36,0-16.95-4.99-19.24-15.7h-.94l-.21,10.61c0,2.91-2.39,5.2-5.41,5.2s-5.3-2.6-5.2-5.62h.01ZM533.44,73.77c0-10.71-5.41-16.33-15.5-16.33-12.38,0-16.12,7.8-16.12,16.85,0,8.42,4.37,16.43,16.43,16.43,10.09,0,15.19-6.45,15.19-16.95Z"/>
+            </g>
+          </svg>
+        </a>
+        <nav id="site-nav" class="flex shrink-0 items-center justify-end gap-4 self-end font-sans text-sm tracking-wide sm:gap-6 sm:self-auto" aria-label="Primary">
+          <a
+            href="../index.html"
+            class="-my-1 cursor-pointer border-0 bg-transparent py-1 text-ink-muted no-underline transition-colors hover:text-accent-orange focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-orange/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          >研究</a>
+          <a
+            href="../mission.html"
+            class="-my-1 cursor-pointer border-0 bg-transparent py-1 text-ink-muted no-underline transition-colors hover:text-accent-orange focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-orange/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          >使命</a>
+        </nav>
+      </header>
+
+      <article class="mt-12 flex flex-col gap-8 sm:mt-14 lg:mt-16" lang="zh-CN">
+        <header class="emphasis-grid emphasis-grid--compact -mx-6 flex flex-col gap-4 px-6 sm:-mx-10 sm:px-10 lg:-mx-12 lg:px-12">
+          <a
+            href="../index.html"
+            class="inline-flex w-fit items-center gap-1 rounded-sm font-sans text-sm tracking-wide text-ink-muted no-underline transition-colors hover:text-accent-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-orange/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          >
+            <svg class="h-4 w-7 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5"/>
+              <path d="M12 19l-7-7 7-7"/>
+            </svg>
+            返回研究列表
+          </a>
+          <h1 class="font-serif text-2xl font-medium leading-snug tracking-tight text-balance text-ink sm:text-3xl lg:text-4xl" data-animate data-delay="0">大世界假说及其对人工智能的启示</h1>
+          <p class="font-serif text-lg text-ink-muted sm:text-xl" data-animate data-delay="80">Khurram Javed &amp; Richard&nbsp;S. Sutton</p>
+          <time class="font-sans text-sm tracking-tight text-accent/50 tabular-nums" datetime="2024" data-animate data-delay="160">2024 年</time>
+        </header>
+
+        <div class="flex flex-col gap-6">
+          <h2 class="font-serif text-2xl font-medium leading-snug tracking-tight text-accent mb-0 scroll-mt-24">大世界假说</h2>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl"><em>大世界假说</em>（the big world hypothesis）认为：在许多决策问题中，智能体比环境小若干个数量级。它既无法完整感知世界的状态，也无法为每一个状态表示其价值或最优动作。相反，它必须学会在对环境理解有限的情况下做出可靠的决策。要在大世界中达成目标，核心研究挑战在于提出能高效利用智能体有限资源的求解方法。</p>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">与大世界假说相对立的观点是：现实世界的决策问题都有简单的解。智能体不仅有能力表示这个简单的解，而且还拥有可用于更高效地搜索该解的富余容量——即它是<em>过参数化的</em>（over-parameterized）。对于过参数化的智能体而言，达成目标的核心研究挑战在于找到能够永久保持最优决策的解。</p>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">有许多问题满足大世界假说，也有许多问题并不满足。求一元二次多项式根的问题存在一个始终有效的简单解法。而为围棋所有状态表示价值函数则不存在简单的解。大世界假说与其说是关于所有决策问题的事实陈述，不如说是关于我们应当关心哪一类问题的立场声明。通过控制环境和智能体的设计（<em>例如</em>在开发基准测试时），我们可以让它成立或不成立。</p>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">为大世界开发算法带来了独特的挑战。面向大世界的最佳算法可能会偏好快速的近似解，而非缓慢的精确解。它们可能会学习虽不完全正确、但足以帮助智能体达成目标的简化模型，而不是在因果上正确却复杂的模型（<em>例如</em>牛顿力学之于量子力学）。它们可能会舍弃智能体不常使用的知识，以便为更常用的知识腾出空间。这类权衡对过参数化的智能体来说并不存在。</p>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">大世界假说并不是一个全新的命题。过去几年间，已有多项彼此独立的工作探讨过"小而有界的智能体在庞大无界的环境中学习"这一想法。Sutton（2020）指出，世界庞大而复杂，智能体不可能把所有可学的东西都精确学会；他主张在学习价值、策略、模型和状态时全面拥抱函数近似。Dong 等人（2022）在不对环境做简化假设的前提下，从理论上研究了一种强化学习算法的性能，其工作把研究重心从"对环境做假设"转向"对智能体能力做假设"。Javed 等人（2023）通过实验研究了小型智能体在大型环境中的表现，发现在大世界中，使用较少计算量的近似算法可以胜过使用较多计算量的精确算法。Kumar 等人（2023）证明，当智能体受到计算约束时，持续学习（continual learning）是强化学习不可或缺的组成部分。</p>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">大世界假说会不会只是当前计算机能力局限造成的暂时现象？还是说即使计算资源不断增长，它依然具有现实意义？我认为，无论计算资源以多快的速度增长，大世界假说都将长期成立。</p>
+
+          <h2 class="font-serif text-2xl font-medium leading-snug tracking-tight text-accent mt-6 mb-0 scroll-mt-24">大世界假说与指数级增长的算力</h2>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">从历史上看，可用算力一直呈指数级增长。如果这种增长持续下去，未来的计算机也许强大到足以用过参数化的智能体解决我们关心的所有问题。我认为这种观点存在两个问题。</p>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">首先，受算力约束的不只是我们的智能体，智能体所使用的传感器同样受算力约束。算力的提升使我们能够以更高的精度和更高的频率感知世界。例如，在过去十年里，手机上的相机传感器从以 30 fps 采集 640 × 420 像素——约每秒 700 万像素——发展到以 60 fps 采集 4K 画面——约每秒 5 亿像素。为了让这些数字更直观：2024 年的一部现代智能手机的相机传感器，一周内产生的数据量就能超过训练 GPT-3（Brown 等，2020）所用的数据量。即便感知世界的能力有了如此巨大的提升，我们的智能体距离以世界的全部尺度来感知它仍然相去甚远。我推测，随着计算资源的增长，以更高保真度感知世界的需求也会随之增长，从而使决策问题变得更具挑战性。</p>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">"等算力增长"这一思路的第二个问题在于：随着算力越来越唾手可得，世界本身也会变得更加复杂。从一个智能体的视角看，世界由它自身之外的一切构成，其中包括其他同样复杂的智能体和计算机。一个需要与多个能力相当的其他智能体交互的智能体，无论算力增长多快，都不可能精确地对世界建模。</p>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">"世界随算力增长而变得更复杂"的一个具体例子，是一个与对手下围棋的智能体。如果对手随机落子，那么智能体可以相当容易地精确建模环境：环境的动态可以用一段很短的程序来模拟。然而，如果对手更加复杂，比如是一个 AlphaZero（Silver 等，2015）智能体，那么要正确建模环境动态，唯一的办法就是能够准确表示那个庞大的 AlphaZero 智能体的策略。</p>
+          <div class="my-8 rounded-xl border border-ink/10 bg-background-deep/15 p-5 inset-shadow-sm inset-shadow-ink/10 sm:p-6">
+            <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">随着计算资源的增加，世界的复杂度也随之增加。大世界假说并不是当前计算机能力局限造成的暂时现象。对许多问题而言，世界永远会比任何单个智能体大得多。</p>
+          </div>
+
+          <h2 class="font-serif text-2xl font-medium leading-snug tracking-tight text-accent mt-6 mb-0 scroll-mt-24">与大世界假说相符的证据</h2>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">已有一些间接证据表明，我们的学习算法在大规模问题上的表现与大世界假说是一致的。</p>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">Silver 等人（2017）训练了一个大型神经网络来学习围棋的价值函数。他们发现，即使经过大量训练，如果在做决策时把价值函数与规划器（planner）结合起来，系统的性能仍能得到提升。</p>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">如果这个神经网络有能力表示围棋的最优价值函数，并且已经训练了足够长的时间，那么决策时规划本不应带来性能提升。或许是神经网络的容量不足以对所有状态正确地表示价值函数，而规划器恰好填补了这些缺口。</p>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">第二条、也是更直接的证据来自 Brown 等人（2020）的工作。他们展示了神经网络在拟合大规模语言数据集时，模型规模与性能之间存在清晰的趋势：通过增加网络参数量，可以同时降低数据集上的训练误差和验证误差。如果这些神经网络真是过参数化的，这一发现就很难解释了。</p>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">这两篇论文都不是专门为检验大世界假说而做的，其结果也存在其他解释。但它们与该假说并不矛盾，并为其现实意义提供了旁证。</p>
+
+          <h2 class="font-serif text-2xl font-medium leading-snug tracking-tight text-accent mt-6 mb-0 scroll-mt-24">大世界假说的启示</h2>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">只有当接受大世界假说会直接影响我们从事 AI 研究的方式时，讨论它才有意义。在接下来的小节中，我将讨论接受该假说可以在三个方面影响当下的研究。</p>
+          <h3 class="font-serif text-xl font-medium tracking-tight text-accent mt-4 mb-0">在大世界中达成目标需要在线持续学习</h3>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">在大世界中需要在线持续学习，这一点是很直观的——如果智能体没有足够的资源同时学会并保留关于世界的所有重要知识，那么它可以学习当前决策所需的那些方面，并在不再需要时将其丢弃。相反，在过参数化的设定下，并不需要在线持续学习：智能体一旦找到了底层的最优解，就可以一成不变地永远使用它。</p>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">"需要时学习、不需要时丢弃"有时被称为<em>追踪</em>（tracking，在线跟踪学习）。Sutton、Koop 与 Silver（2007）以及 Silver、Sutton 与 Müller（2008）已通过实验证明，在部分可观测的环境中，追踪优于固定不变的解。</p>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">追踪要行之有效，一个关键前提是<em>时间连贯性</em>（temporal coherence）。时间连贯性指智能体在相邻时间步所经历的世界部分是相互关联的。在线学习的智能体可以利用时间连贯性，把资源集中用于学习那些在时间上邻近的世界状态，代价是放弃那些时间上遥远的状态。在具有时间连贯性的大世界里，追踪可以成为一种强有力的求解方法。</p>
+          <div id="box-1" class="my-8 rounded-xl border border-ink/10 bg-background-deep/15 p-5 inset-shadow-sm inset-shadow-ink/10 sm:p-6">
+            <h3 class="font-serif text-xl font-medium tracking-tight text-accent mt-2 mb-0">人类在日常生活中大量依赖追踪</h3>
+            <p class="mt-4 font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">人类是持续学习的智能体。我们大量依赖追踪来达成目标。一个直观的例子是考试：如果可以选择把不同科目的考试安排在不同日期，或者全部安排在同一天，我们大多数人会选择前者。直觉上，一次只需要学习并记住一门考试的内容会轻松得多。这正是我们应当预期一个追踪型智能体在大世界中表现出的行为。</p>
+          </div>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">追踪系统的一个类比是 CPU 使用的高速缓存（cache）。缓存比内存小得多，只能存放程序所用指令和数据中的一小部分。然而，通过保留恰当的信息并丢弃最没用的信息，一个很小的缓存也可以获得很高的命中率。而高命中率只有在程序以可预测的方式访问内存时才可能实现——这与大世界中的时间连贯性如出一辙。</p>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">如果我们接受这个假说，就必须开发能够在线且持续学习的算法。这与当前"离线训练智能体、然后部署"的通行做法是一次重大转向。</p>
+          <h3 class="font-serif text-xl font-medium tracking-tight text-accent mt-4 mb-0">对计算高效的学习算法的需求</h3>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">在大世界中，增大智能体的规模可以提升性能。这就引出了学习算法的复杂度与智能体规模之间的一个重要权衡。一个简单的例子是深度强化学习算法（如 DQN，Mnih 等，2015）的小批量（mini-batch）大小：在资源总量固定的情况下，智能体把小批量大小减半，就可以把参数量翻倍。</p>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">Javed、Shah、Sutton 与 White（2023）通过实验证明，在大世界中，近似但高效的学习算法可以胜过计算开销大的精确算法。在他们的实验中，他们在 Arcade Learning Environment（Bellemare 等，2013）上评估了极小的循环网络。他们约束所有算法使用相同的单步计算量，结果发现，一个计算量更少的简单算法通过把省下来的算力用于扩大网络规模，性能超过了更复杂的算法。</p>
+          <div id="box-3" class="my-8 rounded-xl border border-ink/10 bg-background-deep/15 p-5 inset-shadow-sm inset-shadow-ink/10 sm:p-6">
+            <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">接受大世界假说，意味着我们应当主动寻找计算上更高效的学习算法。</p>
+          </div>
+          <h3 class="font-serif text-xl font-medium tracking-tight text-accent mt-4 mb-0">在大世界中为算法建立基准测试</h3>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">评估算法的常见方式是在标准化基准上运行它们。一个好的基准既能准确代表我们真正关心的问题，又便于我们做严谨的实验。为大世界设计基准，与为过参数化智能体设计基准，需要截然不同的思路。</p>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">评估面向大世界的算法的一种方式，是在足够复杂的环境上测试它们，使得即便是运行在最新硬件上的最大智能体也不是过参数化的。这种做法有其价值，但会让严谨且可复现的实验变得困难。</p>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">另一种做法是限制智能体的计算能力，而不是把环境做得更大。限制智能体的主要缺陷是，我们可能会错过大型智能体的涌现特性。但即便如此，一个在非平凡环境中学习的小型智能体，仍然比一个在同一环境中学习的过参数化大型智能体更能代表"在大世界中学习"这一问题。</p>
+          <div id="box-2" class="my-8 rounded-xl border border-ink/10 bg-background-deep/15 p-5 inset-shadow-sm inset-shadow-ink/10 sm:p-6">
+            <p class="mb-4 font-serif text-lg font-semibold text-accent sm:text-xl">例子：一个典型的 Atari DQN 智能体所用的计算量比环境高出若干个数量级。</p>
+            <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">Arcade Learning Environment（Bellemare 等，2013）是一个流行的强化学习基准。该基准中的一个典型游戏在现代 CPU 核心上可以以约每秒 7000 帧的速度运行。而一个 DQN 智能体（Mnih 等，2014）在现代 GPU 上只能以每秒 300 帧运行。尽管很难直接比较运行在不同硬件上的智能体与环境的不同实现，但显而易见的是，在这个例子中，智能体使用的计算量比环境高出若干个数量级。</p>
+          </div>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">限制智能体的计算能力并非易事。对于应该限制智能体的哪些方面，目前尚无共识。我们可以限制运算次数、内存容量、内存带宽，或者智能体可使用的能耗。约束方式的选择会对哪些算法胜出产生重大影响。</p>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">一种选择是让施加在智能体上的约束与当前计算机固有的约束保持一致。例如，如果内存比 CPU 周期便宜，我们也许应该限制 CPU 周期；反之，如果访存是瓶颈，我们也许应该限制内存带宽。</p>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">第二种选择是限制能耗。能量是一种普适的约束，能够涵盖硬件随时间的演进，甚至可以推动为智能体设计更好硬件的研究。以能耗作为约束的缺点在于难以测量：运行智能体的计算机通常同时也在运行环境、操作系统和其他无关进程，把智能体的能耗从后台任务中剥离出来颇具挑战。</p>
+
+          <h2 class="font-serif text-2xl font-medium leading-snug tracking-tight text-accent mt-6 mb-0 scroll-mt-24">结论</h2>
+          <p class="font-serif text-lg font-normal leading-relaxed tracking-tight text-pretty text-ink-muted sm:text-xl">大世界假说对我们选择研究什么以及如何评估算法有着直接的影响。它并不是当前计算机能力局限造成的暂时现象。我们必须开发能让智能体在大世界中达成目标的算法。这要求我们开发计算上高效的持续学习算法，并重新思考我们为算法建立基准测试的方式。</p>
+
+          <h2 class="font-serif text-2xl font-medium leading-snug tracking-tight text-accent mt-6 mb-0 scroll-mt-24">参考文献</h2>
+          <p class="font-serif text-base font-normal leading-relaxed tracking-tight text-ink-muted">（参考文献条目保留英文原文。）</p>
+          <ul class="list-none space-y-4 pl-0 font-serif text-sm leading-relaxed text-ink-muted sm:text-base">
+            <li class="pl-0">Brown, T., Mann, B., Ryder, N., Subbiah, M., Kaplan, J. D., Dhariwal, P., ... & Amodei, D. (2020). Language models are few-shot learners. <i>Advances in Neural Information Processing Systems, 33</i>, 1877-1901.</li>
+            <li class="pl-0">Dong, S., Van Roy, B., & Zhou, Z. (2022). Simple agent, complex environment: Efficient reinforcement learning with agent states. <i>Journal of Machine Learning Research, 23(255)</i>, 1-54.</li>
+            <li class="pl-0">Javed, K., Shah, H., Sutton, R. S., & White, M. (2023). Scalable real-time recurrent learning using columnar-constructive networks. <i>Journal of Machine Learning Research, 24</i>, 1-34.</li>
+            <li class="pl-0">Kumar, S., Marklund, H., Rao, A., Zhu, Y., Jeon, H. J., Liu, Y., & Van Roy, B. (2023). Continual learning as computationally constrained reinforcement learning. <i>arXiv preprint arXiv:2307.04345</i>.</li>
+            <li class="pl-0">Mnih, V., Kavukcuoglu, K., Silver, D., Rusu, A. A., Veness, J., Bellemare, M. G., ... & Hassabis, D. (2015). Human-level control through deep reinforcement learning. <i>Nature, 518(7540)</i>, 529-533.</li>
+            <li class="pl-0">Silver, D., Hubert, T., Schrittwieser, J., Antonoglou, I., Lai, M., Guez, A., ... & Hassabis, D. (2017). Mastering chess and shogi by self-play with a general reinforcement learning algorithm. <i>arXiv preprint arXiv:1712.01815</i>.</li>
+            <li class="pl-0">Silver, D., Sutton, R. S., & Müller, M. (2008, July). Sample-based learning and search with permanent and transient memories. In <i>Proceedings of the 25th International Conference on Machine Learning</i> (pp. 968-975).</li>
+            <li class="pl-0">Sutton, R. S. (2020). Rich Sutton, Are You Ready to Fully Embrace Approximation? (June 8, 2020) [Video]. YouTube. <a href="https://www.youtube.com/watch?v=g80wiWvOtvI" class="font-medium text-accent no-underline transition-colors hover:text-accent-orange" target="_blank" rel="noopener noreferrer">链接</a></li>
+            <li class="pl-0">Sutton, R. S., Koop, A., & Silver, D. (2007, June). On the role of tracking in stationary environments. In <i>Proceedings of the 24th International Conference on Machine Learning</i> (pp. 871-878).</li>
+          </ul>
+        </div>
+      </article>
+    </main>
+
+    <footer id="site-footer" class="mt-auto text-ink/70">
+      <div class="mx-auto w-full max-w-5xl px-6 sm:px-10 lg:px-12">
+        <div class="border-t border-ink/10 py-10">
+          <div class="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+            <p class="text-xs tracking-wide text-ink/60">Oak Lab 中文翻译站 · 仅供个人学习</p>
+            <nav aria-label="Footer" class="flex flex-wrap items-center justify-end gap-x-5 gap-y-2 text-sm text-ink/60">
+            <a class="inline-flex items-center gap-1.5 transition-colors hover:text-accent-orange" href="https://x.com/oaklab_ai" target="_blank" rel="noopener noreferrer">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.659l-5.214-6.817-5.966 6.817H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644z"/>
+              </svg>
+              <span>oaklab_ai</span>
+            </a>
+            <a class="inline-flex items-center gap-1.5 transition-colors hover:text-accent-orange" href="https://www.linkedin.com/company/oak-lab" target="_blank" rel="noopener noreferrer">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+              </svg>
+              <span>Oak Lab</span>
+            </a>
+            <a class="inline-flex items-center gap-1.5 transition-colors hover:text-accent-orange" href="mailto:hi@oaklab.ai">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                <path d="M3 7l9 6 9-6"/>
+              </svg>
+              <span>hi@oaklab.ai</span>
+            </a>
+          </nav>
+        </div>
+        </div>
+      </div>
+    </footer>
+    <script src="../js/site-chrome.js"></script>
+    <script src="../js/page-animations.js"></script>
+  </body>
+</html>

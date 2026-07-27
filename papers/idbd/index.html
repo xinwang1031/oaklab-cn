@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#196c3d">
+    <title>以梯度下降适应偏置：Delta-Bar-Delta 的增量版本（IDBD） · Oak Lab 中文站</title>
+    <link rel="icon" type="image/svg+xml" href="../../assets/favico.svg">
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+    <script defer src="../../vendor/katex/katex.min.js"></script>
+    <script defer src="../../vendor/katex/contrib/auto-render.min.js"
+      onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+    <style>
+      .paper-body { font-family: 'Source Serif 4', Georgia, serif; line-height: 1.85; max-width: 46rem; }
+      .paper-body h2 { font-size: 1.5rem; font-weight: 600; margin: 2.2rem 0 0.9rem; color: #196c3d; }
+      .paper-body h3 { font-size: 1.2rem; font-weight: 600; margin: 1.8rem 0 0.7rem; }
+      .paper-body p { margin: 0.9rem 0; text-align: justify; }
+      .paper-body figure { margin: 1.8rem 0; }
+      .paper-body figure img { max-width: 100%; border: 1px solid rgba(0,0,0,0.08); border-radius: 8px; background: #fff; }
+      .paper-body figcaption { font-size: 0.9rem; color: #555; margin-top: 0.55rem; line-height: 1.6; }
+      .paper-body table { border-collapse: collapse; margin: 1.4rem 0; font-size: 0.92rem; }
+      .paper-body th, .paper-body td { border: 1px solid rgba(0,0,0,0.15); padding: 0.4rem 0.7rem; }
+      .paper-body .abstract { background: rgba(25,108,61,0.06); border-left: 3px solid #196c3d; padding: 0.9rem 1.2rem; border-radius: 0 8px 8px 0; }
+      .paper-body .refs { font-size: 0.88rem; line-height: 1.6; }
+      .paper-body .refs li { margin: 0.45rem 0; }
+      .paper-body blockquote { border-left: 3px solid rgba(0,0,0,0.15); margin: 1.2rem 0; padding: 0.2rem 1.1rem; color: #444; }
+      .paper-body code { font-size: 0.9em; background: rgba(0,0,0,0.05); padding: 0.1em 0.35em; border-radius: 4px; }
+      .paper-body pre { background: rgba(0,0,0,0.05); padding: 0.9rem 1.1rem; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; line-height: 1.55; }
+      .translator-note { font-size: 0.85rem; color: #777; background: rgba(224,122,58,0.08); border-left: 3px solid #e07a3a; padding: 0.7rem 1.1rem; border-radius: 0 8px 8px 0; margin: 1.2rem 0; }
+      .paper-body .footnotes { font-size: 0.85rem; color: #555; border-top: 1px solid rgba(0,0,0,0.15); margin-top: 2.5rem; padding-top: 0.8rem; line-height: 1.7; }
+    </style>
+  </head>
+  <body class="flex min-h-screen flex-col bg-fixed bg-background bg-radial from-white via-background-mid to-background-deep font-sans text-ink antialiased selection:bg-accent/15 selection:text-ink">
+    <main class="mx-auto w-full max-w-5xl flex-1 px-6 pt-8 pb-8 sm:px-10 sm:pt-10 sm:pb-10 lg:px-12 lg:pt-12 lg:pb-12">
+      <header class="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-8 sm:gap-y-4">
+        <a href="../../index.html" aria-label="Oak Lab" class="flex shrink-0 items-center rounded-sm py-0.5 outline-none">
+          <span class="font-serif text-3xl font-semibold text-ink">Oak Lab <span class="text-accent text-xl">中文站</span></span>
+        </a>
+        <nav class="flex shrink-0 items-center justify-end gap-4 self-end font-sans text-sm tracking-wide sm:gap-6 sm:self-auto" aria-label="Primary">
+          <a href="../../index.html" class="-my-1 py-1 text-ink-muted no-underline transition-colors hover:text-accent-orange">研究</a>
+          <a href="../../mission.html" class="-my-1 py-1 text-ink-muted no-underline transition-colors hover:text-accent-orange">使命</a>
+        </nav>
+      </header>
+
+      <article class="mt-12 flex flex-col gap-8 sm:mt-14 lg:mt-16">
+        <header class="emphasis-grid emphasis-grid--compact -mx-6 flex flex-col gap-4 px-6 sm:-mx-10 sm:px-10 lg:-mx-12 lg:px-12">
+          <a href="../../index.html" class="inline-flex w-fit items-center gap-1 rounded-sm font-sans text-sm tracking-wide text-ink-muted no-underline transition-colors hover:text-accent-orange">← 返回研究列表</a>
+          <h1 class="font-serif text-2xl font-medium leading-snug tracking-tight text-balance text-ink sm:text-3xl lg:text-4xl">以梯度下降适应偏置：Delta-Bar-Delta 的一种增量版本（IDBD）</h1>
+          <p class="font-serif text-lg text-ink-muted sm:text-xl">Adapting Bias by Gradient Descent: An Incremental Version of Delta-Bar-Delta</p>
+          <p class="font-sans text-sm text-ink-muted">Richard S. Sutton（GTE Laboratories Incorporated） · AAAI-92，第十届全国人工智能会议论文集，pp. 171–176，MIT Press，1992 · <a class="text-accent underline" href="http://www.incompleteideas.net/papers/sutton-92a.pdf" target="_blank" rel="noopener noreferrer">原文 PDF</a></p>
+        </header>
+
+        <div class="paper-body text-ink">
+          <div class="translator-note">本页为中文全文翻译，仅供个人学习研究使用。图表取自原论文。数学公式使用 KaTeX 本地渲染。术语约定：bias 依语境译作"偏置 / 归纳偏置"，learning rate 译作"学习率"，step-size 译作"步长"，meta-learning 译作"元学习"。</div>
+
+          <!-- ====== 正文从这里开始 ====== -->
+
+          <h2>摘要</h2>
+          <div class="abstract">
+            <p>恰当的偏置（bias）被广泛视为高效学习与泛化的关键。本文提出一个新算法——增量式 Delta-Bar-Delta（Incremental Delta-Bar-Delta，IDBD）算法——用于基于先前的学习经验来学得恰当的偏置。IDBD 算法是针对一个简单的线性学习系统开发的：为每个输入配备一个独立学习率参数的 LMS 规则（即 delta 规则）。IDBD 算法调节这些学习率参数，而学习率参数正是该系统中一种重要形式的偏置。由于此方法中的偏置是基于先前学习经验来适应的，合适的测试平台是漂移的（非平稳的）学习任务。对于这类任务的具体实例，我证明了 IDBD 算法优于普通 LMS，并且事实上能找到最优学习率。IDBD 算法扩展并改进了 Jacobs 以及我本人此前的工作：它是完全增量式的，且只有一个自由参数。本文还扩展了先前的工作，给出了 IDBD 算法作为学习率参数空间中梯度下降的推导。最后，我给出对 IDBD 算法的一种新颖解读：它是留一交叉验证（hold-one-out cross validation）的一种增量形式。</p>
+          </div>
+
+          <h2>引言</h2>
+          <p>人类能够极其迅速地学习，并极其准确地泛化。信息论层面的论证表明，人类推断之迅速，是无法仅凭其当下可得的数据来证成的。人之所以能学得这么快，只是因为他们把一组恰当的偏置带入了学习情境，这些偏置引导他们在诸多假设中偏好某些假设。要逼近人类的表现，机器学习系统同样需要一组恰当的偏置。这些偏置从何而来？</p>
+          <p>尽管这一问题广为人知，却鲜有一般性的答案。模式识别领域早就认识到特征选择的重要性，统计学与机器学习领域也部分地将其视为表示（representation）问题；表示的重要性更是人工智能中反复出现的主题。但在这些领域中，焦点始终放在人为设计一个好的偏置上，而不是自动地习得偏置。这导致积累了一堆专门化的、不可扩展的技术。有没有别的路可走？如果偏置是学习者带入学习问题的东西，那么学习者自身如何才能产生恰当的偏置？唯一的办法是从先前的学习经验中生成偏置（例如 Rendell, Seshu, &amp; Tcheng 1987）。而这只有当学习者遇到一系列需要相同或相似偏置的不同问题时才有可能。我相信，这正是人类以及现实世界中的学习机器所面对的学习任务的正确刻画。</p>
+          <p>在本文中，我提出一个新算法，用于基于先前的学习经验为线性学习系统学得恰当的偏置。这个新算法是 Delta-Bar-Delta 算法（Jacobs 1988；Sutton 1982；Barto &amp; Sutton 1981；Kesten 1958）的扩展，使之适用于增量式任务——即样例逐个处理、用完即弃的监督学习任务。因此，我把这个新算法称为增量式 Delta-Bar-Delta（IDBD）算法。IDBD 算法即使在单一问题上也可用于加速学习，其前身算法主要就是以此为依据来论证价值的（例如 Jacobs 1988；Silva &amp; Almeida 1990；Lee &amp; Lippmann 1990；Sutton 1986）；但我认为它最重大的意义在于非平稳任务或一系列相关任务，本文的测试针对的正是前者。</p>
+
+          <h2>IDBD 算法</h2>
+          <p>IDBD 算法是一个<em>元学习</em>（meta-learning）算法，其含义是：它学习的是某个底层基础学习系统的学习率参数。这个基础学习系统是最小均方（Least-Mean-Square, LMS）规则，又称 delta 规则、ADALINE、Rescorla-Wagner 规则、Widrow-Hoff 规则（参见如 Widrow &amp; Stearns 1985）。这一学习系统通常被看作图 1 所示的单个连接主义单元。该单元是线性的，即在每个时间步（样例编号）\(t\)，其输出 \(y(t)\) 是其实值输入 \(x_i(t)\) 的加权和：</p>
+          $$y(t)=\sum_{i=1}^{n} w_i(t)\,x_i(t), \tag{1}$$
+
+          <figure>
+            <img src="figs/fig1.png" alt="图 1：单个线性单元示意图">
+            <figcaption><strong>图 1：</strong>基础层学习系统是一个使用 LMS（delta）规则的单一线性单元。</figcaption>
+          </figure>
+
+          <p>其中每个 \(w_i(t)\) 是与输入 \(x_i\) 相关联的可修改权重 \(w_i\) 在时刻 \(t\) 的取值。在每个时间步，学习器收到一组输入 \(x_i(t)\)，计算输出 \(y(t)\)，并将其与给定的期望输出 \(y^*(t)\) 比较。学习的目标是在未来的时间步上最小化平方误差 \(\delta^2(t)\)，其中 \(\delta(t)=y^*(t)-y(t)\)。LMS 学习规则在每个时间步按下式更新权重：</p>
+          $$w_i(t+1)=w_i(t)+\alpha\,\delta(t)\,x_i(t), \tag{2}$$
+          <p>其中 \(\alpha\) 是一个称为学习率的正常数。</p>
+          <p>在 IDBD 算法中，每个输入 \(x_i\) 各有一个不同的学习率 \(\alpha_i\)，它们通过一个元学习过程发生变化（参见 Hampson &amp; Volper 1986）。基础层的学习规则为<sup>1</sup></p>
+          $$w_i(t+1)=w_i(t)+\alpha_i(t+1)\,\delta(t)\,x_i(t). \tag{3}$$
+          <p>学习率是该系统中一种强有力的偏置形式。对无关输入的学习形同噪声，会干扰对相关输入的学习。一个粗略的经验法则是：学习所需时间正比于各学习率的平方和（假定所有输入方差相同；见 Widrow &amp; Stearns 1985）。实际上，学习率是一种必须精细分配的宝贵资源：可能无关的输入应当被赋予小的学习率，而可能相关的输入应当被赋予大的学习率。</p>
+          <p>在 IDBD 算法中，各学习率均取如下形式</p>
+          $$\alpha_i(t)=e^{\beta_i(t)}. \tag{4}$$
+          <p>学习率 \(\alpha_i\) 与实际被修改的记忆参数 \(\beta_i\) 之间的这一指数关系有两个好处。第一，这是保证 \(\alpha_i\) 恒为正的自然方式。第二，它是一种让 \(\alpha_i\) 按几何级数变动的机制：若 \(\beta_i\) 以固定步长上下增减，则 \(\alpha_i\) 会按其当前值的固定比例上下变动，例如上调或下调 10%。这一点是可取的，因为有些 \(\alpha_i\) 必须变得非常小而另一些必须保持较大；没有任何固定步长能对所有 \(\alpha_i\) 都行得通。</p>
+          <p>IDBD 算法按下式更新 \(\beta_i\)：</p>
+          $$\beta_i(t+1)=\beta_i(t)+\theta\,\delta(t)\,x_i(t)\,h_i(t), \tag{5}$$
+          <p>其中 \(\theta\) 是一个正常数，称为<em>元学习率</em>（meta-learning rate）；\(h_i\) 是每个输入额外配备的一个记忆参数，按下式更新：</p>
+          $$h_i(t+1)=h_i(t)\Big[1-\alpha_i(t+1)x_i^2(t)\Big]^{+}+\alpha_i(t+1)\,\delta(t)\,x_i(t), \tag{6}$$
+          <p>其中 \([x]^+\) 表示当 \(x&gt;0\) 时取 \(x\)，否则取 0。上式中的第一项是衰减项：乘积 \(\alpha_i(t+1)x_i^2(t)\) 通常为零或为一个正的分数，因此该项使 \(h_i\) 向零衰减。第二项则把最近一次权重变化量（参见 (3) 式）累加到 \(h_i\) 上。于是记忆量 \(h_i\) 就是对 \(w_i\) 近期累计变化量的一条带衰减的迹（decaying trace）。</p>
+          <p>IDBD 算法背后的直觉想法很简单。注意 (5) 式中 \(\beta_i\) 的增量正比于"当前权重变化量 \(\delta(t)x_i(t)\)"与"近期权重变化量的迹 \(h_i(t)\)"的乘积。把这个乘积累加起来，\(\beta_i\) 的总体变化就正比于当前权重变化与近期权重变化之间的<em>相关性</em>。若当前步与过去各步正相关，说明过去的步子本应迈得更大（于是 (5) 式相应地增大 \(\beta_i\)）；若当前步与过去各步负相关，说明过去的步子迈得太大了——算法越过了最佳权重值，不得不反向修正（此时 (5) 式减小 \(\beta_i\)）。</p>
+          <p>上述关于 IDBD 算法的直觉想法与 Jacobs（1988）的 Delta-Bar-Delta 算法相同。主要区别在于：Jacobs 的算法只能以批次方式（batch-by-batch）应用，即在完整呈现一遍训练集之后才更新；而这里我们假定样例逐个到达，且之后未必会被再次访问。使新算法成为增量式的关键，在于迹 \(h_i\) 的定义方式：它只在对应输入 \(x_i\) 出现的程度上衰减，如 \(x_i^2(t)\) 所示。新算法相对 Jacobs 算法还有一个改进：衰减速率不再是一个单独的自由参数，而是与当前学习率挂钩。事实上，新算法只有一个自由参数——元学习率 \(\theta\)，而 Jacobs 的算法有三个自由参数。另一方面，Jacobs 的算法是为非线性网络设计的。虽然我预计把 IDBD 算法推广到非线性情形不会有大的困难，但这超出了本文的范围。</p>
+
+          <figure>
+            <img src="figs/fig2.png" alt="图 2：IDBD 算法伪代码">
+            <figcaption><strong>图 2：</strong>IDBD 算法的伪代码。（译注：流程为——将 \(h_i\) 初始化为 0，\(w_i,\beta_i\) 按需初始化，\(i=1,\ldots,n\)；对每个新样例 \((x_1,\ldots,x_n,\,y^*)\) 重复：先算 \(y\leftarrow\sum_{i=1}^n w_i x_i\) 与 \(\delta\leftarrow y^*-y\)，再对 \(i=1,\ldots,n\) 依次执行 \(\beta_i\leftarrow\beta_i+\theta\delta x_i h_i\)、\(\alpha_i\leftarrow e^{\beta_i}\)、\(w_i\leftarrow w_i+\alpha_i\delta x_i\)、\(h_i\leftarrow h_i[1-\alpha_i x_i^2]^+ + \alpha_i\delta x_i\)。）</figcaption>
+          </figure>
+
+          <p>在实践中，把每个 \(\beta_i\) 从下方加以约束（比如不低于 \(-10\)）以防止算术下溢，通常是有用的。此外，把 \(\beta_i\) 单步的变化限制在（比如）\(\pm 2\) 以内也是稳妥的做法。不过，获得下一节的实验结果并不需要这些约束。</p>
+
+          <h2>实验结果</h2>
+          <p>IDBD 算法的能力通过一系列跟踪任务（tracking tasks）来评估——即目标概念随时间漂移、必须被持续跟踪的监督学习或概念学习任务（参见 Schlimmer 1987）。非平稳任务在这里比常规学习任务更为合适，因为我们要考察的是 IDBD 算法在早期学习中学得偏置、并在后续学习中加以利用的能力。要研究这一点，需要的是一个持续进行的学习问题，而不是一个一旦解决便宣告结束的问题。</p>
+
+          <h3>实验 1：IDBD 有用吗？</h3>
+          <p>实验 1 旨在回答这个问题：IDBD 算法是否比不带 IDBD 的普通 LMS 算法表现更好？任务涉及 20 个实值输入和一个输出。各输入按均值为零、方差为一的正态分布相互独立地随机生成。目标概念是前五个输入之和，每项分别乘以 \(+1\) 或 \(-1\)，即：</p>
+          $$\begin{aligned} y^* \;=\;& s_1x_1+s_2x_2+s_3x_3+s_4x_4+s_5x_5\\ &+\,0x_6+0x_7+\cdots+0x_{20}, \end{aligned}$$
+          <p>其中所有 \(s_i\) 均为 \(+1\) 或 \(-1\)。为了使之成为一个跟踪问题，每产生 20 个样例，就随机选中五个 \(s_i\) 中的一个并将其翻转符号（从 \(+1\) 变为 \(-1\)，或反之）。这样，同样的五个输入始终是相关的，但它们与目标概念的关系会不时改变。如果 IDBD 算法能成功识别哪些输入是相关的，那么它就应当能比普通 LMS 更准确地跟踪漂移的目标函数。</p>
+          <p>由于这是一个跟踪任务，只需进行一次长时间运行并测量各算法的渐近跟踪性能即可。在本实验中，我先让每个算法运行 20,000 个样例以越过初始瞬态，然后再运行 10,000 个样例。以这 10,000 个样例上的平均均方误差作为算法的渐近性能度量。所用算法为：取一系列学习率的普通 LMS，以及取一系列元学习率的 IDBD 算法。IDBD 算法中的 \(\beta_i\) 的初值设置为使所有 \(i\) 的 \(\alpha_i=0.05\)（当然这一选择对渐近性能没有影响）。</p>
+          <p>两种算法的结果汇总于图 3。普通 LMS 在其最优学习率下的均方误差约为 3.5，而 IDBD 算法在很宽的 \(\theta\) 取值范围内都显著更优，均方误差约为 1.5。所有这些均值的标准误都小于 0.1，因此该差异具有高度统计显著性。IDBD 算法显然学到了能使跟踪在此任务上显著更准确的偏置（学习率）。</p>
+
+          <figure>
+            <img src="figs/fig3.png" alt="图 3：IDBD 与 LMS 渐近性能对比">
+            <figcaption><strong>图 3：</strong>IDBD 与 LMS 算法在各自步长参数的相关取值范围内（上方横轴 \(\alpha\) 对应 LMS，下方横轴 \(\theta\) 对应 IDBD）的平均渐近性能对比。IDBD 算法在其步长参数的很宽取值范围内，误差水平不到 LMS 的一半。当参数值超出图示范围时，两种算法都可能变得不稳定。</figcaption>
+          </figure>
+
+          <h3>实验 2：IDBD 能找到最优的 \(\alpha_i\) 吗？</h3>
+          <p>实验 1 表明，IDBD 算法找到的跨输入学习率分布优于任何一个所有输入共享的单一学习率，但它没有表明 IDBD 找到的是<em>最优的</em>学习率分布。作为一般性结论这可能难以证明，但对特殊情形做经验上的确认相对容易。为了对实验 1 所用的任务做这件事，我选取了一个较小的元学习率 \(\theta=0.001\)，并运行了非常多的样例（250,000 个），以观察算法所找到的学习率的渐近分布（与之前一样，各学习率初始化为 0.05）。图 4 展示了其中两个 \(\alpha_i\) 随时间的变化：一个对应相关输入，一个对应无关输入。</p>
+
+          <figure>
+            <img src="figs/fig4.png" alt="图 4：学习率参数随时间的变化">
+            <figcaption><strong>图 4：</strong>IDBD 之下学习率参数的时间演化曲线，分别对应一个相关输入与一个无关输入。</figcaption>
+          </figure>
+
+          <p>运行 250,000 步之后，15 个无关输入的学习率全都小于 0.007，而 5 个相关输入的学习率全部落在 \(0.13\pm0.015\)。无关输入的学习率显然正在趋向于零（回想它们不可能精确为零，除非 \(\beta_i=-\infty\)），这显然是最优的；但相关输入呢？它们应当共享同一个最优学习率，但这个值是 IDBD 算法找到的 \(\approx 0.13\)，还是别的什么值？这可以简单地通过尝试多组固定学习率来经验地判定。无关输入一律给定固定为零的学习率，相关输入则固定在 0.05 到 0.25 之间的一系列取值上。我同样先运行 20,000 个样例以越过瞬态，然后记录接下来 10,000 个样例上的平均平方误差。结果绘于图 5：在约 \(0.13\pm0.01\) 附近存在一个清晰的最小值，证实了 IDBD 算法在此任务上找到的学习率接近最优。</p>
+
+          <figure>
+            <img src="figs/fig5.png" alt="图 5：平均误差随相关输入学习率的变化">
+            <figcaption><strong>图 5：</strong>平均误差作为相关输入学习率参数的函数（无关输入的学习率参数固定为零）。误差在 \(\alpha=0.13\) 附近取得最小值，恰是 IDBD 算法找到的值。</figcaption>
+          </figure>
+
+          <h2>IDBD 算法作为梯度下降的推导</h2>
+          <p>许多有用的学习算法都可以被理解为梯度下降，包括 LMS 规则、反向传播、玻尔兹曼机以及强化学习方法。梯度下降分析也可以用来推导学习算法，事实上 IDBD 算法正是这样被发明出来的。本节中我将 IDBD 算法作为梯度下降加以推导。</p>
+          <p>为了说明梯度下降分析的基本思想，不妨先回顾基础层学习规则——LMS 规则 (2)——是如何作为梯度下降推导出来的。回想我们要最小化的是期望平方误差 \(\delta^2(t)\)，其中 \(\delta(t)=y^*(t)-y(t)\)。期望误差作为权重的函数构成一个曲面。在梯度下降中，当前的权重 \(w\) 沿该曲面坡度的反方向移动。这是期望误差下降最快的方向，即最速下降方向。由于期望误差本身未知，我们改用样本误差 \(\delta^2(t)\) 的梯度：</p>
+          $$w_i(t+1)=w_i(t)-\frac{1}{2}\alpha\frac{\partial \delta^2(t)}{\partial w_i(t)}. \tag{7}$$
+          <p>标量 \(\frac{1}{2}\alpha\) 即步长，决定权重向量沿最速下降方向移动的距离。把右端展开后，因子 \(\frac{1}{2}\) 被消去：</p>
+          $$\begin{aligned}
+w_i(t+1) &= w_i(t)-\frac{1}{2}\alpha\frac{\partial \delta^2(t)}{\partial w_i(t)}\\
+&= w_i(t)-\alpha\,\delta(t)\frac{\partial \delta(t)}{\partial w_i(t)}\\
+&= w_i(t)-\alpha\,\delta(t)\frac{\partial\big[y^*(t)-y(t)\big]}{\partial w_i(t)}\\
+&= w_i(t)+\alpha\,\delta(t)\frac{\partial y(t)}{\partial w_i(t)} \\
+&= w_i(t)+\alpha\,\delta(t)\frac{\partial}{\partial w_i(t)}\Big[\sum_{j=1}^{n}w_j(t)x_j(t)\Big]\\
+&= w_i(t)+\alpha\,\delta(t)\,x_i(t),
+\end{aligned} \tag{8}$$
+          <p>由此便推导出了 LMS 规则 (2)。</p>
+          <p>IDBD 算法的推导在原理上非常相似。取代 (7) 式，我们从下式出发：</p>
+          $$\beta_i(t+1)=\beta_i(t)-\frac{1}{2}\theta\frac{\partial \delta^2(t)}{\partial \beta_i}, \tag{9}$$
+          <p>其中现在 \(\frac{1}{2}\theta\) 是（元）步长。在此式中，不带时间下标的对 \(\beta_i\) 的偏导数，应理解为对"\(\beta_i\) 在所有时间步上的一个无穷小变化"求导。类似的技巧也用于循环连接主义网络的梯度下降分析中（参见如 Williams &amp; Zipser 1989）。随后我们同样地改写并展开 (9)：</p>
+          $$\begin{aligned}
+\beta_i(t+1) &= \beta_i(t)-\frac{1}{2}\theta\sum_{j}\frac{\partial \delta^2(t)}{\partial w_j(t)}\frac{\partial w_j(t)}{\partial \beta_i}\\
+&\approx \beta_i(t)-\frac{1}{2}\theta\frac{\partial \delta^2(t)}{\partial w_i(t)}\frac{\partial w_i(t)}{\partial \beta_i}.
+\end{aligned} \tag{10}$$
+          <p>上面的近似之所以合理，是因为改变第 \(i\) 个学习率的主要影响应当落在第 \(i\) 个权重上。因此我们假定对 \(i\neq j\) 有 \(\frac{\partial w_j(t)}{\partial \beta_i}\approx 0\)。由 (8) 式我们知道 \(-\frac{1}{2}\frac{\partial \delta^2(t)}{\partial w_i(t)}=\delta(t)x_i(t)\)；于是 (10) 可以改写为</p>
+          $$\beta_i(t+1)\approx \beta_i(t)+\theta\,\delta(t)\,x_i(t)\,h_i(t), \tag{11}$$
+          <p>其中 \(h_i(t)\) 定义为 \(\frac{\partial w_i(t)}{\partial \beta_i}\)。\(h_i\) 的更新规则可依次推导如下：</p>
+          $$\begin{aligned}
+h_i(t+1) &= \frac{\partial w_i(t+1)}{\partial \beta_i}\\
+&= \frac{\partial}{\partial \beta_i}\Big[w_i(t)+e^{\beta_i(t+1)}\delta(t)x_i(t)\Big]\\
+&= h_i(t)+e^{\beta_i(t+1)}\delta(t)x_i(t)+e^{\beta_i(t+1)}\frac{\partial \delta(t)}{\partial \beta_i}x_i(t),
+\end{aligned} \tag{12}$$
+          <p>这里用到了微积分的乘积法则。采用与之前（(10) 式中）相同的近似，可得</p>
+          $$\begin{aligned}
+\frac{\partial \delta(t)}{\partial \beta_i} &= -\frac{\partial y(t)}{\partial \beta_i} = -\frac{\partial}{\partial \beta_i}\sum_{j}w_j(t)x_j(t)\\
+&\approx -\frac{\partial}{\partial \beta_i}\Big[w_i(t)x_i(t)\Big] = -h_i(t)\,x_i(t).
+\end{aligned}$$
+          <p>最后，把它代回 (12) 得到</p>
+          $$\begin{aligned}
+h_i(t+1) &\approx h_i(t)+e^{\beta_i(t+1)}\delta(t)x_i(t)-e^{\beta_i(t+1)}x_i^2(t)h_i(t)\\
+&\approx h_i(t)\Big[1-\alpha_i(t+1)x_i^2(t)\Big]+\alpha_i(t+1)\,\delta(t)\,x_i(t),
+\end{aligned}$$
+          <p>在添加一个保正的限界操作之后，这就是 \(h_i\) 原本的更新规则 (6)；而推导出的 \(\beta_i\) 更新规则 (11) 与 (5) 相同。</p>
+          <p>以上推导表明，IDBD 算法是学习率参数 \(\beta_i\) 上的一种随机梯度下降。换言之，该算法倾向于根据各 \(\beta_i\) 对总体误差的影响来改变它们。在局部最优点，算法趋于稳定；在别处，它趋于减少期望误差。这些性质大概可以视为一个好的学习算法的必要条件，但仅有它们并不充分。例如，还有步长的问题。人们常常没有认识到：沿梯度方向迈步的大小，可以依赖于当前被修改的参数的取值。此外，只要迈步方向与梯度大体一致（内积为正），甚至连方向也可以改变，而不丧失上述关键性质。<sup>2</sup> 例如，可以对任意 \(p\) 在 (9) 式中 \(\beta_i\) 的增量上乘一个因子 \(\alpha_i^p\)，从而得到一个全新的算法族。事实上，正在进行的实验表明，这个算法族中的某些成员在寻找最优学习率方面可能比 IDBD 算法更高效。除了简洁性之外，并没有什么先验理由令我们偏好 IDBD 算法而非这些其他可能性。</p>
+          <p>本节给出的梯度分析告诉了我们一些关于 IDBD 算法的东西，但它也可能告诉我们关于增量式偏置学习算法的一般性道理。特别是，它提示了如何为其他基础学习方法（例如基于实例的学习方法）推导偏置学习算法。在基于实例的学习系统中，偏置的一个重要来源是实例间距离度量的参数。目前这些参数要么由人来设定，要么由离线交叉验证来确定。一个有趣的后续研究方向是：尝试把本文这样的推导，在基于实例的方法上重做一遍。</p>
+
+          <h2>结论</h2>
+          <p>本文给出的结果提供了证据：IDBD 算法能够区分相关输入与无关输入，并且能在增量式跟踪任务上找到最优学习率。取决于具体问题，这种找到恰当偏置的能力可以带来误差的显著降低。例如，在本文所用的任务中，平方误差减少了约 60%。IDBD 算法达成这一点，所需的内存与计算量都只是线性增加（两者都大约是纯 LMS 的三倍）。该算法在两方面扩展了先前工作：其一，它是增量式算法，逐样例运行；其二，它需要用户挑选的自由参数更少。本文还给出了 IDBD 算法作为梯度下降的推导。这一分析改进了此前的分析：它完善了某些近似，并且适用于增量式训练。</p>
+          <p>另一方面，本文只探索了 IDBD 算法的线性版本。此外，本文的结果并未表明 IDBD 算法是寻找最优学习率的<em>最好</em>或<em>最快</em>的方式。要澄清这些问题还需进一步的工作。</p>
+          <p>理解 IDBD 算法的一个好方式，也许是把它看作交叉验证的一种增量形式。考虑那种留一式交叉验证：留出一个样例，用其余所有样例训练，然后在留出的那个样例上测量泛化性能。对大小为 \(N\) 的训练集，这一过程通常重复 \(N\) 次，每次留出不同的样例，然后设置参数（或者沿梯度迈步）以优化对留出样例的泛化性能——在全部 \(N\) 种情形上取平均。显然，这个算法无法以增量方式执行，但可以做某种类似的事情：在每个时间步，把新到的样例当作被留出的那个，看看此前样例上的全部训练在这个新样例上泛化得如何；然后像 IDBD 算法那样调整参数以改善泛化，从而获得与常规交叉验证非常相似的效果。此类方法与普通学习算法有一个根本区别：它们优化的是在新样例上的表现，却<em>不使用</em>这个新样例本身。</p>
+          <p>IDBD 算法也正在其他地方被作为一种心理学模型加以探索。本文所用的基础学习算法（LMS 规则）常被用来建模人类和动物的学习行为。尽管这类建模总体上是成功的，模型与实验之间也存在若干分歧之处。在许多情形下，用相关性学习方法来增强 LMS 模型可以显著缩小这些分歧（例如 Kruschke 1992；Hurwitz 1990）。IDBD 算法也正在这个方向上被研究，初步结果非常令人鼓舞（Gluck, Glauthier, &amp; Sutton，撰写中；Gluck &amp; Glauthier，撰写中；另见 Sutton 1982）。</p>
+          <p>IDBD 算法的一个可能用途，是评估由构造性归纳方法或其他表示变换方法所产生的特征的效用（相关性）。设想用某种方式利用 IDBD 的评估结果来实际引导特征构造过程，是很有吸引力的。</p>
+          <p>最后，我从这项工作中得出的一个宏观结论，关乎考察一系列相关任务（如本文的非平稳跟踪任务）而非常规单一学习任务的重要性。单一学习任务固然被证明极其有用，但作为探索"表示变换""相关/无关特征识别"等重要问题的途径，它们是有局限的。这类元学习问题在单一学习任务中可能只有微小的二阶效应，但在一个持续进行的相关学习任务序列中却会产生巨大影响。这种跨任务的学习，很可能正是通往强大的人类水平学习能力的关键。</p>
+
+          <h2>致谢</h2>
+          <p>作者感谢 Mark Gluck——没有他的敦促、兴趣与协助，本文永远不会写成；感谢 Oliver Selfridge，是他最初提出了这一总体思路。此外感谢 Richard Yee、Glenn Iba、Hamid Benbrahim、Chris Matheus、Ming Tan、Nick Littlestone、Gregory Piatetsky 和 Judy Franklin 阅读本文早期草稿并提出意见。</p>
+
+          <h2>参考文献</h2>
+          <ul class="refs">
+            <li>Barto, A.G. &amp; Sutton, R.S. (1981) Adaptation of learning rate parameters, Appendix C of <em>Goal Seeking Components for Adaptive Intelligence: An Initial Assessment</em>. Air Force Wright Aeronautical Laboratories/Avionics Laboratory Technical Report AFWAL-TR-81-1070, Wright-Patterson AFB, Ohio.</li>
+            <li>Gluck, M.A. &amp; Glauthier, P.T. (in preparation) Representation of dimensional stimulus structure in network theories of associative learning.</li>
+            <li>Gluck, M.A., Glauthier, P.T., &amp; Sutton, R.S. (in preparation) Dynamically modifiable stimulus associability in network models of category learning.</li>
+            <li>Hampson, S.E. &amp; Volper, D.J. (1986) Linear function neurons: Structure and training. <em>Biological Cybernetics</em> 53, 203–217.</li>
+            <li>Hurwitz, J.B. (1990) <em>A hidden-pattern unit network model of category learning</em>. PhD thesis, Harvard Psychology Dept.</li>
+            <li>Jacobs, R.A. (1988) Increased rates of convergence through learning rate adaptation. <em>Neural Networks</em> 1, 295–307.</li>
+            <li>Kesten, H. (1958) Accelerated stochastic approximation. <em>Annals of Mathematical Statistics</em> 29, 41–59.</li>
+            <li>Kruschke, J.K. (1992) ALCOVE: An exemplar-based connectionist model of category learning. <em>Psychological Review</em>.</li>
+            <li>Lee, Y. &amp; Lippmann, R.P. (1990) Practical characteristics of neural network and conventional pattern classifiers on artificial and speech problems. In <em>Advances in Neural Information Processing Systems 2</em>, D.S. Touretzky, Ed., 168–177.</li>
+            <li>Rendell, L.A., Seshu, R.M., and Tcheng, D.K. (1987) Layered concept learning and dynamically-variable bias management. <em>Proc. Tenth International Joint Conference on Artificial Intelligence</em>, 308–314.</li>
+            <li>Schlimmer, J.C. (1987) <em>Concept acquisition through representation adjustment</em>. PhD thesis, University of California, Information and Computer Science Dept., Technical Report 87-19.</li>
+            <li>Silva, F.M. &amp; Almeida, L.B. (1990) Acceleration techniques for the backpropagation algorithm. In <em>Neural Networks: EURASIP Workshop 1990</em>, L.B. Almeida and C.J. Wellekens, Eds., 110–119. Berlin: Springer-Verlag.</li>
+            <li>Sutton, R.S. (1982) A theory of salience change dependent on the relationship between discrepancies on successive trials on which the stimulus is present. Unpublished working paper.</li>
+            <li>Sutton, R.S. (1986) Two problems with backpropagation and other steepest-descent learning procedures for networks. <em>Proceedings of the Eighth Annual Conference of the Cognitive Science Society</em>, 823–831.</li>
+            <li>Widrow, B. &amp; Stearns, S.D. (1985) <em>Adaptive Signal Processing</em>. Englewood Cliffs, NJ: Prentice-Hall.</li>
+            <li>Williams, R.J. &amp; Zipser, D. (1989) Experimental analysis of the real-time recurrent learning algorithm. <em>Connection Science</em> 1, 87–111.</li>
+          </ul>
+
+          <div class="footnotes">
+            <p><sup>1</sup> \(\alpha_i\) 的时间下标取 \(t+1\) 而非 \(t\)，只是为了表明它们的更新（由下文描述的过程完成）发生在 \(w_i\) 更新<em>之前</em>（见图 2）。</p>
+            <p><sup>2</sup> 这样的算法不再是<em>最速</em>下降算法，但仍然是下降算法。</p>
+            <p>（原文尾注）本文为原始文章的数字重制版；图 2 最后一行中的一处小错误（多出的一个加号）已被移除。</p>
+          </div>
+
+        </div>
+      </article>
+    </main>
+
+    <footer id="site-footer" class="mt-auto text-ink/70">
+      <div class="mx-auto w-full max-w-5xl px-6 sm:px-10 lg:px-12">
+        <div class="border-t border-ink/10 py-10">
+          <p class="text-xs tracking-wide text-ink/60">Oak Lab 中文翻译站 · 仅供个人学习</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

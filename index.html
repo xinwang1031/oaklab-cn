@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#196c3d">
+    <title>Oak Lab 中文站</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favico.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/style.css">
+  </head>
+  <body class="flex min-h-screen flex-col bg-fixed bg-background bg-radial from-white via-background-mid to-background-deep font-sans text-ink antialiased selection:bg-accent/15 selection:text-ink">
+    <main class="mx-auto w-full max-w-5xl flex-1 px-6 pt-8 pb-8 sm:px-10 sm:pt-10 sm:pb-10 lg:px-12 lg:pt-12 lg:pb-12">
+      <h1 class="sr-only">Oak Lab 中文站</h1>
+
+      <header class="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-8 sm:gap-y-4">
+        <a
+          href="./index.html"
+          data-scroll-top
+          aria-label="Oak Lab"
+          class="flex shrink-0 items-center rounded-sm py-0.5 outline-none focus-visible:ring-2 focus-visible:ring-ink/30 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+        >
+          <svg data-home-logo class="logo block h-[2.8rem] w-auto aspect-[544/135] contrast-[1.07] saturate-[1.05] md:h-14 lg:h-[4.2rem] text-ink" viewBox="0 0 544.25 135.01" aria-hidden="true" focusable="false">
+            <g class="logo__mark">
+              <path class="logo__part logo__part--stem" fill="currentColor" d="M53.69,0h14.12C78.68,0,87.5,8.82,87.5,19.69v65.79c0,27.33-22.19,49.53-49.53,49.53h-16.23c-12,0-21.74-9.74-21.74-21.74v-59.57C0,24.07,24.06.01,53.69.01h0Z"/>
+              <path class="logo__part logo__part--dot" fill="currentColor" d="M114.99,0h0C126.04,0,135,8.97,135,20.01h0c0,11.03-8.96,19.99-19.99,19.99h0c-11.05,0-20.01-8.97-20.01-20.01h0c0-11.03,8.96-19.99,19.99-19.99h0Z"/>
+              <path class="logo__part logo__part--mid" fill="currentColor" d="M105.75,47.5h0c16.14,0,29.25,13.11,29.25,29.25h0c0,5.93-4.82,10.75-10.75,10.75h-18.5c-5.93,0-10.75-4.82-10.75-10.75v-18.5c0-5.93,4.82-10.75,10.75-10.75Z"/>
+              <path class="logo__part logo__part--base" fill="currentColor" d="M105.79,95h18.43c5.95,0,10.79,4.83,10.79,10.79v9.23c0,11.03-8.95,19.98-19.98,19.98h0c-11.05,0-20.02-8.97-20.02-20.02v-9.19c0-5.95,4.83-10.79,10.79-10.79h0Z"/>
+            </g>
+            <g class="logo__wordmark">
+              <path class="logo__part logo__part--O" fill="currentColor" d="M160.71,65.87c0-23.19,13.62-37.03,34.74-37.03s34.84,13.83,34.84,37.13-13.73,37.13-34.84,37.13-34.74-13.83-34.74-37.23ZM219.05,65.97c0-15.91-8.32-25.06-23.61-25.06s-23.5,9.15-23.5,25.06,8.32,25.06,23.5,25.06,23.61-9.15,23.61-25.06Z"/>
+              <path class="logo__part logo__part--a1" fill="currentColor" d="M239.33,85.42c0-9.78,6.76-16.43,20.49-16.43,8.32,0,14.04,3.74,16.54,7.8h.52v-8.94c0-7.49-5.93-10.82-13.73-10.82-7.18,0-9.67,2.29-11.02,4.68-1.35,2.08-2.18,4.37-5.51,4.37s-5.2-2.08-5.2-5.41c0-9.05,10.5-15.08,22.67-15.08,14.25,0,23.61,5.72,23.61,21.53v22.26l.94,7.59c.42,3.12-2.08,5.93-5.3,5.93-2.7,0-4.89-2.08-5.3-4.78l-.73-6.55h-.52c-2.7,7.07-9.05,11.23-18.72,11.23-10.82,0-18.72-5.62-18.72-17.37h-.02ZM277.29,84.9c0-4.47-6.66-6.76-14.04-6.76s-13.31,1.77-13.31,6.97c0,5.62,5.82,7.28,13.21,7.28s14.14-2.81,14.14-7.49Z"/>
+              <path class="logo__part logo__part--k" fill="currentColor" d="M343.43,93.64c2.91,3.85.52,9.36-4.06,9.36-2.29,0-3.95-.94-5.1-2.5l-18.72-23.3h-3.85v20.49c0,3.02-2.39,5.41-5.41,5.41s-5.41-2.39-5.41-5.41v-63.44c0-3.02,2.39-5.41,5.41-5.41s5.41,2.39,5.41,5.41v37.34l21.42-23.61c1.35-1.56,2.81-2.5,4.89-2.5,4.58,0,6.76,5.2,3.85,8.53l-16.54,17.47,18.1,22.15h0Z"/>
+              <path class="logo__part logo__part--L" fill="currentColor" d="M385.03,101.85c-2.81,0-5.51-2.08-5.51-5.82v-61.36c0-3.64,2.7-5.82,5.51-5.82s5.41,2.08,5.41,5.82v54.91h26.83c3.33,0,5.93,2.81,5.93,6.24s-2.6,6.03-5.93,6.03h-32.24Z"/>
+              <path class="logo__part logo__part--a2" fill="currentColor" d="M429.75,85.42c0-9.78,6.76-16.43,20.49-16.43,8.32,0,14.04,3.74,16.54,7.8h.52v-8.94c0-7.49-5.93-10.82-13.73-10.82-7.18,0-9.67,2.29-11.02,4.68-1.35,2.08-2.18,4.37-5.51,4.37s-5.2-2.08-5.2-5.41c0-9.05,10.5-15.08,22.67-15.08,14.25,0,23.61,5.72,23.61,21.53v22.26l.94,7.59c.42,3.12-2.08,5.93-5.3,5.93-2.7,0-4.89-2.08-5.3-4.78l-.73-6.55h-.52c-2.7,7.07-9.05,11.23-18.72,11.23-10.82,0-18.72-5.62-18.72-17.37h-.02ZM467.71,84.9c0-4.47-6.66-6.76-14.04-6.76s-13.31,1.77-13.31,6.97c0,5.62,5.82,7.28,13.21,7.28s14.14-2.81,14.14-7.49Z"/>
+              <path class="logo__part logo__part--b" fill="currentColor" d="M491.11,97.38l.62-12.38v-50.86c0-3.02,2.39-5.3,5.41-5.3s5.3,2.29,5.3,5.3v11.96c0,5.1-.31,10.3-.83,15.29h.73c2.39-10.19,10.61-15.91,19.76-15.91,11.96,0,22.15,7.28,22.15,28.29s-10.71,29.12-22.15,29.12c-9.36,0-16.95-4.99-19.24-15.7h-.94l-.21,10.61c0,2.91-2.39,5.2-5.41,5.2s-5.3-2.6-5.2-5.62h.01ZM533.44,73.77c0-10.71-5.41-16.33-15.5-16.33-12.38,0-16.12,7.8-16.12,16.85,0,8.42,4.37,16.43,16.43,16.43,10.09,0,15.19-6.45,15.19-16.95Z"/>
+            </g>
+          </svg>
+        </a>
+        <nav class="flex shrink-0 items-center justify-end gap-4 self-end font-sans text-sm tracking-wide sm:gap-6 sm:self-auto" aria-label="Primary">
+          <a
+            href="./index.html"
+            aria-current="page"
+            class="-my-1 cursor-pointer border-0 bg-transparent py-1 font-semibold text-accent no-underline transition-colors hover:text-accent-orange focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-orange/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          >研究</a>
+          <a
+            href="./mission.html"
+            class="-my-1 cursor-pointer border-0 bg-transparent py-1 text-ink-muted no-underline transition-colors hover:text-accent-orange focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-orange/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          >使命</a>
+        </nav>
+      </header>
+
+      <div class="mt-12 flex flex-col gap-12 sm:mt-14 sm:gap-14 lg:mt-16 lg:gap-16">
+        <section class="emphasis-grid emphasis-grid--compact -mx-6 flex flex-col gap-6 px-6 sm:-mx-10 sm:gap-8 sm:px-10 lg:-mx-12 lg:px-12" aria-labelledby="research-current-heading">
+          <h2 id="research-current-heading" class="font-serif text-2xl font-medium leading-snug tracking-tight text-accent sm:text-3xl" data-animate data-delay="0">Oak Lab 的研究（中文全译）</h2>
+          <ul class="flex list-none flex-col gap-8 sm:gap-10">
+            <li class="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline" data-animate data-delay="80">
+              <a class="min-w-0 font-serif text-xl font-medium leading-snug tracking-tight text-ink no-underline transition-colors hover:text-accent hover:underline hover:decoration-accent/40 hover:underline-offset-[5px] sm:text-2xl" href="./posts/event-driven-computation-with-batch-size-one.html">事件驱动神经网络与批大小为一的学习算法</a>
+              <time class="shrink-0 font-sans text-sm tracking-tight text-accent/50 tabular-nums">即将发布</time>
+            </li>
+            <li class="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline" data-animate data-delay="130">
+              <a class="min-w-0 font-serif text-xl font-medium leading-snug tracking-tight text-ink no-underline transition-colors hover:text-accent hover:underline hover:decoration-accent/40 hover:underline-offset-[5px] sm:text-2xl" href="./posts/learning-from-experience-instead-of-curated-datasets.html">从经验中学习，而非从精选数据集中学习</a>
+              <time class="shrink-0 font-sans text-sm tracking-tight text-accent/50 tabular-nums" datetime="2026-07-13">2026 年 7 月 13 日</time>
+            </li>
+          </ul>
+        </section>
+
+        <section class="emphasis-grid emphasis-grid--compact -mx-6 flex flex-col gap-6 px-6 sm:-mx-10 sm:gap-8 sm:px-10 lg:-mx-12 lg:px-12" aria-labelledby="research-prior-heading">
+          <h2 id="research-prior-heading" class="font-serif text-2xl font-medium leading-snug tracking-tight text-accent-orange sm:text-3xl" data-animate data-delay="120">既往研究</h2>
+          <ul class="flex list-none flex-col gap-8 sm:gap-10">
+            <li class="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline" data-animate data-delay="150">
+              <a class="min-w-0 font-serif text-xl font-medium leading-snug tracking-tight text-ink no-underline transition-colors hover:text-accent-orange hover:underline hover:decoration-accent-orange/40 hover:underline-offset-[5px] sm:text-2xl" href="./posts/the-oak-architecture.html">OaK 架构：一个源自经验的超级智能愿景</a>
+              <time class="shrink-0 font-sans text-sm tracking-tight text-accent-orange/50 tabular-nums" datetime="2025">2025</time>
+            </li>
+            <li class="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline" data-animate data-delay="170">
+              <a class="min-w-0 font-serif text-xl font-medium leading-snug tracking-tight text-ink no-underline transition-colors hover:text-accent-orange hover:underline hover:decoration-accent-orange/40 hover:underline-offset-[5px] sm:text-2xl" href="./posts/the-big-world-hypothesis.html">大世界假说及其对人工智能的影响</a>
+              <time class="shrink-0 font-sans text-sm tracking-tight text-accent-orange/50 tabular-nums" datetime="2024">2024</time>
+            </li>
+            <li class="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline" data-animate data-delay="220">
+              <a class="min-w-0 font-serif text-xl font-medium leading-snug tracking-tight text-ink no-underline transition-colors hover:text-accent-orange hover:underline hover:decoration-accent-orange/40 hover:underline-offset-[5px] sm:text-2xl" href="./papers/swifttd/index.html">SwiftTD：一个快速且鲁棒的时序差分学习算法</a>
+              <time class="shrink-0 font-sans text-sm tracking-tight text-accent-orange/50 tabular-nums" datetime="2024">2024</time>
+            </li>
+            <li class="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline" data-animate data-delay="270">
+              <a class="min-w-0 font-serif text-xl font-medium leading-snug tracking-tight text-ink no-underline transition-colors hover:text-accent-orange hover:underline hover:decoration-accent-orange/40 hover:underline-offset-[5px] sm:text-2xl" href="./papers/stepsize_opt/index.html">面向持续学习的步长优化</a>
+              <time class="shrink-0 font-sans text-sm tracking-tight text-accent-orange/50 tabular-nums" datetime="2024">2024</time>
+            </li>
+            <li class="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline" data-animate data-delay="320">
+              <a class="min-w-0 font-serif text-xl font-medium leading-snug tracking-tight text-ink no-underline transition-colors hover:text-accent-orange hover:underline hover:decoration-accent-orange/40 hover:underline-offset-[5px] sm:text-2xl" href="./papers/ccn/index.html">基于柱状-构造式网络的可扩展实时循环学习</a>
+              <time class="shrink-0 font-sans text-sm tracking-tight text-accent-orange/50 tabular-nums" datetime="2023">2023</time>
+            </li>
+            <li class="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline" data-animate data-delay="370">
+              <a class="min-w-0 font-serif text-xl font-medium leading-snug tracking-tight text-ink no-underline transition-colors hover:text-accent-orange hover:underline hover:decoration-accent-orange/40 hover:underline-offset-[5px] sm:text-2xl" href="./papers/rrs/index.html">面向基于模型强化学习的"尊重奖励"子任务</a>
+              <time class="shrink-0 font-sans text-sm tracking-tight text-accent-orange/50 tabular-nums" datetime="2023">2023</time>
+            </li>
+            <li class="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline" data-animate data-delay="420">
+              <a class="min-w-0 font-serif text-xl font-medium leading-snug tracking-tight text-ink no-underline transition-colors hover:text-accent-orange hover:underline hover:decoration-accent-orange/40 hover:underline-offset-[5px] sm:text-2xl" href="./papers/alberta_plan/index.html">阿尔伯塔 AI 研究计划（The Alberta Plan）</a>
+              <time class="shrink-0 font-sans text-sm tracking-tight text-accent-orange/50 tabular-nums" datetime="2023">2023</time>
+            </li>
+            <li class="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline" data-animate data-delay="470">
+              <a class="min-w-0 font-serif text-xl font-medium leading-snug tracking-tight text-ink no-underline transition-colors hover:text-accent-orange hover:underline hover:decoration-accent-orange/40 hover:underline-offset-[5px] sm:text-2xl" href="./papers/mrcl/index.html">面向持续学习的元学习表征</a>
+              <time class="shrink-0 font-sans text-sm tracking-tight text-accent-orange/50 tabular-nums" datetime="2019">2019</time>
+            </li>
+            <li class="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline" data-animate data-delay="520">
+              <a class="min-w-0 font-serif text-xl font-medium leading-snug tracking-tight text-ink no-underline transition-colors hover:text-accent-orange hover:underline hover:decoration-accent-orange/40 hover:underline-offset-[5px] sm:text-2xl" href="./papers/horde/index.html">Horde：从无监督感知运动交互中学习知识的可扩展实时架构</a>
+              <time class="shrink-0 font-sans text-sm tracking-tight text-accent-orange/50 tabular-nums" datetime="2011">2011</time>
+            </li>
+            <li class="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline" data-animate data-delay="520">
+              <a class="min-w-0 font-serif text-xl font-medium leading-snug tracking-tight text-ink no-underline transition-colors hover:text-accent-orange hover:underline hover:decoration-accent-orange/40 hover:underline-offset-[5px] sm:text-2xl" href="./papers/idbd/index.html">用梯度下降调整偏置：Delta-Bar-Delta 的增量版本（IDBD）</a>
+              <time class="shrink-0 font-sans text-sm tracking-tight text-accent-orange/50 tabular-nums" datetime="1992">1992</time>
+            </li>
+          </ul>
+        </section>
+
+        <section class="emphasis-grid emphasis-grid--compact -mx-6 flex flex-col gap-6 px-6 sm:-mx-10 sm:gap-8 sm:px-10 lg:-mx-12 lg:px-12" aria-labelledby="research-refs-heading">
+          <h2 id="research-refs-heading" class="font-serif text-2xl font-medium leading-snug tracking-tight text-accent sm:text-3xl" data-animate data-delay="140">重要引用文献（译者精选）</h2>
+          <ul class="flex list-none flex-col gap-8 sm:gap-10">
+            <li class="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline" data-animate data-delay="160">
+              <a class="min-w-0 font-serif text-xl font-medium leading-snug tracking-tight text-ink no-underline transition-colors hover:text-accent hover:underline hover:decoration-accent/40 hover:underline-offset-[5px] sm:text-2xl" href="./papers/loss_of_plasticity/index.html">深度持续学习中的可塑性维持（Loss of Plasticity）</a>
+              <time class="shrink-0 font-sans text-sm tracking-tight text-accent/50 tabular-nums" datetime="2024">2024</time>
+            </li>
+            <li class="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline" data-animate data-delay="180">
+              <a class="min-w-0 font-serif text-xl font-medium leading-snug tracking-tight text-ink no-underline transition-colors hover:text-accent hover:underline hover:decoration-accent/40 hover:underline-offset-[5px] sm:text-2xl" href="./papers/options/index.html">在 MDP 与半 MDP 之间：强化学习中时间抽象的框架（Options）</a>
+              <time class="shrink-0 font-sans text-sm tracking-tight text-accent/50 tabular-nums" datetime="1999">1999</time>
+            </li>
+            <li class="grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline" data-animate data-delay="200">
+              <a class="min-w-0 font-serif text-xl font-medium leading-snug tracking-tight text-ink no-underline transition-colors hover:text-accent hover:underline hover:decoration-accent/40 hover:underline-offset-[5px] sm:text-2xl" href="./papers/bitter_lesson/index.html">苦涩的教训（The Bitter Lesson）</a>
+              <time class="shrink-0 font-sans text-sm tracking-tight text-accent/50 tabular-nums" datetime="2019">2019</time>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </main>
+
+    <footer id="site-footer" class="mt-auto text-ink/70">
+      <div class="mx-auto w-full max-w-5xl px-6 sm:px-10 lg:px-12">
+        <div class="border-t border-ink/10 py-10">
+          <div class="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+            <p class="text-xs tracking-wide text-ink/60">Oak Lab 中文翻译站 · 仅供个人学习 · 原站 <a class="underline" href="https://oaklab.ai" target="_blank" rel="noopener noreferrer">oaklab.ai</a></p>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <script src="./js/site-chrome.js"></script>
+    <script src="./js/page-animations.js"></script>
+  </body>
+</html>

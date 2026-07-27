@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#196c3d">
+    <title>介于 MDP 与半 MDP 之间：强化学习中时间抽象的一个框架 · Oak Lab 中文站</title>
+    <link rel="icon" type="image/svg+xml" href="../../assets/favico.svg">
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+    <script defer src="../../vendor/katex/katex.min.js"></script>
+    <script defer src="../../vendor/katex/contrib/auto-render.min.js"
+      onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+    <style>
+      .paper-body { font-family: 'Source Serif 4', Georgia, serif; line-height: 1.85; max-width: 46rem; }
+      .paper-body h2 { font-size: 1.5rem; font-weight: 600; margin: 2.2rem 0 0.9rem; color: #196c3d; }
+      .paper-body h3 { font-size: 1.2rem; font-weight: 600; margin: 1.8rem 0 0.7rem; }
+      .paper-body p { margin: 0.9rem 0; text-align: justify; }
+      .paper-body figure { margin: 1.8rem 0; }
+      .paper-body figure img { max-width: 100%; border: 1px solid rgba(0,0,0,0.08); border-radius: 8px; background: #fff; }
+      .paper-body figcaption { font-size: 0.9rem; color: #555; margin-top: 0.55rem; line-height: 1.6; }
+      .paper-body table { border-collapse: collapse; margin: 1.4rem 0; font-size: 0.92rem; }
+      .paper-body th, .paper-body td { border: 1px solid rgba(0,0,0,0.15); padding: 0.4rem 0.7rem; }
+      .paper-body .abstract { background: rgba(25,108,61,0.06); border-left: 3px solid #196c3d; padding: 0.9rem 1.2rem; border-radius: 0 8px 8px 0; }
+      .paper-body .refs { font-size: 0.88rem; line-height: 1.6; }
+      .paper-body .refs li { margin: 0.45rem 0; }
+      .paper-body blockquote { border-left: 3px solid rgba(0,0,0,0.15); margin: 1.2rem 0; padding: 0.2rem 1.1rem; color: #444; }
+      .paper-body code { font-size: 0.9em; background: rgba(0,0,0,0.05); padding: 0.1em 0.35em; border-radius: 4px; }
+      .paper-body .theorem { background: rgba(0,0,0,0.035); border-left: 3px solid #888; padding: 0.8rem 1.1rem; border-radius: 0 8px 8px 0; margin: 1.2rem 0; }
+      .paper-body .footnotes { font-size: 0.88rem; color: #555; line-height: 1.65; }
+      .translator-note { font-size: 0.85rem; color: #777; background: rgba(224,122,58,0.08); border-left: 3px solid #e07a3a; padding: 0.7rem 1.1rem; border-radius: 0 8px 8px 0; margin: 1.2rem 0; }
+    </style>
+  </head>
+  <body class="flex min-h-screen flex-col bg-fixed bg-background bg-radial from-white via-background-mid to-background-deep font-sans text-ink antialiased selection:bg-accent/15 selection:text-ink">
+    <main class="mx-auto w-full max-w-5xl flex-1 px-6 pt-8 pb-8 sm:px-10 sm:pt-10 sm:pb-10 lg:px-12 lg:pt-12 lg:pb-12">
+      <header class="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-8 sm:gap-y-4">
+        <a href="../../index.html" aria-label="Oak Lab" class="flex shrink-0 items-center rounded-sm py-0.5 outline-none">
+          <span class="font-serif text-3xl font-semibold text-ink">Oak Lab <span class="text-accent text-xl">中文站</span></span>
+        </a>
+        <nav class="flex shrink-0 items-center justify-end gap-4 self-end font-sans text-sm tracking-wide sm:gap-6 sm:self-auto" aria-label="Primary">
+          <a href="../../index.html" class="-my-1 py-1 text-ink-muted no-underline transition-colors hover:text-accent-orange">研究</a>
+          <a href="../../mission.html" class="-my-1 py-1 text-ink-muted no-underline transition-colors hover:text-accent-orange">使命</a>
+        </nav>
+      </header>
+
+      <article class="mt-12 flex flex-col gap-8 sm:mt-14 lg:mt-16">
+        <header class="emphasis-grid emphasis-grid--compact -mx-6 flex flex-col gap-4 px-6 sm:-mx-10 sm:px-10 lg:-mx-12 lg:px-12">
+          <a href="../../index.html" class="inline-flex w-fit items-center gap-1 rounded-sm font-sans text-sm tracking-wide text-ink-muted no-underline transition-colors hover:text-accent-orange">← 返回研究列表</a>
+          <h1 class="font-serif text-2xl font-medium leading-snug tracking-tight text-balance text-ink sm:text-3xl lg:text-4xl">介于 MDP 与半 MDP 之间：强化学习中时间抽象的一个框架</h1>
+          <p class="font-serif text-lg text-ink-muted sm:text-xl">Between MDPs and semi-MDPs: A framework for temporal abstraction in reinforcement learning</p>
+          <p class="font-sans text-sm text-ink-muted">Richard S. Sutton, Doina Precup, Satinder Singh · Artificial Intelligence 112 (1999) 181–211 · <a class="text-accent underline" href="http://www.incompleteideas.net/papers/SPS-aij.pdf" target="_blank" rel="noopener noreferrer">原文 PDF</a></p>
+        </header>
+
+        <div class="paper-body text-ink">
+          <div class="translator-note">本页为按原文章节逐节完整译写的中文导读版，仅供个人学习研究使用。图表取自原论文；数学公式、定理与证明按原文完整保留，使用 KaTeX 本地渲染；参考文献保留英文原貌。</div>
+
+          <!-- ====== 正文从这里开始 ====== -->
+
+          <h2>摘要</h2>
+          <div class="abstract">
+            <p>在多个时间抽象层次上进行学习、规划与知识表示，是 AI 领域长期悬而未决的关键挑战。本文在强化学习与马尔可夫决策过程（MDP）的数学框架内探讨如何应对这些挑战：把该框架中通常的"动作"概念推广为<strong>选项（option）</strong>——在一段时间内持续采取动作的闭环策略。选项的例子既包括"拿起一个物体""去吃午饭""前往一座远方城市"这类时间延展的行为，也包括肌肉抽动、关节力矩这类原始动作。总体而言，本文表明选项能以自然而通用的方式把时间抽象的知识与行动纳入强化学习框架。特别地，选项在动态规划等规划方法和 Q 学习等学习方法中可以与原始动作互换使用。形式上，定义在某个 MDP 之上的一组选项构成一个半马尔可夫决策过程（SMDP），SMDP 理论因此构成了选项理论的基础。然而最有趣的问题涉及底层 MDP 与 SMDP 之间的相互作用，超出了 SMDP 理论本身。本文给出三方面结果：（1）规划所得的结果可以在执行期间用于<strong>打断（interrupt）</strong>选项，从而做得比原计划更好；（2）提出新的<strong>选项内（intra-option）</strong>学习方法，能从选项执行的片段中学习关于该选项的知识；（3）提出一种<strong>子目标（subgoal）</strong>概念，可用来改进选项本身。这些结果在既有文献中都有先例；本文的贡献在于以更简单、更一般的设定，用对现有强化学习框架尽可能少的改动把它们确立起来。特别地，这些结果的取得不需要预设（也不排除）任何特定的状态抽象、层级结构、函数逼近方案或宏效用问题的处理方式。</p>
+          </div>
+          <p><em>关键词：</em>时间抽象；强化学习；马尔可夫决策过程；选项；宏；宏动作；子目标；选项内学习；分层规划；半马尔可夫决策过程</p>
+
+          <h2>0. 引言</h2>
+          <p>人类的决策活动经常要在跨度极大的多种时间尺度上、在时间延展的行为方案之间做选择。设想一位旅行者要决定是否去远方城市旅行：先要权衡收益与开销来决定去不去；决定去之后，每一段行程又要做选择——坐飞机还是开车、打出租还是请人接送；每一步都需要预见与决策，一路细化到最微小的动作，比如仅仅"叫一辆出租车"就包括找电话、逐位拨号，以及把听筒举到耳边的每一次肌肉收缩。我们如何理解并自动化这种在多个相互重叠的时间尺度上灵活工作的能力？</p>
+          <p>时间抽象在 AI 中至少从 1970 年代早期就开始被研究，主要是在 STRIPS 式规划的语境下 [18,20,21,29,34,37,46,49,51,60,76]；它也是 AI 定性建模路线关注的核心与吸引力所在 [6,15,33,36,62]，并在机器人学与控制工程中得到探索 [1,7,9,25,39,61]。本文在强化学习与 MDP 的框架内考虑时间抽象。该框架之所以在 AI 中流行，是因为它能自然地处理随机环境以及学习与规划的整合 [3,4,13,22,64]；强化学习方法也已在许多重要应用中被证明有效 [10,42,50,70,77]。</p>
+          <p>按惯常理解的 MDP 并不包含时间抽象或时间延展的动作：它基于离散时间步——在时刻 \(t\) 采取的单一动作影响 \(t+1\) 时刻的状态与奖励，没有"一段可变时长内持续执行的行为方案"这一概念。因此，常规 MDP 方法无法利用更高时间抽象层次上有时可得的简洁性与高效性。另一方面，把时间抽象引入强化学习的途径多种多样 [2,8,11,12,14,16,19,26,28,31,32,38,40,44,45,53,56,57,59,63,68,69,71,73,78–82]。本文对这些先前与同期工作加以推广和简化，形成一个紧凑、统一的时间抽象框架，回答这样一个问题："要对时间抽象的知识与行动作一般化处理，强化学习框架所需的最小扩展是什么？"论文后半部分则用这个新框架发展新的结果，并推广已有结果。</p>
+          <p>把时间抽象作为强化学习框架的最小扩展来处理，关键之一是建立在<strong>半马尔可夫决策过程（SMDP）</strong>理论之上，其先驱工作包括 Bradtke 与 Duff [5]、Mahadevan 等 [41] 以及 Parr [52]。SMDP 是一类适合建模连续时间离散事件系统的特殊 MDP：其动作耗时可变，本意就是要建模时间延展的行为方案。既有 SMDP 理论规定了如何为这些动作的结果建模、如何用它们做规划。但既有 SMDP 工作的局限在于：时间延展的动作被当作不可分割、内部未知的单元，理论上没有任何"往里看"的尝试——不去考察或修改它们由低层动作构成的内部结构。而如前文所述，这恰恰是 AI 应用中分析时间抽象行为的精髓：目标导向的行为涉及多个相互重叠的尺度，决策在这些尺度上被做出、也被修改。</p>
+          <p>本文探讨的正是 MDP 与 SMDP 之间的相互作用。我们考虑的基础问题是常规的离散时间 MDP<sup>1</sup>，但同时考虑 MDP 内部那些导致时间延展、时长可变的状态转移的行为方案。我们把这类行为方案称为<strong>选项（option）</strong><sup>2</sup>，原始动作是其特例。任何固定的一组选项都在原 MDP 内部嵌入地定义了一个离散时间 SMDP，如图 1 所示：上格是 MDP 的离散时间状态轨迹，中格是 SMDP 在连续时间上较大的状态跃迁，下格展示了借助选项如何把这两个分析层次叠加起来——底层系统是带规则单步转移的 MDP，而选项定义了可能跨多个离散步、类似 SMDP 的较大转移。所有常规 SMDP 理论都适用于由选项定义的这个叠加 SMDP，但除此之外，我们还拥有它在底层 MDP 中的显式解释：SMDP 的动作（即选项）不再是黑箱，而是基础 MDP 中的策略，本身就可以被考察、修改、学习与规划。</p>
+
+          <figure>
+            <img src="./figs/fig1.png" alt="MDP、SMDP 与叠加在 MDP 上的选项的状态轨迹示意">
+            <figcaption>图 1：MDP 的状态轨迹由细小的离散时间转移构成，而 SMDP 的轨迹由较大的连续时间跃迁构成。选项使得同一条 MDP 轨迹可以用任一方式来分析。</figcaption>
+          </figure>
+
+          <p>本文第一部分（第 1–3 节）正式而完整地展开上述思想：前两节回顾强化学习框架并将其推广到时间延展的行动；第 3 节聚焦与 SMDP 理论的联系，并展示利用时间抽象在规划与学习中可能获得的加速。其余部分讨论如何超越对选项的 SMDP 式分析，去改变或学习其（以 MDP 表述的）内部结构：第 4 节考虑如何把一组给定的选项有效组合成一个整体策略——例如机器人可能已有伺服关节、抓取物体、视觉搜索等预设控制器，但如何协调与切换这些行为仍是难题 [17,32,35,39,40,43,61,79]；第 5、6 节讨论选项内学习——深入选项内部，从每个经验片段同时学习所有与之一致的选项；第 7 节给出一种子目标概念，可用来改进已有选项、学习新选项。</p>
+
+          <h2>1. 强化学习（MDP）框架</h2>
+          <p>本节简要回顾离散时间有限马尔可夫决策过程（MDP）这一标准强化学习框架，它是我们向时间延展行为方案扩展的基础。在该框架中，学习智能体在某个离散的最低层时间尺度 \(t=0,1,2,\ldots\) 上与环境交互。每个时间步 \(t\)，智能体感知环境状态 \(s_t\in\mathcal{S}\)，据此选择原始动作 \(a_t\in\mathcal{A}_{s_t}\)。环境对每个动作 \(a_t\) 的响应是在一步之后给出数值奖励 \(r_{t+1}\) 与下一状态 \(s_{t+1}\)。为方便起见，尽可能不区分各状态可用动作集的差异，记 \(\mathcal{A}=\bigcup_{s\in\mathcal{S}}\mathcal{A}_s\) 为动作集的并。若 \(\mathcal{S}\) 与 \(\mathcal{A}\) 有限，环境的转移动态可以用单步状态转移概率</p>
+          $$p^a_{ss'}=\Pr\{s_{t+1}=s'\mid s_t=s,\ a_t=a\},$$
+          <p>与单步期望奖励</p>
+          $$r^a_s=E\{r_{t+1}\mid s_t=s,\ a_t=a\}$$
+          <p>来建模（对所有 \(s,s'\in\mathcal{S}\)、\(a\in\mathcal{A}_s\)）。这两组量合起来构成环境的<strong>单步模型</strong>。</p>
+          <p>智能体的目标是学习一个马尔可夫策略——从状态到各可用原始动作选取概率的映射 \(\pi:\mathcal{S}\times\mathcal{A}\to[0,1]\)，使从每个状态 \(s\) 出发的期望折扣未来奖励最大化：</p>
+          $$V^\pi(s)=E\{r_{t+1}+\gamma r_{t+2}+\gamma^2 r_{t+3}+\cdots\mid s_t=s,\pi\} \tag{1}$$
+          $$=E\{r_{t+1}+\gamma V^\pi(s_{t+1})\mid s_t=s,\pi\}
+          =\sum_{a\in\mathcal{A}_s}\pi(s,a)\Big[r^a_s+\gamma\sum_{s'}p^a_{ss'}V^\pi(s')\Big], \tag{2}$$
+          <p>其中 \(\pi(s,a)\) 是策略 \(\pi\) 在状态 \(s\) 选择动作 \(a\in\mathcal{A}_s\) 的概率，\(\gamma\in[0,1]\) 是折扣率参数。\(V^\pi(s)\) 称为状态 \(s\) 在策略 \(\pi\) 下的价值，\(V^\pi\) 称为 \(\pi\) 的状态价值函数。最优状态价值函数给出每个状态在最优策略下的价值：</p>
+          $$V^*(s)=\max_\pi V^\pi(s) \tag{3}$$
+          $$=\max_{a\in\mathcal{A}_s}E\{r_{t+1}+\gamma V^*(s_{t+1})\mid s_t=s,\ a_t=a\}
+          =\max_{a\in\mathcal{A}_s}\Big[r^a_s+\gamma\sum_{s'}p^a_{ss'}V^*(s')\Big]. \tag{4}$$
+          <p>任何达到 (3) 中最大值的策略按定义都是最优策略。于是给定 \(V^*\)，只需在每个状态 \(s\) 选取达到 (4) 中最大值的任一动作即可构成最优策略。强化学习中的<strong>规划</strong>指利用环境模型计算价值函数，进而优化或改进策略。在这方面特别有用的是像 (2)、(4) 这样把价值函数递归地与自身联系起来的<strong>贝尔曼方程</strong>：若把 \(V^\pi(s)\) 或 \(V^*(s)\) 视为未知量，则对所有 \(s\in\mathcal{S}\) 的一组贝尔曼方程构成一个方程组，其唯一解正是 (1) 或 (3) 给出的 \(V^\pi\) 或 \(V^*\)。这一事实是所有时序差分方法与动态规划方法估计价值函数的关键。</p>
+          <p>对"状态–动作对"（而非状态）也有类似的价值函数与贝尔曼方程，它们对学习方法尤为重要。策略 \(\pi\) 下在状态 \(s\) 采取动作 \(a\) 的价值记为 \(Q^\pi(s,a)\)，即从 \(s\) 出发、先执行 \(a\)、此后遵循 \(\pi\) 的期望折扣未来奖励：</p>
+          $$Q^\pi(s,a)=E\{r_{t+1}+\gamma r_{t+2}+\gamma^2 r_{t+3}+\cdots\mid s_t=s,a_t=a,\pi\}
+          = r^a_s+\gamma\sum_{s'}p^a_{ss'}V^\pi(s')
+          = r^a_s+\gamma\sum_{s'}p^a_{ss'}\sum_{a'}\pi(s',a')Q^\pi(s',a').$$
+          <p>这称为策略 \(\pi\) 的动作价值函数。最优动作价值函数为</p>
+          $$Q^*(s,a)=\max_\pi Q^\pi(s,a)= r^a_s+\gamma\sum_{s'}p^a_{ss'}\max_{a'}Q^*(s',a').$$
+          <p>最后，许多任务本质上是分幕式（episodic）的，由反复的试验（幕）组成，每幕以重置到某个标准状态或状态分布而结束。分幕式任务包含一个特殊的终止状态，到达它即终止当前幕。常规状态加上终止状态（如果有）的集合记为 \(\mathcal{S}^+\)；因此 \(p^a_{ss'}\) 中的 \(s'\) 一般取值于 \(\mathcal{S}^+\) 而不只是 \(\mathcal{S}\)。在分幕式任务中，价值定义为直到终止为止的期望累积奖励，而非无穷未来（等价地，可以认为终止状态以零奖励永远自我转移）。也存在无折扣的平均奖励形式化，为简明起见本文不作考虑。关于强化学习的更多细节与背景参见 [72]。</p>
+
+          <h2>2. 选项（Options）</h2>
+          <p>如前所述，我们用<strong>选项（option）</strong>一词表示对原始动作的推广，把时间延展的行为方案也包括进来。一个选项由三部分组成：策略 \(\pi:\mathcal{S}\times\mathcal{A}\to[0,1]\)、终止条件 \(\beta:\mathcal{S}^+\to[0,1]\)，以及启动集 \(\mathcal{I}\subseteq\mathcal{S}\)。选项 \(\langle\mathcal{I},\pi,\beta\rangle\) 在状态 \(s_t\) 可用，当且仅当 \(s_t\in\mathcal{I}\)。一旦采取该选项，就按 \(\pi\) 选择动作，直至选项按 \(\beta\) 随机地终止。具体来说，一个<strong>马尔可夫选项</strong>这样执行：先按分布 \(\pi(s_t,\cdot)\) 选出动作 \(a_t\)；环境转移到 \(s_{t+1}\) 后，选项以概率 \(\beta(s_{t+1})\) 终止，否则继续，按 \(\pi(s_{t+1},\cdot)\) 选出 \(a_{t+1}\)，可能又在 \(s_{t+2}\) 按 \(\beta(s_{t+2})\) 终止，依此类推<sup>3</sup>。选项终止后，智能体便有机会选择另一个选项。例如，一个名为"开门"的选项可以由伸手、抓握并转动门把手的策略、识别门已被打开的终止条件，以及把"开门"限制在有门存在的状态上的启动集组成。在分幕式任务中，一幕的终止也终止当前选项（即所有选项的 \(\beta\) 都把终止状态映为 1）。</p>
+          <p>启动集与终止条件合在一起，以一种可能很有用的方式限制了选项的适用范围，尤其是限制了选项策略需要有定义的范围。例如，为移动机器人手工设计的"与充电座对接"策略 \(\pi\) 可以只在充电座可见的那些状态 \(\mathcal{I}\) 上定义，而终止条件 \(\beta\) 可定义为在 \(\mathcal{I}\) 之外以及成功对接时取 1。把机械臂伺服到某个关节构型的子策略也类似：有一组允许的起始状态、施加于其上的控制器，以及一个终止条件，用来指示目标构型已在容差内达到、或某个意外事件已把子策略带出了它的适用域。对马尔可夫选项，自然可以假设所有可能继续执行的状态也都是可以启动的状态（即 \(\{s:\beta(s)<1\}\subseteq\mathcal{I}\)），此时 \(\pi\) 只需在 \(\mathcal{I}\) 上定义即可，无需遍及整个 \(\mathcal{S}\)。</p>
+          <p>有时让选项"超时"是有用的——即便未到达任何特定状态，经过一段时间也要终止。马尔可夫选项做不到这一点，因为其终止决定只依赖当前状态、不依赖已经执行了多久。为处理这类及其他情形，我们允许<strong>半马尔可夫选项</strong>：其策略与终止条件可以依赖自选项启动以来的全部先前事件。一般地，选项在某时刻 \(t\) 启动，决定随后 \(k\) 步的动作选择，然后在 \(s_{t+k}\) 终止。在每个中间时刻 \(\tau\)（\(t\le\tau&lt;t+k\)），马尔可夫选项的决策只依赖 \(s_\tau\)，而半马尔可夫选项的决策可以依赖整段先前序列 \(s_t,a_t,r_{t+1},s_{t+1},a_{t+1},\ldots,r_\tau,s_\tau\)，但不依赖 \(s_t\) 之前（或 \(s_\tau\) 之后）的事件。我们把这段序列称为从 \(t\) 到 \(\tau\) 的<strong>历史</strong>，记作 \(h_{t\tau}\)，全部历史的集合记作 \(\Omega\)。于是半马尔可夫选项的策略与终止条件是历史的函数：\(\pi:\Omega\times\mathcal{A}\to[0,1]\)、\(\beta:\Omega\to[0,1]\)。当选项使用比"选择选项的策略"所能见到的更精细的状态表征时（如分层抽象机 [52,53] 与 MAXQ [16]），也会产生半马尔可夫选项。此外，层级结构（如选项选择其他选项）同样会产生半马尔可夫的高层选项（即使底层选项全是马尔可夫的）。半马尔可夫选项涵盖了非常广泛的可能性。</p>
+          <p>给定一组选项，其启动集隐式地为每个状态 \(s\in\mathcal{S}\) 定义了可用选项集 \(\mathcal{O}_s\)，与可用动作集 \(\mathcal{A}_s\) 十分类似。注意到动作可视为选项的特例，即可把两者统一起来：每个动作 \(a\) 对应这样一个选项——凡 \(a\) 可用处它就可用（\(\mathcal{I}=\{s:a\in\mathcal{A}_s\}\)），恰好持续一步（\(\beta(s)=1,\ \forall s\)），且处处选 \(a\)（\(\pi(s,a)=1,\ \forall s\in\mathcal{I}\)）。这样，智能体每个时刻的选择可完全视为在选项之间进行：有的只持续一步（称为单步或原始选项），有的时间延展（称为多步选项）。与动作的情形一样，为方便也不区分各状态可用选项集的差异，记 \(\mathcal{O}=\bigcup_{s\in\mathcal{S}}\mathcal{O}_s\)。</p>
+          <p>我们对选项的定义刻意使其尽可能像动作，只是增添了时间延展的可能。由于选项以明确定义的方式终止，我们可以像考虑动作序列那样考虑选项序列，可以考虑选择选项（而非动作）的策略，也可以像为动作的结果建模那样为选项的后果建模。下面依次讨论。</p>
+          <p>给定任意两个选项 \(a\) 与 \(b\)，可以考虑顺序执行它们：先执行 \(a\) 直至终止，再执行 \(b\) 直至终止（若 \(a\) 终止于 \(b\) 的启动集之外，则干脆略去 \(b\)）。我们说这两个选项被<strong>复合</strong>成了对应这种行为方式的新选项，记作 \(ab\)。两个马尔可夫选项的复合一般是半马尔可夫而非马尔可夫的，因为第一个选项终止前后动作的选取方式不同。两个半马尔可夫选项的复合仍是半马尔可夫选项。由于动作是选项的特例，也可以把动作复合成确定性的动作序列——也就是经典的宏算子。</p>
+          <p>对我们而言更有意义的是<strong>选项上的策略（policy over options）</strong>。当在状态 \(s_t\) 启动时，马尔可夫的选项上策略 \(\mu:\mathcal{S}\times\mathcal{O}\to[0,1]\) 按分布 \(\mu(s_t,\cdot)\) 选出选项 \(o\in\mathcal{O}_{s_t}\)；随后 \(o\) 在 \(s_t\) 被执行，决定动作直至它在 \(s_{t+k}\) 终止，此时再按 \(\mu(s_{t+k},\cdot)\) 选择新选项，依此类推。这样，选项上策略 \(\mu\) 确定了一个常规的动作上策略，即<strong>平坦策略</strong> \(\pi=\mathrm{flat}(\mu)\)。此后我们不加限定地用"策略"一词指选项上的策略，平坦策略是其特例。注意即使 \(\mu\) 是马尔可夫的、它所选的选项也全是马尔可夫的，只要其中有多步选项，对应的平坦策略通常就不是马尔可夫的：平坦策略在 \(s_\tau\) 选出的动作不仅依赖 \(s_\tau\)，还依赖当时正被执行的是哪个选项，而后者随机地依赖策略启动以来的整个历史 \(h_{t\tau}\)<sup>4</sup>。类比半马尔可夫选项，我们把以这种方式依赖历史的策略称为<strong>半马尔可夫策略</strong>。半马尔可夫策略比非平稳策略更特殊：非平稳策略可以任意依赖全部先前事件，而半马尔可夫策略只能依赖回溯至某个特定时刻的事件——其决策必须完全由从那个时刻到当前的事件子序列决定，与更早的事件无关。</p>
+          <p>这些思想引出对给定策略的常规价值函数的自然推广。定义状态 \(s\in\mathcal{S}\) 在半马尔可夫平坦策略 \(\pi\) 下的价值，为 \(\pi\) 在 \(s\) 启动时的期望回报：</p>
+          $$V^\pi(s)\ \stackrel{\text{def}}{=}\ E\{r_{t+1}+\gamma r_{t+2}+\gamma^2 r_{t+3}+\cdots\mid \mathcal{E}(\pi,s,t)\},$$
+          <p>其中 \(\mathcal{E}(\pi,s,t)\) 表示"\(\pi\) 在时刻 \(t\) 于状态 \(s\) 启动"这一事件。一般策略 \(\mu\) 下状态的价值则定义为对应平坦策略下的价值：\(V^\mu(s)\stackrel{\text{def}}{=}V^{\mathrm{flat}(\mu)}(s)\)，对所有 \(s\in\mathcal{S}\)。动作价值函数推广为<strong>选项价值函数</strong>：定义在策略 \(\mu\) 下、在状态 \(s\in\mathcal{I}\) 采取选项 \(o\) 的价值 \(Q^\mu(s,o)\) 为</p>
+          $$Q^\mu(s,o)\ \stackrel{\text{def}}{=}\ E\{r_{t+1}+\gamma r_{t+2}+\gamma^2 r_{t+3}+\cdots\mid \mathcal{E}(o\mu,s,t)\}, \tag{5}$$
+          <p>其中 \(o\mu\)（\(o\) 与 \(\mu\) 的复合）表示先执行 \(o\) 直至终止、随后在所到状态按 \(\mu\) 选择的半马尔可夫策略。对半马尔可夫选项，还需定义事件 \(\mathcal{E}(o,h,t)\)：\(o\) 在时刻 \(t\) 从历史 \(h\)（以 \(s_t\) 结尾）继续执行。继续执行时动作的选取如同 \(h\) 真的先行发生过：\(a_t\) 按 \(o(h,\cdot)\) 选出，\(o\) 以概率 \(\beta(ha_tr_{t+1}s_{t+1})\) 在 \(t+1\) 终止；若不终止，则 \(a_{t+1}\) 按 \(o(ha_tr_{t+1}s_{t+1},\cdot)\) 选出，依此类推。有了这个定义，(5) 在 \(s\) 为历史（而非状态）时同样成立。</p>
+          <p>至此我们完成了"给定策略的价值函数"这一概念向时间抽象的推广。下一节将类似地推广最优价值函数的概念。</p>
+
+          <h2>3. SMDP（选项到选项）方法</h2>
+          <p>选项与一类特殊决策问题——半马尔可夫决策过程（SMDP，参见 [58]）——中的动作密切相关。事实上，任何带有一组固定选项的 MDP 都是一个 SMDP。这一点几乎直接由定义得出，但我们把它写成定理以示强调，并明确其条件与推论：</p>
+          <div class="theorem">
+            <p><strong>定理 1（MDP + 选项 = SMDP）.</strong> 对任意 MDP 及定义在其上的任意一组选项，只在这些选项之间做选择、且每个选项都执行到终止的决策过程，是一个 SMDP。</p>
+            <p><strong>证明（概要）.</strong> 一个 SMDP 由以下要素构成：(1) 状态集；(2) 动作集；(3) 每个状态–动作对的期望累积折扣奖励；(4) 良定义的（下一状态，转移时长）联合分布。在我们的情形中，状态集是 \(\mathcal{S}\)，动作集是选项集。每个状态与选项的期望奖励及（下一状态，转移时长）分布由 MDP 以及选项的策略 \(\pi\) 与终止条件 \(\beta\) 决定。由于 MDP 是马尔可夫的、选项是半马尔可夫的，下一状态、奖励与时长只依赖于该选项及其启动状态，因此这些期望与分布都是良定义的。选项的转移时长总是离散的，但这只是 SMDP 所允许的任意实数区间的特例。\(\square\)</p>
+          </div>
+          <p>MDP、选项与 SMDP 之间的这一关系，为带选项的规划与学习方法提供了理论基础。后文会讨论该理论因把选项当作无内部结构的不可分单元而带来的局限，但本节聚焦于确立它所提供的收益与保证。我们先建立理论基础，再综述带选项的 SMDP 规划与学习方法。尽管形式化略有差异，这些结果本质上取自或改编自既有工作（包括经典 SMDP 工作以及 [5,44,52–57,65–68,71,74,75]）。与定理 1 非常相近的结果由 Parr [52] 给出了详细证明。第 4–7 节将给出超越 SMDP 方法的新方法。</p>
+          <p>用选项做规划需要为其后果建模。幸运的是，选项的恰当模型形式（类比前面为动作定义的 \(r^a_s\) 与 \(p^a_{ss'}\)）在既有 SMDP 理论中已为人所知。对每个可启动该选项的状态，这种模型预测选项将终止于哪个状态、沿途共获得多少奖励，并以特定方式折扣。对任意选项 \(o\)，令 \(\mathcal{E}(o,s,t)\) 表示 \(o\) 在时刻 \(t\) 于状态 \(s\) 启动的事件，则 \(o\) 的模型中<strong>奖励部分</strong>为</p>
+          $$r^o_s=E\{r_{t+1}+\gamma r_{t+2}+\cdots+\gamma^{k-1}r_{t+k}\mid \mathcal{E}(o,s,t)\}, \tag{6}$$
+          <p>其中 \(t+k\) 是 \(o\) 终止的随机时刻。模型中的<strong>状态预测部分</strong>为</p>
+          $$p^o_{ss'}=\sum_{k=1}^{\infty}p(s',k)\,\gamma^{k}, \tag{7}$$
+          <p>对所有 \(s'\in\mathcal{S}\)，其中 \(p(s',k)\) 是选项经 \(k\) 步后终止于 \(s'\) 的概率。因此 \(p^o_{ss'}\) 把"\(s'\) 是 \(o\) 的终止状态"的可能性与"该结果相对 \(\gamma\) 有多迟"的度量结合在一起。我们把这种模型称为<strong>多时间模型</strong> [54,55]，因为它描述的不是选项在某一个时刻的结果，而是把可能发生在许多不同时刻的结果适当地组合起来<sup>5</sup>。</p>
+          <p>利用多时间模型可以为一般的策略与选项写出贝尔曼方程。对任意马尔可夫策略 \(\mu\)，状态价值函数可写为</p>
+          $$V^\mu(s)=E\{r_{t+1}+\cdots+\gamma^{k-1}r_{t+k}+\gamma^k V^\mu(s_{t+k})\mid\mathcal{E}(\mu,s,t)\}
+          =\sum_{o\in\mathcal{O}_s}\mu(s,o)\Big[r^o_s+\sum_{s'}p^o_{ss'}V^\mu(s')\Big], \tag{8}$$
+          <p>（其中 \(k\) 是 \(\mu\) 所选第一个选项的时长），这是与 (2) 类似的贝尔曼方程。选项 \(o\) 在状态 \(s\in\mathcal{I}\) 的价值对应的贝尔曼方程为</p>
+          $$Q^\mu(s,o)=E\Big\{r_{t+1}+\cdots+\gamma^{k-1}r_{t+k}+\gamma^k\!\!\sum_{o'\in\mathcal{O}_{s_{t+k}}}\!\!\mu(s_{t+k},o')\,Q^\mu(s_{t+k},o')\ \Big|\ \mathcal{E}(o,s,t)\Big\}
+          = r^o_s+\sum_{s'}p^o_{ss'}\sum_{o'\in\mathcal{O}_{s'}}\mu(s',o')\,Q^\mu(s',o'). \tag{9}$$
+          <p>注意当 \(\mu\) 是常规策略、\(o\) 是常规动作时，这些方程全部退化为前面给出的形式；并且 \(Q^\mu(s,o)=V^{o\mu}(s)\)。</p>
+          <p>最后，最优价值函数与最优贝尔曼方程也可推广到选项及选项上的策略。当然，常规的最优价值函数 \(V^*\) 与 \(Q^*\) 不因引入选项而改变——最终用原始动作能做到的，与用选项能做到的一样好。但更有意思的是：当只能使用一组不含全部动作的受限选项集时能做到多好。例如在规划中，可以先只考虑高层选项以快速得到近似方案。把受限选项集记为 \(\mathcal{O}\)，只从 \(\mathcal{O}\) 中选择的全部策略记为 \(\Pi(\mathcal{O})\)。则限定只能从 \(\mathcal{O}\) 中选择时的最优价值函数为</p>
+          $$V^*_{\mathcal{O}}(s)\ \stackrel{\text{def}}{=}\ \max_{\mu\in\Pi(\mathcal{O})}V^\mu(s)
+          =\max_{o\in\mathcal{O}_s}E\{r_{t+1}+\cdots+\gamma^{k-1}r_{t+k}+\gamma^k V^*_{\mathcal{O}}(s_{t+k})\mid\mathcal{E}(o,s,t)\}$$
+          $$=\max_{o\in\mathcal{O}_s}\Big[r^o_s+\sum_{s'}p^o_{ss'}V^*_{\mathcal{O}}(s')\Big] \tag{10}$$
+          $$=\max_{o\in\mathcal{O}_s}E\big\{r+\gamma^k V^*_{\mathcal{O}}(s')\mid\mathcal{E}(o,s)\big\}, \tag{11}$$
+          <p>其中 \(\mathcal{E}(o,s)\) 表示选项 \(o\) 在状态 \(s\) 启动；在该事件条件下的常见随机变量是：\(s'\) 为 \(o\) 的终止状态，\(r\) 为沿途累积折扣奖励，\(k\) 为从 \(s\) 到 \(s'\) 经过的时间步数。最优选项价值的价值函数与贝尔曼方程为</p>
+          $$Q^*_{\mathcal{O}}(s,o)\ \stackrel{\text{def}}{=}\ \max_{\mu\in\Pi(\mathcal{O})}Q^\mu(s,o)
+          = E\Big\{r_{t+1}+\cdots+\gamma^{k-1}r_{t+k}+\gamma^k\!\max_{o'\in\mathcal{O}_{s_{t+k}}}\!Q^*_{\mathcal{O}}(s_{t+k},o')\ \Big|\ \mathcal{E}(o,s,t)\Big\}$$
+          $$= r^o_s+\sum_{s'}p^o_{ss'}\max_{o'\in\mathcal{O}_{s'}}Q^*_{\mathcal{O}}(s',o')
+          = E\Big\{r+\gamma^k\max_{o'\in\mathcal{O}_{s'}}Q^*_{\mathcal{O}}(s',o')\ \Big|\ \mathcal{E}(o,s)\Big\}, \tag{12}$$
+          <p>其中 \(r\)、\(k\)、\(s'\) 仍是采取 \(o\in\mathcal{O}_s\) 后的奖励、步数与下一状态。</p>
+          <p>给定选项集 \(\mathcal{O}\)，对应的最优策略 \(\mu^*_{\mathcal{O}}\) 是任何达到 \(V^*_{\mathcal{O}}\) 的策略，即在所有状态 \(s\in\mathcal{S}\) 满足 \(V^{\mu^*_{\mathcal{O}}}(s)=V^*_{\mathcal{O}}(s)\)。若已知 \(V^*_{\mathcal{O}}\) 及各选项的模型，则在 (10) 或 (11) 中的极大化选项之间以任意比例选取即可构成最优策略；若已知 \(Q^*_{\mathcal{O}}\)，则无需模型，在每个状态 \(s\) 于满足 \(Q^*_{\mathcal{O}}(s,o)=\max_{o'}Q^*_{\mathcal{O}}(s,o')\) 的选项之间任意比例选取即可。因此，计算 \(V^*_{\mathcal{O}}\) 或 \(Q^*_{\mathcal{O}}\) 的近似就成为带选项的规划与学习方法的核心目标。</p>
+
+          <h3>3.1 SMDP 规划</h3>
+          <p>有了以上定义，MDP 连同选项集 \(\mathcal{O}\) 在形式上构成一个 SMDP，标准 SMDP 方法与结论均可套用。选项的各个贝尔曼方程 (8)(9)(10)(12) 分别定义了一个方程组，其唯一解就是对应的价值函数；这些方程可作为类动态规划的规划方法中的更新规则来求价值函数。这类求解方法通常对所有 \(s\in\mathcal{S}\)、\(o\in\mathcal{O}_s\) 维护 \(V^*_{\mathcal{O}}(s)\) 或 \(Q^*_{\mathcal{O}}(s,o)\) 的近似。例如，带选项的同步值迭代（SVI）从任意初始近似 \(V_0\) 出发，按</p>
+          $$V_k(s)=\max_{o\in\mathcal{O}_s}\Big[r^o_s+\sum_{s'\in\mathcal{S}}p^o_{ss'}V_{k-1}(s')\Big] \tag{13}$$
+          <p>对所有 \(s\in\mathcal{S}\) 迭代生成新近似序列 \(\{V_k\}\)。选项价值形式的 SVI 则从任意 \(Q_0\) 出发，按</p>
+          $$Q_k(s,o)=r^o_s+\sum_{s'\in\mathcal{S}}p^o_{ss'}\max_{o'\in\mathcal{O}_{s'}}Q_{k-1}(s',o')$$
+          <p>迭代。注意当 \(\mathcal{O}=\mathcal{A}\) 时这些算法就退化为常规值迭代。SMDP 理论的标准结论保证：对一般的半马尔可夫选项、任意 \(\mathcal{O}\)，均有 \(\lim_{k\to\infty}V_k=V^*_{\mathcal{O}}\) 与 \(\lim_{k\to\infty}Q_k=Q^*_{\mathcal{O}}\)。</p>
+          <p>用时间抽象的选项做出的方案（策略）是近似的：它只保证达到 \(V^*_{\mathcal{O}}\)，可能低于可达上限 \(V^*\)；但只要所用模型正确，就<em>确保</em>能达到 \(V^*_{\mathcal{O}}\)。我们称之为带选项规划的<strong>价值达成性质</strong>。这与对状态空间做抽象的规划方法形成对照——后者即便模型正确，一般也无法保证达到其规划出的价值。</p>
+
+          <figure>
+            <img src="./figs/fig2.png" alt="四房间 gridworld 环境示意，含走廊选项与目标位置 G1、G2">
+            <figcaption>图 2：房间示例（rooms example）是一个四房间的网格世界环境，具有随机的格子间动作与房间到房间的走廊选项。箭头 \(o_1\)、\(o_2\) 示意其中两个走廊选项；标记 \(G_1\)、\(G_2\) 是正文实验所用的两个目标位置。右侧说明：4 个随机原始动作（up/down/left/right，33% 概率失败偏移），8 个多步选项（通往每个房间的 2 个走廊）。</figcaption>
+          </figure>
+
+          <p>作为带选项规划的简单示例，考虑图 2 的<strong>房间示例</strong>：一个四房间的网格世界，网格的每个格子对应环境的一个状态。在任一状态智能体可执行 up、down、left、right 四个动作之一，效果是随机的：以 2/3 概率朝对应方向移动一格，以 1/3 概率改为朝其余三个方向之一移动（各 1/9）；无论哪种情形，若移动会撞墙则留在原格。目前先考虑所有状态转移奖励均为零的情形。</p>
+          <p>我们在四个房间中各内置两个<strong>走廊选项</strong>，设计为把智能体从房间内任意位置带到通向房外的两个走廊格之一。走廊选项的策略 \(\pi\) 沿房间内通往目标走廊的最短路径行进，同时尽量减小误入另一走廊的机会；图 3 展示了其中一个走廊选项的策略。每个走廊选项的终止条件 \(\beta(s)\) 在房间内的状态为 0，在房间外（含走廊状态）为 1。启动集 \(\mathcal{I}\) 包括房间内的状态加上通入该房间的非目标走廊状态。注意这些选项是确定性的马尔可夫选项，且选项策略在启动集之外没有定义。八个走廊选项的集合记为 \(\mathcal{H}\)。对每个 \(o\in\mathcal{H}\)，我们还先验地给出其精确模型 \(r^o_s\) 与 \(p^o_{ss'}\)（对所有 \(s\in\mathcal{I}\)、\(s'\in\mathcal{S}\)，假设无目标状态，见下文）。虽然转移模型 \(p^o_{ss'}\) 名义上很大（\(|\mathcal{I}|\times|\mathcal{S}|\) 量级），实际上它是稀疏的，只需 \(|\mathcal{I}|\times 2\) 量级的存储即可保存每个状态到两个相邻走廊状态的非零转移<sup>6</sup>。</p>
+
+          <figure>
+            <img src="./figs/fig3.png" alt="一个走廊选项的内部策略：房间内各格的箭头指向目标走廊">
+            <figcaption>图 3：八个走廊选项之一所依赖的策略（箭头指向目标走廊 Target Hallway）。</figcaption>
+          </figure>
+
+          <p>现在考虑一系列在网格内导航到指定目标状态的规划任务，具体而言目标是图 2 中标记为 \(G_1\) 的走廊状态。形式上，目标状态是一个所有动作都以奖励 +1 通往终止状态的状态。本文房间示例始终取折扣 \(\gamma=0.9\)。</p>
+          <p>规划方法采用 (13) 给出的 SVI，配以不同的选项集 \(\mathcal{O}\)。初始价值函数 \(V_0\) 除目标状态外处处为 0，目标状态初始化为其正确值 \(V_0(G_1)=1\)（见图 4 最左列）。图 4 对比了用原始动作规划（\(\mathcal{O}=\mathcal{A}\)）与只用走廊选项、不用原始动作规划（\(\mathcal{O}=\mathcal{H}\)）：上半部分是仅用原始动作的 SVI 前两轮迭代后的价值函数——被准确赋值的状态区域每轮只向外推进一格，两轮之后大多数状态仍停留在初始的零值；下半部分是用走廊选项的对应结果——第一轮迭代后与目标状态相邻房间内的所有状态都获得了准确的价值，第二轮后全部状态都准确了。此后各轮价值虽仍有微小变化，但此时完整的最优策略已经确定。走廊选项使规划不再逐格推进，而是在更高层次上逐房间推进，因此快得多。</p>
+
+          <figure>
+            <img src="./figs/fig4.png" alt="用原始选项与走廊选项做同步值迭代的价值函数演化对比">
+            <figcaption>图 4：同步值迭代在各轮规划中形成的价值函数：上排用原始选项（\(\mathcal{O}=\mathcal{A}\)），下排用多步走廊选项（\(\mathcal{O}=\mathcal{H}\)）。走廊选项使规划得以逐房间而非逐格推进。每格中圆盘面积正比于该状态的估计价值，恰好填满一格的圆盘代表价值 1.0。</figcaption>
+          </figure>
+
+          <p>这个例子对多步选项特别有利，因为目标状态恰好是走廊——某些选项的目标状态。接下来考虑没有这种巧合的情形：目标位于房间中部，即图 2 中标记 \(G_2\) 的状态。走廊选项及其模型与上一实验完全相同。此时仅用走廊选项（的模型）规划永远无法完全解决任务，因为它们只把智能体带到走廊，永远到不了目标。图 5 给出同时使用走廊选项与对应于动作的原始选项（即 \(\mathcal{O}=\mathcal{A}\cup\mathcal{H}\)）的 SVI 五轮迭代的价值函数。前两轮中，准确的价值靠原始选项的模型从 \(G_2\) 每轮向外传播一格；但两轮之后第一个走廊状态被触及，随后逐房间的多步走廊选项规划便占了主导。注意右下角房间的状态在第三轮获得了一个非零价值——它对应"先去上方走廊状态、再向下走到目标"的方案；下一轮它被一条更直接路线对应的更大价值覆盖。得益于多步选项，第四轮时全空间都已得到对正确价值函数的良好近似；若没有它们，此时只有距目标三步以内的状态才会有非零价值。</p>
+
+          <figure>
+            <img src="./figs/fig5.png" alt="目标不在走廊时混合使用原始与走廊选项的 SVI 价值函数演化">
+            <figcaption>图 5：目标不同于走廊选项子目标的例子。此处用 \(\mathcal{O}=\mathcal{A}\cup\mathcal{H}\) 做 SVI 规划。初期进展来自原始选项（动作）的模型，但从第三轮起逐房间规划占主导并大幅加速了规划。</figcaption>
+          </figure>
+
+          <p>本例采用 SVI，是因为它是一种特别简单的规划方法，能清楚展现多步选项的潜在优势。在大规模问题上 SVI 并不实用：状态太多，往往连一轮完整迭代都做不完。实践中常常必须非常有选择性地决定更新哪些状态、考虑哪些选项、乃至考虑哪些后继状态。这些问题不因多步选项而解决，但也不会被显著加剧；选项提供的是更灵活地应对它们的工具。</p>
+          <p>带选项的规划未必比带动作的规划更复杂。例如在上述第一个实验中，虽有 4 个原始选项与 8 个走廊选项，但每个状态只需考虑 2 个走廊选项；而且原始选项的模型会产生 4 个非零概率的后继状态，多步选项只产生 2 个。因此在该情形下，用多步选项规划实际上比常规 SVI 计算上更省。第二个实验虽非如此，但使用多步选项也没有大幅增加计算开销。当然，一般而言并不能保证多步选项会降低总体规划开销：Hauskrecht 等 [26] 已证明当初始价值函数过于乐观时，加入多步选项反而可能拖慢 SVI；确定性宏算子的研究也发现宏太多时存在相关的"效用问题"（如 [20,23,24,47,76]）。时间抽象提供了大幅降低计算复杂度的灵活性，但滥用时也可能适得其反。这些问题超出了本文范围，不再展开。</p>
+
+          <h3>3.2 SMDP 值学习</h3>
+          <p>求选项集 \(\mathcal{O}\) 上最优策略的问题也可以用学习方法解决。由于加入选项后的 MDP 是一个 SMDP，可直接套用 SMDP 学习方法 [5,41,44,52,53]。与上面的规划方法一样，每个选项被视为不可分割的不透明单元：当选项 \(o\) 在状态 \(s\) 开始执行后，我们直接"跳"到 \(o\) 终止时所在的状态 \(s'\)，并基于这段经验更新近似选项价值函数 \(Q(s,o)\)。例如，单步 Q 学习的 SMDP 版本 [5]（我们称之为 SMDP Q 学习）在每次选项终止后更新</p>
+          $$Q(s,o)\leftarrow Q(s,o)+\alpha\Big[r+\gamma^{k}\max_{o'\in\mathcal{O}_{s'}}Q(s',o')-Q(s,o)\Big],$$
+          <p>其中 \(k\) 是从 \(s\) 到 \(s'\) 经过的时间步数，\(r\) 是这段时间的累积折扣奖励；步长参数 \(\alpha\) 可以任意依赖状态、选项与时间步。在与常规 Q 学习类似的条件下，估计 \(Q(s,o)\) 对所有 \(s\in\mathcal{S}\)、\(o\in\mathcal{O}\) 收敛到 \(Q^*_{\mathcal{O}}(s,o)\) [52]，由此按前述方式容易确定最优策略。</p>
+          <p>作为演示，我们把 SMDP Q 学习应用于房间示例，目标分别设在 \(G_1\) 与 \(G_2\)（图 2）。与规划实验一样使用三种选项集：\(\mathcal{A}\)、\(\mathcal{H}\) 与 \(\mathcal{A}\cup\mathcal{H}\)。所有情形下按 \(\varepsilon\)-贪心方法从集合中选取选项：通常在选项价值最大者（即使 \(Q(s_t,o_t)=\max_{o\in\mathcal{O}_{s_t}}Q(s_t,o)\) 的 \(o_t\)）中随机选取，但以概率 \(\varepsilon\) 改为从全部可用选项中随机选取。所有实验取 \(\varepsilon=0.1\)。每幕初始状态位于左上角。图 6 给出两种目标、全部选项集下的学习曲线。所有情形下，多步选项都使目标能被快得多地到达，甚至第一幕就是如此。目标在 \(G_1\) 时，这些方法在整个实验中都保持对常规 Q 学习的优势，推测是因为它们的探索更少。目标在 \(G_2\) 时结果类似，只是 \(\mathcal{H}\) 方法长期表现不如其他方法——因为最优解需要若干步原始选项（仅用走廊选项找到的最好方案是在走廊之间来回穿行、偶尔碰上 \(G_2\)）。同样的原因，\(\mathcal{A}\cup\mathcal{H}\) 方法相对 \(\mathcal{A}\) 方法的优势也随之缩小。</p>
+
+          <figure>
+            <img src="./figs/fig6.png" alt="SMDP Q 学习在房间示例中不同目标与选项集下的每幕步数曲线">
+            <figcaption>图 6：SMDP Q 学习在房间示例中不同目标与选项集下的性能。100 幕之后的数据点按每 10 幕分组取平均以便观察趋势。步长参数针对每个目标与选项集组合按 2 的幂次优化：除 \(\mathcal{O}=\mathcal{H}\) 且目标为 \(G_1\)（\(\alpha=1/16\)）以及 \(\mathcal{O}=\mathcal{A}\cup\mathcal{H}\) 且目标为 \(G_2\)（\(\alpha=1/4\)）外，其余均用 \(\alpha=1/8\)。</figcaption>
+          </figure>
+
+          <h2>4. 打断选项（Interrupting options）</h2>
+          <p>SMDP 方法适用于选项，但仅在选项被当作不透明的不可分单元时。若能像本文余下部分那样深入选项内部、或改动其内部结构，就可能得到更有趣、更强大的方法。本节迈出改动选项使其更有用的第一步——这正是同时在 MDP 与 SMDP 两个层面工作最有价值之处：先在 SMDP 层面分析选项，再借助其 MDP 解释去修改它们、产生新的 SMDP。</p>
+          <p>具体而言，本节考虑在选项按其终止条件自然结束之前将其<strong>打断</strong>。把选项当作不可分单元（如 SMDP 方法所做）是一种不必要的自我设限：选项一旦被选中，这些方法就要求其策略被执行到终止。假设我们已求得某策略 \(\mu\) 的选项价值函数 \(Q^\mu(s,o)\)（对遵循 \(\mu\) 时可能遇到的所有状态–选项对）。该函数告诉我们"每次都不可撤销地执行到底"能做到多好，但它同样可以用来在每一步重新审视这份承诺。设时刻 \(t\) 我们正处于选项 \(o\) 的执行途中：若 \(o\) 在 \(s_t\) 是马尔可夫的，就可以比较"继续执行 \(o\)"的价值 \(Q^\mu(s_t,o)\) 与"打断 \(o\)、按 \(\mu\) 重选选项"的价值 \(V^\mu(s)=\sum_{q}\mu(s,q)Q^\mu(s,q)\)。若后者更高，何不打断 \(o\) 允许切换？如果这些是简单动作，经典的策略改进定理 [27] 就能保证新的行为方式确实更好；这里我们把它推广到半马尔可夫选项并加以证明。这种效应——依据更高层规划得到的价值函数打断时间延展的子步骤从而改进性能——的首个实证演示可能出自 Kaelbling [31]；此处我们在更一般的设定下形式化地证明这一改进。</p>
+          <p>在下述定理中，新的行为方式被刻画为遵循一个策略 \(\mu'\)：它与原策略 \(\mu\) 相同，只是定义在一组新的选项上，\(\mu'(s,o')=\mu(s,o)\)（对所有 \(s\in\mathcal{S}\)）。每个新选项 \(o'\) 与对应旧选项 \(o\) 相同，只是每当按 \(Q^\mu\) 判断"切换比继续更好"时它就终止；换言之 \(o'\) 的终止条件 \(\beta'\) 与 \(o\) 的相同，除了当 \(Q^\mu(s,o)&lt;V^\mu(s)\) 时 \(\beta'(s)=1\)。我们称这样的 \(\mu'\) 为 \(\mu\) 的<strong>打断策略</strong>。定理还稍更一般：不要求在每个可打断的状态都打断，这放宽了对 \(Q^\mu(s,o)\) 必须完全已知的要求。更重要的推广是定理适用于半马尔可夫选项而不限于马尔可夫选项——这可能使初读时不易直观把握。好在只需把每处"历史"读作"状态"、把历史集合 \(\Omega\) 读作状态集合 \(\mathcal{S}\)，即可把结论限读为马尔可夫情形。</p>
+          <div class="theorem">
+            <p><strong>定理 2（打断）.</strong> 对任意 MDP、任意选项集 \(\mathcal{O}\)、任意马尔可夫策略 \(\mu:\mathcal{S}\times\mathcal{O}\to[0,1]\)，按如下方式定义与 \(\mathcal{O}\) 一一对应的新选项集 \(\mathcal{O}'\)：对每个 \(o=\langle\mathcal{I},\pi,\beta\rangle\in\mathcal{O}\) 定义对应的 \(o'=\langle\mathcal{I},\pi,\beta'\rangle\in\mathcal{O}'\)，其中 \(\beta'=\beta\)，但对任何以状态 \(s\) 结尾且满足 \(Q^\mu(h,o)&lt;V^\mu(s)\) 的历史 \(h\)，我们<em>可以选择</em>令 \(\beta'(h)=1\)。凡终止条件被如此修改的历史称为<strong>被打断的历史</strong>。令打断策略 \(\mu'\) 满足：对所有 \(s\in\mathcal{S}\) 与 \(o'\in\mathcal{O}'\)，\(\mu'(s,o')=\mu(s,o)\)（\(o\) 为 \(o'\) 对应的旧选项）。则：</p>
+            <p>(i) 对所有 \(s\in\mathcal{S}\)，\(V^{\mu'}(s)\ge V^\mu(s)\)；</p>
+            <p>(ii) 若从状态 \(s\in\mathcal{S}\) 启动 \(\mu'\) 后以非零概率遇到某个被打断的历史，则 \(V^{\mu'}(s)&gt;V^\mu(s)\)。</p>
+            <p><strong>证明.</strong> 下面证明：从任意起始状态 \(s\) 执行打断策略 \(\mu'\) 给出的选项、之后再遵循 \(\mu\)，不会比一直遵循 \(\mu\) 更差；即以下不等式成立：</p>
+            $$\sum_{o'}\mu'(s,o')\Big[r^{o'}_s+\sum_{s'}p^{o'}_{ss'}V^\mu(s')\Big]\ \ge\ V^\mu(s)=\sum_{o}\mu(s,o)\Big[r^{o}_s+\sum_{s'}p^{o}_{ss'}V^\mu(s')\Big]. \tag{14}$$
+            <p>若 (14) 成立，就可以反复用 \(\sum_{o'}\mu'(x,o')[r^{o'}_x+\sum_{x'}p^{o'}_{xx'}V^\mu(x')]\) 替换左端出现的每个 \(V^\mu(x)\) 来展开左端；取极限后左端成为 \(V^{\mu'}\)，即证得 \(V^{\mu'}\ge V^\mu\)。</p>
+            <p>为证 (14)，注意到对所有 \(s\) 有 \(\mu'(s,o')=\mu(s,o)\)，故只需证明</p>
+            $$r^{o'}_s+\sum_{s'}p^{o'}_{ss'}V^\mu(s')\ \ge\ r^{o}_s+\sum_{s'}p^{o}_{ss'}V^\mu(s'). \tag{15}$$
+            <p>令 \(\Gamma\) 为全部被打断历史的集合：\(\Gamma=\{h\in\Omega:\beta(h)\ne\beta'(h)\}\)。则</p>
+            $$r^{o'}_s+\sum_{s'}p^{o'}_{ss'}V^\mu(s')=E\big\{r+\gamma^kV^\mu(s')\mid\mathcal{E}(o',s),\,h\notin\Gamma\big\}+E\big\{r+\gamma^kV^\mu(s')\mid\mathcal{E}(o',s),\,h\in\Gamma\big\},$$
+            <p>其中 \(s'\)、\(r\)、\(k\) 是从 \(s\) 出发执行选项后的下一状态、累积奖励与经过步数，\(h\) 是从 \(s\) 到 \(s'\) 的历史。因遇到 \(\Gamma\) 之外的历史而结束的轨迹从未遇到过 \(\Gamma\) 中的历史，故它们在状态 \(s\) 执行选项 \(o\) 时也以相同的概率与期望奖励出现。于是，若把那些因遇到 \(\Gamma\) 中历史而结束的轨迹改为继续用选项 \(o\) 执行到终止、之后遵循 \(\mu\)，便得到</p>
+            $$E\big\{r+\gamma^kV^\mu(s')\mid\mathcal{E}(o',s),\,h\notin\Gamma\big\}
+            +E\big\{\beta(s')\big[r+\gamma^kV^\mu(s')\big]+\big(1-\beta(s')\big)\big[r+\gamma^kQ^\mu(h,o)\big]\ \big|\ \mathcal{E}(o',s),\,h\in\Gamma\big\}
+            = r^{o}_s+\sum_{s'}p^{o}_{ss'}V^\mu(s'),$$
+            <p>这里用到了选项 \(o\) 是半马尔可夫的。由于对所有 \(h\in\Gamma\) 有 \(Q^\mu(h,o)\le V^\mu(s')\)，(14) 得证。并且，只要至少存在一个以非零概率结束 \(o'\) 所生成轨迹的历史 \(h\in\Gamma\) 满足 \(Q^\mu(h,o)&lt;V^\mu(s')\)，(15) 中就取严格不等号。\(\square\)</p>
+          </div>
+          <p>该结果的一个应用：设 \(\mu\) 是给定马尔可夫选项集 \(\mathcal{O}\) 的最优策略。我们已讨论过如何通过规划或学习求得最优价值函数 \(V^*_{\mathcal{O}}\)、\(Q^*_{\mathcal{O}}\) 及达到它们的最优策略 \(\mu^*_{\mathcal{O}}\)。这确实是不改变 \(\mathcal{O}\)（即在 \(\mathcal{O}\) 所定义的 SMDP 中）所能做到的最好结果，但仍低于 MDP 中的可达上限 \(V^*=V^*_{\mathcal{A}}\)。当然，出于计算代价的考虑我们通常并不想直接使用（原始）动作 \(\mathcal{A}\)。打断定理给了我们一条只需很少额外计算、跳出 \(\mathcal{O}\) 之外改进 \(\mu^*_{\mathcal{O}}\) 的途径：每一步都打断当前选项，切换到任何按 \(Q^*_{\mathcal{O}}\) 价值更高的新选项。逐步检查此类选项的单步开销，通常远小于计算 \(Q^*_{\mathcal{O}}\) 的组合式过程。在这个意义上，对任何以 \(Q^*_{\mathcal{O}}\) 为中间产物的 SMDP 规划或学习方法而言，打断带来的是近乎免费的改进。</p>
+          <p>极端情形下，可以每一步都打断并切换到贪心选项——该状态按 \(Q^*_{\mathcal{O}}\) 价值最高的选项（如轮询执行 [16]）。此时选项从不会被连续执行超过一步，看似多余；但选项仍在决定 \(Q^*_{\mathcal{O}}\)——贪心切换所依据的基准——中发挥作用，并且回忆第 3 节：多步选项可能使 \(Q^*_{\mathcal{O}}\) 比 \(Q^*\) 快得多地求出。因此，即便多步选项从未被实际连续执行超过一步，它们仍能在计算上与理论理解上带来可观的收益。</p>
+          <p>图 7 给出一个简单例子。任务是在二维连续状态空间中从起点导航到终点，动作是从当前状态朝任意方向移动 0.01。我们不直接使用这些数量无穷的低层动作，而是在空间中引入 7 个地标位置，为每个地标定义一个沿直线路径驶向该地标的控制器（参见 [48]）。每个控制器只在有限范围的状态内适用——本例中是距对应地标一定距离之内。于是每个控制器定义一个选项：地标周围的圆形区域是启动集，控制器本身是策略，到达目标地标是终止条件。7 个地标选项的集合记为 \(\mathcal{O}\)。距目标位置 0.01 之内的任何动作都转移到终止状态；折扣率 \(\gamma=1\)，所有转移奖励为 \(-1\)，故这是一个最短时间任务。</p>
+          <p>其中一个地标与终点重合，因此只从 \(\mathcal{O}\) 中选取也能到达终点。\(\mathcal{O}\) 内的最优策略从地标跑到地标，如图 7 上格细线所示——这是 \(\mathcal{O}\) 定义的 SMDP 的最优解，也确实是只从这些选项中选取时的最好结果。但若不必把每个选项执行到地标，显然可以做得更好：图 7 中粗线所示的轨迹抄了近路，更短。这就是相对 SMDP 最优策略的打断策略。打断策略从起点到终点用 474 步，虽不及原始动作下的最优策略（425 步），但相比要 600 步的 SMDP 最优策略，以几乎可忽略的额外代价好了很多。两个策略的状态价值函数 \(V^\mu=V^*_{\mathcal{O}}\) 与 \(V^{\mu'}\) 见图 7 下部；注意打断策略的价值处处高于原策略。把打断思想应用于无人机任务规划的一个相关但更大规模的应用见 [75]。</p>
+
+          <figure>
+            <img src="./figs/fig7.png" alt="地标问题：SMDP 解与打断解的轨迹及两者的状态价值函数曲面">
+            <figcaption>图 7：用打断改进地标导向控制器的导航。任务（上）是用基于"驶向 7 个地标（黑点）之一"的控制器所构成的选项，在最短时间内从 S 导航到 G；圆圈表示每个控制器可运作的地标邻域。细线为 SMDP 解——只使用这些控制器且不打断的最优行为；粗线为对应的打断解，它抄了近路。下面两格分别是 SMDP 解与打断解的状态价值函数。</figcaption>
+          </figure>
+
+          <p>图 8 给出一个使用带动力学的控制器/选项的例子。任务是沿一维把一个质点从位置 0 的静止状态移动到位置 2 的静止状态，同样要求时间最短。没有能把系统从 0 一路带到 2 的选项，但有一个从 0 到 1 的选项，和一个从任何大于 0.5 的位置到 2 的选项。两个选项都把系统精确控制到目标位置与零速度，仅当两者都在 \(\varepsilon=0.0001\) 容差内正确时才终止。只用这两个选项，能做到的最好方式是：先用第一个选项精确地到 1 处静止，再用第二个选项重新加速驶向 2。这一 SMDP 最优解远慢于对应的打断解，如图 8 所示：因为必须在 1 处减速到近零速度，它需要 200 多个时间步，而打断解只需 121 步。</p>
+
+          <figure>
+            <img src="./figs/fig8.png" alt="一维质点任务中 SMDP 解与打断解的相空间轨迹">
+            <figcaption>图 8：简单动力学任务中 SMDP 策略与打断策略的相空间图。系统是一维运动的质点：\(x_{t+1}=x_t+\dot{x}_{t+1}\)，\(\dot{x}_{t+1}=\dot{x}_t+a_t-0.175\,\dot{x}_t\)，其中 \(x_t\) 为位置，\(\dot{x}_t\) 为速度，0.175 为摩擦系数，动作 \(a_t\) 为施加的力。提供两个控制器作为选项，分别把系统驱动到 \(x^*=1\) 与 \(x^*=2\) 处的零速度。无论时刻 \(t\) 正在执行哪个选项，其目标位置 \(x^*\) 按 \(a_t=0.01(x^*-x_t)\) 决定所采取的动作。</figcaption>
+          </figure>
+
+          <h2>5. 选项内模型学习（Intra-option model learning）</h2>
+          <p>本节引入一种新方法：在已知选项 \(o\)（即其 \(\mathcal{I}\)、\(\pi\)、\(\beta\)）的情况下，从经验中学习它的模型 \(r^o_s\) 与 \(p^o_{ss'}\)。该方法要求 \(\pi\) 是确定性的且选项是马尔可夫的。对半马尔可夫选项，唯一通用的做法是在每个状态 \(s\) 把选项执行到终止很多次，逐次记录所得的下一状态 \(s'\)、累积折扣奖励 \(r\) 与经过时间 \(k\)，再对这些结果取平均以逼近 (6)、(7) 给出的期望值。例如，一种增量式学习规则可以在每次执行完 \(o\) 后按</p>
+          $$\hat{r}^{\,o}_s \leftarrow \hat{r}^{\,o}_s+\alpha\,[\,r-\hat{r}^{\,o}_s\,] \tag{16}$$
+          <p>与</p>
+          $$\hat{p}^{\,o}_{sx} \leftarrow \hat{p}^{\,o}_{sx}+\alpha\,\big[\gamma^{k}\delta_{s'x}-\hat{p}^{\,o}_{sx}\big] \tag{17}$$
+          <p>更新模型（对所有 \(x\in\mathcal{S}^+\)），其中 \(\delta_{s'x}\)（当 \(s'=x\) 时为 1，否则为 0）为指示量，步长 \(\alpha\) 可为常数，也可依赖状态、选项与时间。例如若取 \(\alpha\) 为 \(o\) 在 \(s\) 被经历过的次数的倒数，这些更新就把估计维持为经历结果的样本平均。无论采用哪种平均方式，我们都称之为 <strong>SMDP 模型学习方法</strong>——因为它们与 SMDP 值学习方法一样，只看每个选项从启动到终止的"跳跃"，忽略沿途发生的一切。特例是当 \(o\) 为原始选项时，SMDP 模型学习退化为学习动作常规单步模型的方法。</p>
+          <p>SMDP 模型学习方法的一个缺点是只在选项终止时才改进该选项的模型。因此它们无法用于不会终止的选项，且一次只能应用于一个选项——当时正在执行的那个。对马尔可夫选项，可以用特殊的时序差分方法在选项终止之前就对其模型进行有用的学习。我们称之为<strong>选项内（intra-option）方法</strong>，因为它们从选项"内部"的经验片段学习该选项。选项内方法甚至可以在从未执行某选项的情况下学习它——只要实际做出的某些选择与该选项一致。选项内方法是离策略（off-policy）学习方法 [72] 的实例：按一个策略行动，却学习另一个策略的后果。选项内方法能够从同一段经验同时学习许多不同选项的模型。选项内方法最早在 [71] 中提出，但只针对单一固定策略的预测问题，而非我们此处与 [74] 中考虑的完整控制情形。</p>
+          <p>正如价值函数有贝尔曼方程，选项的模型也有贝尔曼方程。考虑马尔可夫选项 \(o=\langle\mathcal{I},\pi,\beta\rangle\) 的模型的选项内学习。\(o\) 的正确模型与自身满足如下关系：</p>
+          $$r^o_s=\sum_{a\in\mathcal{A}_s}\pi(s,a)\,E\big\{r+\gamma\big(1-\beta(s')\big)r^o_{s'}\big\}
+          =\sum_{a\in\mathcal{A}_s}\pi(s,a)\Big[r^a_s+\sum_{s'}p^a_{ss'}\big(1-\beta(s')\big)r^o_{s'}\Big]$$
+          <p>（其中 \(r\)、\(s'\) 是在状态 \(s\) 采取动作 \(a\) 后的奖励与下一状态），以及</p>
+          $$p^o_{sx}=\sum_{a\in\mathcal{A}_s}\pi(s,a)\,\gamma\,E\big\{\big(1-\beta(s')\big)p^o_{s'x}+\beta(s')\delta_{s'x}\big\}
+          =\sum_{a\in\mathcal{A}_s}\pi(s,a)\sum_{s'}p^a_{ss'}\Big[\big(1-\beta(s')\big)p^o_{s'x}+\beta(s')\delta_{s'x}\Big],$$
+          <p>对所有 \(s,x\in\mathcal{S}\)。如何把这些类贝尔曼方程转化为模型学习的更新规则？设动作 \(a_t\) 在 \(s_t\) 被采取，且其选取方式与 \(o=\langle\mathcal{I},\pi,\beta\rangle\) 一致——即 \(a_t\) 是按分布 \(\pi(s_t,\cdot)\) 选出的。那么上述贝尔曼方程提示如下时序差分更新：</p>
+          $$\hat{r}^{\,o}_{s_t}\leftarrow \hat{r}^{\,o}_{s_t}+\alpha\Big[r_{t+1}+\gamma\big(1-\beta(s_{t+1})\big)\hat{r}^{\,o}_{s_{t+1}}-\hat{r}^{\,o}_{s_t}\Big] \tag{18}$$
+          <p>与</p>
+          $$\hat{p}^{\,o}_{s_t x}\leftarrow \hat{p}^{\,o}_{s_t x}+\alpha\Big[\gamma\big(1-\beta(s_{t+1})\big)\hat{p}^{\,o}_{s_{t+1}x}+\gamma\,\beta(s_{t+1})\,\delta_{s_{t+1}x}-\hat{p}^{\,o}_{s_t x}\Big] \tag{19}$$
+          <p>（对所有 \(x\in\mathcal{S}^+\)），其中 \(\hat{p}^{\,o}_{ss'}\)、\(\hat{r}^{\,o}_s\) 分别是 \(p^o_{ss'}\)、\(r^o_s\) 的估计，\(\alpha\) 为正步长。我们称把这两条更新应用于与所采取动作 \(a_t\) 一致的<em>每一个</em>选项的方法为<strong>单步选项内模型学习</strong>。当然这只是最简单的选项内模型学习方法；借助资格迹与离策略学习的标准技巧（如 [71]）还可以构造其他方法。</p>
+          <p>作为演示，我们在房间示例中对比 SMDP 与选项内的模型学习。仍假设给定八个走廊选项，但现在其模型未知、必须学习。本实验中，奖励按标准差 0.1 的正态分布抽取，其均值对每个状态–动作对各不相同，且在每次运行开始时从区间 \([-1,0]\) 均匀随机选定。经验由在每个状态于 2 个可用选项与 4 个动作之间随机选取产生，无目标状态。SMDP 模型学习法在每次选项终止时应用 (16)、(17)；选项内模型学习法则在每一步对所有与该步动作一致的选项应用 (18)、(19)。本例中所有选项都是确定性的，故"与动作一致"就是该选项会选出这个动作。</p>
+          <p>我们对每种方法尝试了一组步长 \(\alpha=1/2,\ 1/4,\ 1/8,\ 1/16\)。图 9 给出各方法看起来最优的取值（碰巧全部是 \(\alpha=1/4\)）下的结果。对 SMDP 方法，我们还给出把步长设置为使模型估计成为样本平均（应给出该方法的最佳可能性能）的结果，图中标为 1/t。图中展示了每种方法在状态–选项空间上的平均误差与最大误差，对八个选项及 30 次重复实验取平均。与预期一致，选项内方法学得显著快于 SMDP 方法。</p>
+
+          <figure>
+            <img src="./figs/fig9.png" alt="SMDP 与选项内模型学习方法的奖励预测误差与状态预测误差曲线">
+            <figcaption>图 9：SMDP 方法与选项内方法的模型学习。图中为学习模型与真实模型之间绝对误差在 \(\mathcal{I}\) 上的平均值与最大值，对八个走廊选项与 30 次完整重复实验取平均。标记"SMDP 1/t"的曲线是使用样本平均的 SMDP 方法；其余均用 \(\alpha=1/4\)。</figcaption>
+          </figure>
+
+          <h2>6. 选项内值学习（Intra-option value learning）</h2>
+          <p>现在转向选项价值的选项内学习，进而学习选项上的最优策略。若选项是半马尔可夫的，那么第 3.2 节的 SMDP 方法可能仍是唯一可行的方法：半马尔可夫选项必须执行完毕才能被评估。但若选项是马尔可夫的、且我们愿意深入其内部，就可以考虑选项内方法。与模型学习的情形一样，选项内值学习方法可能比 SMDP 方法更高效，因为它们能从同一段经验中提取更多训练样例。</p>
+          <p>例如，设我们要逼近 \(Q^*_{\mathcal{O}}(s,o)\) 且 \(o\) 是马尔可夫的。基于 \(o\) 从 \(t\) 到 \(t+k\) 的一次执行，SMDP 方法只提取一个关于 \(Q^*_{\mathcal{O}}(s,o)\) 的训练样例。但因为 \(o\) 是马尔可夫的，在某种意义上它也在 \(t\) 到 \(t+k\) 之间的每一步被"重新启动"：从每个中间状态 \(s_i\) 跳到 \(s_{t+k}\) 的片段同样是关于 \(o\) 的有效经验，可用来改进 \(Q^*_{\mathcal{O}}(s_i,o)\) 的估计。再考虑一个与 \(o\) 非常相似、会选出相同动作、但晚一步（在 \(t+k+1\) 而非 \(t+k\)）终止的选项：形式上它是另一个选项，形式上它也没被执行过，但这段经验全都可以用于与它相关的学习。事实上，一个选项常常能从与"执行该选项所会产生的经验"仅有细微关联（偶尔选中相同动作）的经验中学到东西。这正是离策略训练的思想——充分利用发生的一切经验，尽可能多地学习关于所有选项的知识，而不管它们在产生这些经验中扮演了什么角色。为了最大化经验利用率，我们需要 Q 学习等值学习方法的离策略、选项内版本。</p>
+          <p>引入一个新记号会很方便：设选项为马尔可夫的且抵达某状态时正在执行之中，该状态–选项对的价值记为</p>
+          $$U^*_{\mathcal{O}}(s,o)=\big(1-\beta(s)\big)\,Q^*_{\mathcal{O}}(s,o)+\beta(s)\max_{o'\in\mathcal{O}}Q^*_{\mathcal{O}}(s,o').$$
+          <p>于是可以写出把 \(Q^*_{\mathcal{O}}(s,o)\) 与 \(U^*_{\mathcal{O}}(s',o)\)（\(s'\) 是在 \(s\) 启动马尔可夫选项 \(o=\langle\mathcal{I},\pi,\beta\rangle\) 后的直接后继状态）的期望联系起来的类贝尔曼方程：</p>
+          $$Q^*_{\mathcal{O}}(s,o)=\sum_{a\in\mathcal{A}_s}\pi(s,a)\,E\big\{r+\gamma\,U^*_{\mathcal{O}}(s',o)\ \big|\ s,a\big\}
+          =\sum_{a\in\mathcal{A}_s}\pi(s,a)\Big[r^a_s+\sum_{s'}p^a_{ss'}\,U^*_{\mathcal{O}}(s',o)\Big], \tag{20}$$
+          <p>其中 \(r\) 是抵达 \(s'\) 时的即时奖励。现在考虑基于该贝尔曼方程的学习方法。设在状态 \(s_t\) 采取动作 \(a_t\)，产生下一状态 \(s_{t+1}\) 与奖励 \(r_{t+1}\)，且 \(a_t\) 的选取方式与某选项 \(o=\langle\mathcal{I},\pi,\beta\rangle\) 的马尔可夫策略 \(\pi\) 一致——即 \(a_t\) 按分布 \(\pi(s_t,\cdot)\) 选出。则上述贝尔曼方程提示如下离策略单步时序差分更新：</p>
+          $$Q(s_t,o)\leftarrow Q(s_t,o)+\alpha\Big[\big(r_{t+1}+\gamma\,U(s_{t+1},o)\big)-Q(s_t,o)\Big], \tag{21}$$
+          <p>其中</p>
+          $$U(s,o)=\big(1-\beta(s)\big)\,Q(s,o)+\beta(s)\max_{o'\in\mathcal{O}}Q(s,o').$$
+          <p>我们称把该更新应用于与所采取动作 \(a_t\) 一致的每个选项 \(o\) 的方法为<strong>单步选项内 Q 学习</strong>。注意该算法可能依赖各选项被更新的顺序，因为每次更新中 \(U(s,o)\) 依赖其他选项当前的 \(Q\) 值。若各选项策略是确定性的，则上文"一致"的含义清晰，并且此时可以证明收敛性；向随机选项的推广是当前研究课题。</p>
+          <div class="theorem">
+            <p><strong>定理 3（选项内 Q 学习的收敛性）.</strong> 对任意由确定性策略构成的马尔可夫选项集 \(\mathcal{O}\)，只要每个动作在每个状态被执行无穷多次，单步选项内 Q 学习就以概率 1 对每个选项收敛到最优 Q 值 \(Q^*_{\mathcal{O}}\)，而与学习期间实际执行了哪些选项无关。</p>
+            <p><strong>证明（概要）.</strong> 每经历一次转移 \((s,a,r',s')\)，对在状态 \(s\) 会选出动作 \(a\) 的每个选项 \(o\)，选项内 Q 学习执行更新</p>
+            $$Q(s,o)\leftarrow Q(s,o)+\alpha(s,o)\big[r'+\gamma\,U(s',o)-Q(s,o)\big].$$
+            <p>结论直接由 [30] 的定理 1 及"更新算子 \(r'+\gamma U(s',o)\) 的期望值构成压缩映射"这一事实得出，后者证明如下：</p>
+            $$\Big|E\big\{r'+\gamma U(s',o)\big\}-Q^*_{\mathcal{O}}(s,o)\Big|
+            =\Big|r^a_s+\sum_{s'}p^a_{ss'}U(s',o)-Q^*_{\mathcal{O}}(s,o)\Big|
+            =\Big|r^a_s+\sum_{s'}p^a_{ss'}U(s',o)-r^a_s-\sum_{s'}p^a_{ss'}U^*_{\mathcal{O}}(s',o)\Big|$$
+            $$\le\Big|\sum_{s'}p^a_{ss'}\Big[\big(1-\beta(s')\big)\big(Q(s',o)-Q^*_{\mathcal{O}}(s',o)\big)+\beta(s')\big(\max_{o'\in\mathcal{O}}Q(s',o')-\max_{o'\in\mathcal{O}}Q^*_{\mathcal{O}}(s',o')\big)\Big]\Big|$$
+            $$\le\sum_{s'}p^a_{ss'}\max_{s'',o''}\big|Q(s'',o'')-Q^*_{\mathcal{O}}(s'',o'')\big|
+            \le\gamma\max_{s'',o''}\big|Q(s'',o'')-Q^*_{\mathcal{O}}(s'',o'')\big|.\qquad\square$$
+            <p class="footnotes">（注：此处 \(p^a_{ss'}\) 采用 (7) 引入的新定义，已含折扣因子 \(\gamma\)，故 \(\sum_{s'}p^a_{ss'}\le\gamma\)。）</p>
+          </div>
+          <p>作为演示，我们把该选项内方法应用于房间示例，这次目标设在最右侧的走廊格，即图 2 的 \(G_1\)。动作从四个原始动作中等概率随机选取。更新 (21) 先应用于原始选项，再应用于与该动作一致的各走廊选项；走廊选项按顺时针顺序更新，从当前状态向上方向的走廊开始。奖励设置与上一节实验相同。图 10 的学习曲线表明：不必实际选择那些选项，其选项价值也能被有效学到。</p>
+
+          <figure>
+            <img src="./figs/fig10.png" alt="选项内值学习曲线：贪心策略平均价值与 G2 状态各选项价值的收敛">
+            <figcaption>图 10：不实际选择选项也能用选项内方法学到选项价值。经验由在动作间随机选取产生，目标在 \(G_1\)。左图为贪心策略的价值（对全部状态与 30 次重复实验取平均）与最优策略价值的比较；右图为状态 \(G_2\) 处学到的选项价值逼近其正确值。</figcaption>
+          </figure>
+
+          <p>Sarsa、TD(\(\lambda\)) 以及带资格迹的 Sarsa 与 Q 学习等其他强化学习方法的选项内版本应当也是直截了当的，尽管尚无相关经验。选项内贝尔曼方程 (20) 也可用于基于采样的选项内规划。</p>
+
+          <h2>7. 用子目标学习选项（Subgoals for learning options）</h2>
+          <p>在 MDP 与 SMDP 之间工作，也许最重要的一面在于：构成 SMDP 动作的那些选项本身是可以被<em>改变</em>的。前面已经看到通过改变终止条件实现这一点的一种方式；也许比这更根本的是改变选项的<em>策略</em>，本节对此作简要讨论。把选项看作在实现某种<strong>子目标（subgoal）</strong>、并让每个选项的策略去更好地实现其子目标，是很自然的想法。例如若选项是"开门"，那么随时间调整其策略、使开门更有效更高效，就是自然的——这也可能让它更普遍地有用。可以设置很多这样的子目标，并用 Q 学习等离策略学习方法对它们各自独立地学习，如 [17,31,38,66,78]。本节在选项框架内展开这一思想，并以学习房间示例中的走廊选项加以演示。我们假设子目标是给定的，不讨论"子目标从何而来"这一更大的问题。</p>
+          <p>为选项表述子目标的一种简单方式，是给某状态子集 \(\mathcal{G}\subseteq\mathcal{S}\) 中的每个状态 \(s\) 指派一个<strong>终端子目标价值</strong> \(g(s)\)，表示该选项终止在 \(\mathcal{G}\) 中各状态的可取程度。例如在房间任务中学习一个走廊选项时，可以给目标走廊指派子目标价值 +1，给另一走廊及房间外全部状态指派 0。令 \(\mathcal{O}_g\) 表示只在且必在 \(\mathcal{G}\) 中终止的选项集合（即满足 \(s\notin\mathcal{G}\Rightarrow\beta(s)=0\)、\(s\in\mathcal{G}\Rightarrow\beta(s)=1\)）。给定子目标价值函数 \(g:\mathcal{G}\to\mathbb{R}\)，可以为选项 \(o\in\mathcal{O}_g\) 定义新的状态价值函数 \(V^o_g(s)\)：选项 \(o\) 在状态 \(s\) 启动后累积奖励的期望值，加上其终止状态 \(s'\) 的子目标价值 \(g(s')\)，两者都作适当折扣。类似地，可为动作 \(a\in\mathcal{A}_s\) 与选项 \(o\in\mathcal{O}_g\) 定义新的动作价值函数 \(Q^o_g(s,a)=V^{ao}_g(s)\)。最后，可以对任意子目标 \(g\) 定义最优价值函数：</p>
+          $$V^*_g(s)=\max_{o\in\mathcal{O}_g}V^o_g(s)
+          \qquad\text{与}\qquad
+          Q^*_g(s,a)=\max_{o\in\mathcal{O}_g}Q^o_g(s,a).$$
+          <p>寻找达到这些最大值的选项（子目标的<strong>最优选项</strong>）便是一个良定义的子任务。对马尔可夫选项，该子任务与原任务一样具有贝尔曼方程及相应的学习与规划方法。例如，更新 \(Q^*_g(s_t,a_t)\) 的估计 \(Q_g(s_t,a_t)\) 的单步表格型 Q 学习方法为：</p>
+          $$Q_g(s_t,a_t)\leftarrow Q_g(s_t,a_t)+\alpha\Big[r_{t+1}+\gamma\max_{a}Q_g(s_{t+1},a)-Q_g(s_t,a_t)\Big],\qquad \text{若 } s_{t+1}\notin\mathcal{G},$$
+          $$Q_g(s_t,a_t)\leftarrow Q_g(s_t,a_t)+\alpha\Big[r_{t+1}+\gamma\,g(s_{t+1})-Q_g(s_t,a_t)\Big],\qquad \text{若 } s_{t+1}\in\mathcal{G}.$$
+          <p>作为简单例子，我们用该方法学习房间示例中八个走廊选项的策略。每个选项的子目标价值设为：目标走廊 +1，选项所在房间之外的所有状态（含非目标走廊）为 0。初始状态在左上角，动作等概率随机选取，无目标状态。参数为 \(\gamma=0.9\)、\(\alpha=0.1\)，所有奖励为零。图 11 表明，走廊子目标学到的价值可靠地逼近其理想值。</p>
+
+          <figure>
+            <img src="./figs/fig11.png" alt="随机行为下学习实现子目标的走廊选项：RMS 误差与两个子目标状态价值曲线">
+            <figcaption>图 11：在随机行为下学习实现子目标的走廊选项。左图为 \(Q_g(s,a)\) 与 \(Q^*_g(s,a)\) 之间的误差，对 \(s\in\mathcal{I}\)、\(a\in\mathcal{A}\) 及 30 次重复实验取平均。右图为状态 \(G_2\) 处两个选项学到的状态价值（动作价值的最大值）逼近其正确值。</figcaption>
+          </figure>
+
+          <h2>8. 结论</h2>
+          <p>在多个时间抽象层次上灵活地表示知识，有望大幅加速大规模问题上的规划与学习。本文在强化学习与 MDP 的语境中给出了实现这一点的框架。这一语境使我们能够以比经典 AI 时间抽象方法更一般的方式处理随机环境、闭环策略与目标。我们的框架也足够清晰，可以被机械地学习、使用与解读——本文给出的一系列简单程序（用选项做学习与规划、学习选项的模型、由子目标创建新选项）就是明证。</p>
+          <p>选项理论的基础由既有的 SMDP 理论及相应学习方法提供。"每一组选项都定义一个 SMDP"这一事实带来了丰富的规划与学习方法、收敛性理论，以及分析不同时间尺度动作混合体的直接、自然而通用的途径。这套理论给予良多，但最有趣的情形仍在其外——因为它们涉及打断选项、构造选项，或把选项分解成其组成部分。恰恰是 MDP 与 SMDP 之间的这块中间地带，看起来蕴藏着最多的新算法与新结果的可能。本文开垦了这块地并触及了许多问题，但要做的还远远更多：子任务间的迁移、子目标的来源、与状态抽象的整合等关键问题都还没有被完全理解。选项与 SMDP 的联系只是为解决这些及其他问题提供了一个基础。</p>
+          <p>最后，尽管本文强调的是时间延展的<em>行动</em>，值得注意的是它对时间延展的<em>感知</em>可能同样有启示。如今人们普遍认识到行动与感知密不可分：看见房间里的物体，与其说是给它们贴标签或定位，不如说是知道它们提供了怎样的行动机会——一扇可开的门、一把可坐的椅子、一本可读的书、一个可交谈的人。若把时间延展的动作建模为选项，那么选项的模型也许恰好对应这些感知。设想一个正在学习识别自己充电座的机器人：对它最有用的概念，是那些能让它成功对接充电座的状态的集合——而这恰恰是"对接"选项的模型所给出的东西。这类面向行动的概念之所以吸引人，是因为机器人无需外部监督就能检验和学习它们，正如本文所展示的那样。</p>
+
+          <h2>致谢</h2>
+          <p>作者衷心感谢在本文漫长的准备期间与我们分享相关结果与想法的许多同事，特别是 Amy McGovern、Ron Parr、Tom Dietterich、Andrew Fagg、B. Ravindran、Manfred Huber 与 Andy Barto；也感谢 Leo Zelevinsky、Csaba Szepesvári、Paul Cohen、Robbie Moll、Mance Harmon、Sascha Engelbrecht 与 Ted Perkins。本工作受 NSF 资助 ECS-9511805 与 AFOSR-F49620-96-1-0254（均授予 Andrew Barto 与 Richard Sutton）支持；Doina Precup 亦感谢 Fulbright 基金会的支持；Satinder Singh 受 NSF 资助 IIS-9711753 支持。本文的较早版本曾以 University of Massachusetts 技术报告 UM-CS-1998-074 形式发表。</p>
+
+          <h2>脚注</h2>
+          <ol class="footnotes">
+            <li>事实上，基础系统本身也可以是 SMDP，我们的框架只需技术性改动；但那会离标准框架更远一步。</li>
+            <li>这个术语值得解释。在以前的工作中，作者曾用"宏动作（macro-actions）""行为（behaviors）""抽象动作（abstract actions）""子控制器（subcontrollers）"等术语指称与选项密切相关的结构。引入新词是为了避免与先前的形式化及非正式用语混淆。"option"一词意在作为"action"的推广——后者仅在形式上用于原始选择。乍看之下，"option"并不专指非原始的行为方案似乎不妥，但这正是作者的本意：希望对原始动作与时间延展动作一视同仁，因此宁愿用同一个名字称呼两者。</li>
+            <li>终止条件 \(\beta\) 的作用类似于 β-模型 [71] 中的 β，但含义相反：本文的 \(\beta(s)\) 对应 [71] 中的 \(1-\beta(s)\)。</li>
+            <li>例如，"拿起物体"与"放下物体"两个选项可能在同一个中间状态规定不同的动作；实际采取哪个动作取决于当时在执行哪个选项。</li>
+            <li>注意选项的状态预测定义与前面动作的定义略有不同：按新定义，动作 \(a\) 从状态 \(s\) 到 \(s'\) 的转移模型不再是转移概率本身，而是转移概率乘以 \(\gamma\)。此后一律采用 (7) 给出的新定义。</li>
+            <li>非目标走廊状态是例外：它们有三种可能结局——目标走廊、自身，以及非目标房间中的相邻状态。</li>
+          </ol>
+
+          <h2>参考文献</h2>
+          <ol class="refs">
+            <li>E.G. Araujo, R.A. Grupen, Learning control composition in a complex environment, in: Proc. 4th International Conference on Simulation of Adaptive Behavior, 1996, pp. 333–342.</li>
+            <li>M. Asada, S. Noda, S. Tawaratsumida, K. Hosada, Purposive behavior acquisition for a real robot by vision-based reinforcement learning, Machine Learning 23 (1996) 279–303.</li>
+            <li>A.G. Barto, S.J. Bradtke, S.P. Singh, Learning to act using real-time dynamic programming, Artificial Intelligence 72 (1995) 81–138.</li>
+            <li>C. Boutilier, R.I. Brafman, C. Geib, Prioritized goal decomposition of Markov decision processes: Toward a synthesis of classical and decision theoretic planning, in: Proc. IJCAI-97, Nagoya, Japan, 1997, pp. 1162–1165.</li>
+            <li>S.J. Bradtke, M.O. Duff, Reinforcement learning methods for continuous-time Markov decision problems, in: Advances in Neural Information Processing Systems 7, MIT Press, Cambridge, MA, 1995, pp. 393–400.</li>
+            <li>R.I. Brafman, M. Tennenholtz, Modeling agents as qualitative decision makers, Artificial Intelligence 94 (1) (1997) 217–268.</li>
+            <li>R.W. Brockett, Hybrid models for motion control systems, in: Essays in Control: Perspectives in the Theory and its Applications, Birkhäuser, Boston, MA, 1993, pp. 29–53.</li>
+            <li>L. Chrisman, Reasoning about probabilistic actions at multiple levels of granularity, in: Proc. AAAI Spring Symposium: Decision-Theoretic Planning, Stanford University, 1994.</li>
+            <li>M. Colombetti, M. Dorigo, G. Borghi, Behavior analysis and training: A methodology for behavior engineering, IEEE Trans. Systems Man Cybernet. Part B 26 (3) (1996) 365–380.</li>
+            <li>R.H. Crites, A.G. Barto, Improving elevator performance using reinforcement learning, in: Advances in Neural Information Processing Systems 8, MIT Press, Cambridge, MA, 1996, pp. 1017–1023.</li>
+            <li>P. Dayan, Improving generalization for temporal difference learning: The successor representation, Neural Computation 5 (1993) 613–624.</li>
+            <li>P. Dayan, G.E. Hinton, Feudal reinforcement learning, in: Advances in Neural Information Processing Systems 5, Morgan Kaufmann, San Mateo, CA, 1993, pp. 271–278.</li>
+            <li>T. Dean, L.P. Kaelbling, J. Kirman, A. Nicholson, Planning under time constraints in stochastic domains, Artificial Intelligence 76 (1–2) (1995) 35–74.</li>
+            <li>T. Dean, S.-H. Lin, Decomposition techniques for planning in stochastic domains, in: Proc. IJCAI-95, Montreal, Quebec, Morgan Kaufmann, San Mateo, CA, 1995, pp. 1121–1127. See also Technical Report CS-95-10, Brown University, Department of Computer Science, 1995.</li>
+            <li>G.F. DeJong, Learning to plan in continuous domains, Artificial Intelligence 65 (1994) 71–141.</li>
+            <li>T.G. Dietterich, The MAXQ method for hierarchical reinforcement learning, in: Machine Learning: Proc. 15th International Conference, Morgan Kaufmann, San Mateo, CA, 1998, pp. 118–126.</li>
+            <li>M. Dorigo, M. Colombetti, Robot shaping: Developing autonomous agents through learning, Artificial Intelligence 71 (1994) 321–370.</li>
+            <li>G.L. Drescher, Made Up Minds: A Constructivist Approach to Artificial Intelligence, MIT Press, Cambridge, MA, 1991.</li>
+            <li>C. Drummond, Composing functions to speed up reinforcement learning in a changing world, in: Proc. 10th European Conference on Machine Learning, Springer, Berlin, 1998.</li>
+            <li>O. Etzioni, Why PRODIGY/EBL works, in: Proc. AAAI-90, Boston, MA, MIT Press, Cambridge, MA, 1990, pp. 916–922.</li>
+            <li>R.E. Fikes, P.E. Hart, N.J. Nilsson, Learning and executing generalized robot plans, Artificial Intelligence 3 (1972) 251–288.</li>
+            <li>H. Geffner, B. Bonet, High-level planning and control with incomplete information using POMDPs, in: Proc. AIPS-98 Workshop on Integrating Planning, Scheduling and Execution in Dynamic and Uncertain Environments, 1998.</li>
+            <li>J. Gratch, G. DeJong, A statistical approach to adaptive problem solving, Artificial Intelligence 88 (1–2) (1996) 101–161.</li>
+            <li>R. Greiner, I. Jurisica, A statistical approach to solving the EBL utility problem, in: Proc. AAAI-92, San Jose, CA, 1992, pp. 241–248.</li>
+            <li>R.L. Grossman, A. Nerode, A.P. Ravn, H. Rischel, Hybrid Systems, Springer, New York, 1993.</li>
+            <li>M. Hauskrecht, N. Meuleau, C. Boutilier, L.P. Kaelbling, T. Dean, Hierarchical solution of Markov decision processes using macro-actions, in: Uncertainty in Artificial Intelligence: Proc. 14th Conference, 1998, pp. 220–229.</li>
+            <li>R. Howard, Dynamic Programming and Markov Processes, MIT Press, Cambridge, MA, 1960.</li>
+            <li>M. Huber, R.A. Grupen, A feedback control structure for on-line learning tasks, Robotics and Autonomous Systems 22 (3–4) (1997) 303–315.</li>
+            <li>G.A. Iba, A heuristic approach to the discovery of macro-operators, Machine Learning 3 (1989) 285–317.</li>
+            <li>T. Jaakkola, M.I. Jordan, S. Singh, On the convergence of stochastic iterative dynamic programming algorithms, Neural Computation 6 (6) (1994) 1185–1201.</li>
+            <li>L.P. Kaelbling, Hierarchical learning in stochastic domains: Preliminary results, in: Proc. 10th International Conference on Machine Learning, Morgan Kaufmann, San Mateo, CA, 1993, pp. 167–173.</li>
+            <li>Zs. Kalmár, Cs. Szepesvári, A. Lörincz, Module based reinforcement learning: Experiments with a real robot, Machine Learning 31 (1998) 55–85 and Autonomous Robots 5 (1998) 273–295 (special joint issue).</li>
+            <li>J. de Kleer, J.S. Brown, A qualitative physics based on confluences, Artificial Intelligence 24 (1–3) (1984) 7–83.</li>
+            <li>R.E. Korf, Learning to Solve Problems by Searching for Macro-Operators, Pitman Publishers, Boston, MA, 1985.</li>
+            <li>J.R. Koza, J.P. Rice, Automatic programming of robots using genetic programming, in: Proc. AAAI-92, San Jose, CA, 1992, pp. 194–201.</li>
+            <li>B.J. Kuipers, Commonsense knowledge of space: Learning from experience, in: Proc. IJCAI-79, Tokyo, Japan, 1979, pp. 499–501.</li>
+            <li>J.E. Laird, P.S. Rosenbloom, A. Newell, Chunking in SOAR: The anatomy of a general learning mechanism, Machine Learning 1 (1986) 11–46.</li>
+            <li>L.-J. Lin, Reinforcement learning for robots using neural networks, Ph.D. Thesis, Carnegie Mellon University, Technical Report CMU-CS-93-103, 1993.</li>
+            <li>P. Maes, R. Brooks, Learning to coordinate behaviors, in: Proc. AAAI-90, Boston, MA, 1990, pp. 796–802.</li>
+            <li>S. Mahadevan, J. Connell, Automatic programming of behavior-based robots using reinforcement learning, Artificial Intelligence 55 (2–3) (1992) 311–365.</li>
+            <li>S. Mahadevan, N. Marchalleck, T. Das, A. Gosavi, Self-improving factory simulation using continuous-time average-reward reinforcement learning, in: Proc. 14th International Conference on Machine Learning, 1997, pp. 202–210.</li>
+            <li>P. Marbach, O. Mihatsch, M. Schulte, J.N. Tsitsiklis, Reinforcement learning for call admission control in routing in integrated service networks, in: Advances in Neural Information Processing Systems 10, Morgan Kaufmann, San Mateo, CA, 1998, pp. 922–928.</li>
+            <li>M.J. Mataric, Behavior-based control: Examples from navigation, learning, and group behavior, J. Experiment. Theoret. Artificial Intelligence 9 (2–3) (1997) 323–336.</li>
+            <li>A. McGovern, R.S. Sutton, Macro-actions in reinforcement learning: An empirical analysis, Technical Report 98-70, University of Massachusetts, Department of Computer Science, 1998.</li>
+            <li>N. Meuleau, M. Hauskrecht, K.-E. Kim, L. Peshkin, L.P. Kaelbling, T. Dean, C. Boutilier, Solving very large weakly coupled Markov decision processes, in: Proc. AAAI-98, Madison, WI, 1998, pp. 165–172.</li>
+            <li>S. Minton, Learning Search Control Knowledge: An Explanation-Based Approach, Kluwer Academic, Dordrecht, 1988.</li>
+            <li>S. Minton, Quantitative results concerning the utility of explanation-based learning, Artificial Intelligence 42 (2–3) (1990) 363–391.</li>
+            <li>A.W. Moore, The parti-game algorithm for variable resolution reinforcement learning in multidimensional spaces, in: Advances in Neural Information Processing Systems 6, MIT Press, Cambridge, MA, 1994, pp. 711–718.</li>
+            <li>A. Newell, H.A. Simon, Human Problem Solving, Prentice-Hall, Englewood Cliffs, NJ, 1972.</li>
+            <li>J. Nie, S. Haykin, A Q-learning based dynamic channel assignment technique for mobile communication systems, IEEE Transactions on Vehicular Technology, to appear.</li>
+            <li>N. Nilsson, Teleo-reactive programs for agent control, J. Artificial Intelligence Res. 1 (1994) 139–158.</li>
+            <li>R. Parr, Hierarchical control and learning for Markov decision processes, Ph.D. Thesis, University of California at Berkeley, 1998.</li>
+            <li>R. Parr, S. Russell, Reinforcement learning with hierarchies of machines, in: Advances in Neural Information Processing Systems 10, MIT Press, Cambridge, MA, 1998, pp. 1043–1049.</li>
+            <li>D. Precup, R.S. Sutton, Multi-time models for reinforcement learning, in: Proc. ICML'97 Workshop on Modeling in Reinforcement Learning, 1997.</li>
+            <li>D. Precup, R.S. Sutton, Multi-time models for temporally abstract planning, in: Advances in Neural Information Processing Systems 10, MIT Press, Cambridge, MA, 1998, pp. 1050–1056.</li>
+            <li>D. Precup, R.S. Sutton, S.P. Singh, Planning with closed-loop macro actions, in: Working Notes 1997 AAAI Fall Symposium on Model-directed Autonomous Systems, 1997, pp. 70–76.</li>
+            <li>D. Precup, R.S. Sutton, S.P. Singh, Theoretical results on reinforcement learning with temporally abstract options, in: Proc. 10th European Conference on Machine Learning, Springer, Berlin, 1998.</li>
+            <li>M.L. Puterman, Markov Decision Problems, Wiley, New York, 1994.</li>
+            <li>M. Ring, Incremental development of complex behaviors through automatic construction of sensory-motor hierarchies, in: Proc. 8th International Conference on Machine Learning, Morgan Kaufmann, San Mateo, CA, 1991, pp. 343–347.</li>
+            <li>E.D. Sacerdoti, Planning in a hierarchy of abstraction spaces, Artificial Intelligence 5 (1974) 115–135.</li>
+            <li>S. Sastry, Algorithms for design of hybrid systems, in: Proc. International Conference of Information Sciences, 1997.</li>
+            <li>A.C.C. Say, S. Kuru, Qualitative system identification: Deriving structure from behavior, Artificial Intelligence 83 (1) (1996) 75–141.</li>
+            <li>J. Schmidhuber, Neural sequence chunkers, Technische Universität München, TR FKI-148-91, 1991.</li>
+            <li>R. Simmons, S. Koenig, Probabilistic robot navigation in partially observable environments, in: Proc. IJCAI-95, Montreal, Quebec, Morgan Kaufmann, San Mateo, CA, 1995, pp. 1080–1087.</li>
+            <li>S.P. Singh, Reinforcement learning with a hierarchy of abstract models, in: Proc. AAAI-92, San Jose, CA, MIT/AAAI Press, Cambridge, MA, 1992, pp. 202–207.</li>
+            <li>S.P. Singh, Scaling reinforcement learning by learning variable temporal resolution models, in: Proc. 9th International Conference on Machine Learning, Morgan Kaufmann, San Mateo, CA, 1992, pp. 406–415.</li>
+            <li>S.P. Singh, The efficient learning of multiple task sequences, in: Advances in Neural Information Processing Systems 4, Morgan Kaufmann, San Mateo, CA, 1992, pp. 251–258.</li>
+            <li>S.P. Singh, Transfer of learning by composing solutions of elemental sequential tasks, Machine Learning 8 (3/4) (1992) 323–340.</li>
+            <li>S.P. Singh, A.G. Barto, R.A. Grupen, C.I. Connolly, Robust reinforcement learning in motion planning, in: Advances in Neural Information Processing Systems 6, Morgan Kaufmann, San Mateo, CA, 1994, pp. 655–662.</li>
+            <li>S.P. Singh, D. Bertsekas, Reinforcement learning for dynamic channel allocation in cellular telephone systems, in: Advances in Neural Information Processing Systems 9, MIT Press, Cambridge, MA, 1997, pp. 974–980.</li>
+            <li>R.S. Sutton, TD models: Modeling the world at a mixture of time scales, in: Proc. 12th International Conference on Machine Learning, Morgan Kaufmann, San Mateo, CA, 1995, pp. 531–539.</li>
+            <li>R.S. Sutton, A.G. Barto, Reinforcement Learning: An Introduction, MIT Press, Cambridge, MA, 1998.</li>
+            <li>R.S. Sutton, B. Pinette, The learning of world models by connectionist networks, in: Proc. 7th Annual Conference of the Cognitive Science Society, 1985, pp. 54–64.</li>
+            <li>R.S. Sutton, D. Precup, S. Singh, Intra-option learning about temporally abstract actions, in: Proc. 15th International Conference on Machine Learning, Morgan Kaufmann, San Mateo, CA, 1998, pp. 556–564.</li>
+            <li>R.S. Sutton, S. Singh, D. Precup, B. Ravindran, Improved switching among temporally abstract actions, in: Advances in Neural Information Processing Systems 11, MIT Press, Cambridge, MA, 1999, pp. 1066–1072.</li>
+            <li>M. Tambe, A. Newell, P. Rosenbloom, The problem of expensive chunks and its solution by restricting expressiveness, Machine Learning 5 (3) (1990) 299–348.</li>
+            <li>G.J. Tesauro, Temporal difference learning and TD-Gammon, Comm. ACM 38 (1995) 58–68.</li>
+            <li>T. Thrun, A. Schwartz, Finding structure in reinforcement learning, in: Advances in Neural Information Processing Systems 7, Morgan Kaufmann, San Mateo, CA, 1995, pp. 385–392.</li>
+            <li>M. Uchibe, M. Asada, K. Hosada, Behavior coordination for a mobile robot using modular reinforcement learning, in: Proc. IEEE/RSJ International Conference on Intelligent Robots and Systems, 1996, pp. 1329–1336.</li>
+            <li>C.J.C.H. Watkins, Learning with delayed rewards, Ph.D. Thesis, Cambridge University, 1989.</li>
+            <li>M. Wiering, J. Schmidhuber, HQ-learning, Adaptive Behavior 6 (2) (1997) 219–246.</li>
+            <li>L.E. Wixson, Scaling reinforcement learning techniques via modularity, in: Proc. 8th International Conference on Machine Learning, Morgan Kaufmann, San Mateo, CA, 1991, pp. 368–372.</li>
+          </ol>
+        </div>
+      </article>
+    </main>
+
+    <footer id="site-footer" class="mt-auto text-ink/70">
+      <div class="mx-auto w-full max-w-5xl px-6 sm:px-10 lg:px-12">
+        <div class="border-t border-ink/10 py-10">
+          <p class="text-xs tracking-wide text-ink/60">Oak Lab 中文翻译站 · 仅供个人学习</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

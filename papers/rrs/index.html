@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#196c3d">
+    <title>面向基于模型的强化学习的尊重奖励的子任务 · Oak Lab 中文站</title>
+    <link rel="icon" type="image/svg+xml" href="../../assets/favico.svg">
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+    <script defer src="../../vendor/katex/katex.min.js"></script>
+    <script defer src="../../vendor/katex/contrib/auto-render.min.js"
+      onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+    <style>
+      .paper-body { font-family: 'Source Serif 4', Georgia, serif; line-height: 1.85; max-width: 46rem; }
+      .paper-body h2 { font-size: 1.5rem; font-weight: 600; margin: 2.2rem 0 0.9rem; color: #196c3d; }
+      .paper-body h3 { font-size: 1.2rem; font-weight: 600; margin: 1.8rem 0 0.7rem; }
+      .paper-body p { margin: 0.9rem 0; text-align: justify; }
+      .paper-body figure { margin: 1.8rem 0; }
+      .paper-body figure img { max-width: 100%; border: 1px solid rgba(0,0,0,0.08); border-radius: 8px; background: #fff; }
+      .paper-body figcaption { font-size: 0.9rem; color: #555; margin-top: 0.55rem; line-height: 1.6; }
+      .paper-body table { border-collapse: collapse; margin: 1.4rem 0; font-size: 0.92rem; }
+      .paper-body th, .paper-body td { border: 1px solid rgba(0,0,0,0.15); padding: 0.4rem 0.7rem; }
+      .paper-body .abstract { background: rgba(25,108,61,0.06); border-left: 3px solid #196c3d; padding: 0.9rem 1.2rem; border-radius: 0 8px 8px 0; }
+      .paper-body .refs { font-size: 0.88rem; line-height: 1.6; }
+      .paper-body .refs li { margin: 0.45rem 0; }
+      .paper-body blockquote { border-left: 3px solid rgba(0,0,0,0.15); margin: 1.2rem 0; padding: 0.2rem 1.1rem; color: #444; }
+      .paper-body code { font-size: 0.9em; background: rgba(0,0,0,0.05); padding: 0.1em 0.35em; border-radius: 4px; }
+      .paper-body pre { background: rgba(0,0,0,0.05); padding: 0.9rem 1.1rem; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; line-height: 1.55; }
+      .paper-body .footnote { font-size: 0.84rem; color: #666; border-top: 1px dashed rgba(0,0,0,0.2); padding-top: 0.5rem; margin: 1.2rem 0; }
+      .translator-note { font-size: 0.85rem; color: #777; background: rgba(224,122,58,0.08); border-left: 3px solid #e07a3a; padding: 0.7rem 1.1rem; border-radius: 0 8px 8px 0; margin: 1.2rem 0; }
+    </style>
+  </head>
+  <body class="flex min-h-screen flex-col bg-fixed bg-background bg-radial from-white via-background-mid to-background-deep font-sans text-ink antialiased selection:bg-accent/15 selection:text-ink">
+    <main class="mx-auto w-full max-w-5xl flex-1 px-6 pt-8 pb-8 sm:px-10 sm:pt-10 sm:pb-10 lg:px-12 lg:pt-12 lg:pb-12">
+      <header class="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-8 sm:gap-y-4">
+        <a href="../../index.html" aria-label="Oak Lab" class="flex shrink-0 items-center rounded-sm py-0.5 outline-none">
+          <span class="font-serif text-3xl font-semibold text-ink">Oak Lab <span class="text-accent text-xl">中文站</span></span>
+        </a>
+        <nav class="flex shrink-0 items-center justify-end gap-4 self-end font-sans text-sm tracking-wide sm:gap-6 sm:self-auto" aria-label="Primary">
+          <a href="../../index.html" class="-my-1 py-1 text-ink-muted no-underline transition-colors hover:text-accent-orange">研究</a>
+          <a href="../../mission.html" class="-my-1 py-1 text-ink-muted no-underline transition-colors hover:text-accent-orange">使命</a>
+        </nav>
+      </header>
+
+      <article class="mt-12 flex flex-col gap-8 sm:mt-14 lg:mt-16">
+        <header class="emphasis-grid emphasis-grid--compact -mx-6 flex flex-col gap-4 px-6 sm:-mx-10 sm:px-10 lg:-mx-12 lg:px-12">
+          <a href="../../index.html" class="inline-flex w-fit items-center gap-1 rounded-sm font-sans text-sm tracking-wide text-ink-muted no-underline transition-colors hover:text-accent-orange">← 返回研究列表</a>
+          <h1 class="font-serif text-2xl font-medium leading-snug tracking-tight text-balance text-ink sm:text-3xl lg:text-4xl">面向基于模型的强化学习的尊重奖励的子任务</h1>
+          <p class="font-serif text-lg text-ink-muted sm:text-xl">Reward-Respecting Subtasks for Model-Based Reinforcement Learning</p>
+          <p class="font-sans text-sm text-ink-muted">Richard S. Sutton, Marlos C. Machado, G. Zacharias Holland, David Szepesvari, Finbarr Timbers, Brian Tanner, Adam White · Artificial Intelligence 324 (2023) 104001 · <a class="text-accent underline" href="http://www.incompleteideas.net/papers/RRS-aij.pdf" target="_blank" rel="noopener noreferrer">原文 PDF</a></p>
+        </header>
+
+        <div class="paper-body text-ink">
+          <div class="translator-note">本页为中文全文翻译，仅供个人学习研究使用。图表取自原论文。数学公式使用 KaTeX 本地渲染。作者单位：DeepMind（加拿大埃德蒙顿）、阿尔伯塔大学、阿尔伯塔机器智能研究所（Amii）、加拿大 CIFAR AI 讲席。原文以 CC BY 4.0 开放获取许可发表。</div>
+
+          <p class="font-sans text-sm text-ink-muted">收稿日期：2022 年 11 月 4 日 · 修回日期：2023 年 6 月 27 日 · 录用日期：2023 年 8 月 29 日 · 在线发表：2023 年 9 月 6 日<br>关键词：规划；基于模型的强化学习；时间抽象；选项；特征达成；STOMP 递进</p>
+
+          <h2>摘要</h2>
+          <div class="abstract">
+            <p>要实现人工智能的宏伟目标，强化学习必须包含以在状态和时间上均为抽象的世界模型进行的规划。深度学习在状态抽象方面已取得进展，但时间抽象却很少被使用，尽管基于选项（options）框架的理论已得到了充分的发展。原因之一在于，可能的选项空间极其庞大，而此前提出的选项发现方法并未考虑选项模型将如何在规划中被使用。选项通常通过提出辅助任务来发现，例如到达某个瓶颈状态，或最大化奖励之外的某种感官信号的累积和。每个子任务被求解以产生一个选项，随后学习该选项的模型并将其提供给规划过程。在以往的大多数工作中，子任务忽略了原问题上的奖励；而我们提出的子任务则使用原始奖励，再加上一个基于选项终止时状态特征的额外奖励。我们证明，从这类<em>尊重奖励的子任务</em>中获得的选项模型，远比本征选项（eigenoptions）、基于瓶颈状态的最短路径选项、或由选项-评论家（option-critic）产生的尊重奖励的选项更可能在规划中发挥作用。尊重奖励的子任务强有力地约束了选项空间，从而也为选项发现问题提供了部分解决方案。最后，我们展示了价值、策略、选项与模型如何全部通过标准算法与通用价值函数以在线、离策略的方式学习。</p>
+          </div>
+
+          <h2>1. 发现时间抽象的挑战</h2>
+
+          <p>人工智能（AI）的一个主要目标是理解 AI 智能体如何获得一个高层次的世界模型并用它进行推理。AI 智能体与世界之间的交互完全由低层次的、转瞬即逝的信号构成，例如像素值和电机扭矩，然而智能体必须由此产生一个世界模型，以支持对高层事物的推理，例如该拿起哪个物体、走路还是开车去上班、去哪个国家度假。如何获得抽象以弥合规划中低层与高层之间的鸿沟，是 AI 历史上反复出现的主题（例如 [1–3]）。</p>
+
+          <p>在强化学习（RL）的 AI 路径中，规划中的抽象问题出现在基于模型的 RL 里：RL 智能体学习其环境转移动态的模型，然后把该模型转化为对其策略的改进，以及（通常）对其近似价值函数的改进。这一转化过程就是<em>规划</em>，它通常计算代价高昂、分布在许多时间步上，甚至是离线进行的。当智能体寿命很长、环境非平稳、且环境的转移动态大部分是稳定的（可被智能体近似建模）时，利用模型进行学习与规划可以带来显著更快的适应能力。</p>
+
+          <p>要使规划在大型问题上是可行的，RL 智能体的模型必须在<em>状态</em>与<em>时间</em>两方面都是抽象的。状态抽象之所以重要，是因为世界的原始状态数量太多，无法逐一处理，或者根本无法被智能体观测到。在这些情形下，如何从观测中构建状态是一个重要问题，深度学习（例如 [4–6]）与其他方法（例如 [7–9]）对此已有大量工作。除了允许智能体的状态表示为一个非马尔可夫特征向量之外，本文不讨论状态抽象。</p>
+
+          <p>本文关注的是我们应当如何创建并使用在时间上抽象的环境模型。在强化学习智能体中，表述时间上延展、时间上可变的行为方式的最常见方法是<em>选项</em>（options）[10]：每个选项由一种行为方式（策略）和一种停止方式组成。选项的吸引力在于它们在某些方面可与动作互换。正如我们可以学习动作后果的模型并用这些模型规划一样，我们也可以学习选项效果的模型并用其规划。</p>
+
+          <p>关键的问题仍然是：选项从何而来？选项发现的一种常见做法是提出辅助任务，例如到达某个瓶颈状态，或最大化奖励之外的某种感官信号的累积和。给定这样的子任务，智能体可以按照一个标准的递进流程为其认知发展出时间抽象的结构：求解每个子任务以产生一个选项，学习该选项的后果以产生一个模型，再将模型用于规划。我们把这一递进流程（SubTask 子任务、Option 选项、Model 模型、Planning 规划）称为发展时间抽象认知结构的 <em>STOMP 递进</em>。STOMP 递进的所有步骤在最初的选项论文 [10] 中都已有描述，并已在若干先前工作中被使用（例如 [11–15]）。这些步骤通常按顺序描述与实现最为简单——本文亦如此——但没有理由不能同时并行地进行。事实上，这正是长远设想中的架构。</p>
+
+          <p>当前工作的首要概念创新，是引入<em>尊重奖励的子任务</em>（reward-respecting subtask）的概念：即这样一种子任务，它优化原任务的奖励，直至在某个有时具有高价值的状态中终止。尊重奖励的子任务与常用的子任务形成对照，后者例如到瓶颈状态的最短路径（如 [16–18]）、像素最大化 [19]、扩散最大化 [20]，其中许多显式地最大化原任务奖励之外的某种信号的累积和。</p>
+
+          <p>举例来说，考虑图 1 中插图所示的双房间网格世界：起始状态在一个房间，终止目标状态在另一个房间，两者之间有一个瓶颈状态，即走廊（hallway）状态。通常的四个动作把智能体向上、下、右、左移动一格，除非被墙挡住。到达目标状态获得 +1 的奖励并结束回合。凡终止于起始状态与走廊状态之间灰色区域的转移，每步产生 −1 的奖励，其余转移的奖励均为零。折扣因子为 \(\gamma = 0.99\)，因此从起点到目标的最优路径——绕开负奖励区域的迂回路径——的回报为 \(v_*(s_0) = 0.99^{17} \approx 0.843\)。走廊状态是一个瓶颈，因此是该问题上子任务的天然终止子目标（如 [16,21] 中那样）。使用尊重奖励的子任务，智能体会学到一条在途中最大化奖励的通往走廊状态的路径；在这个网格世界中，它找到的选项从起始状态向下走并<em>绕过</em>负奖励区域。相反，求解不考虑奖励的版本的子任务，学到的选项则会走从起点到走廊的最短路径，<em>穿过</em>负奖励区域。</p>
+
+          <figure>
+            <img src="figs/fig1.png" alt="图 1">
+            <figcaption><strong>图 1. 示意性例子</strong>：使用双房间网格世界（见插图），对比使用尊重奖励选项与最短路径选项进行规划以到达瓶颈状态。所有情形中，规划器都获得了动作与选项的精确模型。使用尊重奖励选项的模型进行规划要高效得多。阴影表示一个标准误。</figcaption>
+          </figure>
+
+          <p>这两个选项——尊重奖励的选项与最短路径选项——当它们的模型被学习并用于规划时，哪个更有用？假设选项是最优的，且它们的模型与原子动作的模型都是精确的，我们可以比较在加入这两种选项模型后价值迭代规划（细节见本文后文）的进展（图 1）。在所有情形下，规划最终都找到了最优策略和起始状态的正确价值。然而，使用尊重奖励选项的规划远快于使用最短路径选项的规划或仅用原子动作的规划。按该度量，使用最短路径选项的规划实际上比仅用动作的规划还要慢。这可能是因为带选项的规划在每次状态更新时需要额外一次前瞻操作（五次而非四次）。（使用尊重奖励选项的规划<em>尽管</em>有此劣势仍更高效。）也可能仅仅是因为最短路径选项很少是好轨迹的组成部分：最短路径选项穿过负奖励区域，而尊重奖励的选项沿第一个房间底部绕行，后者更有可能成为最终最优策略的一部分。</p>
+
+          <p>接下来的四节依次详述 STOMP 递进的四个步骤。第 2 节通过通用价值函数（GVF）的语言形式化子任务的概念。这一视角使我们能够清晰地引入尊重奖励子任务的概念；此外，它也让选项发现过程更为明晰——不同的选项发现方法只是在如何定义 GVF 的累积量（cumulant）与停止价值上有所区别。给定这些子任务，随后各节详述选项学习（第 3 节）、模型学习（第 4 节）与规划（第 5 节）。在第 3 节中我们引入一个通用的更新过程 UWT，用各种时序差分误差来学习选项与模型，并说明这些学习问题只在目标（target）上有所不同。第 6 节进一步分析不同子任务定义方式的影响。我们最重要的实证结果——在一个随机环境中比较不同的选项发现方法——见倒数第二节（第 7 节）。</p>
+
+          <h2>2. 尊重奖励的子任务</h2>
+
+          <p>本节我们定义智能体-环境交互、主任务、GVF 子任务、尊重奖励的子任务、特征达成型尊重奖励子任务，以及示意性例子（图 1）中使用的具体子任务。子任务的设定是发展时间抽象认知结构的 STOMP 递进中的第一步。</p>
+
+          <p>我们考虑智能体在一系列回合中与环境交互，每个回合从环境状态 \(S_0 \doteq s_0 \in \mathcal{S}\) 开始，并在时间步 \(L \in \mathbb{N}\) 结束于终止状态 \(S_L \doteq \bot\)。<sup>1</sup> 在时间步 \(t &lt; L\)，智能体选择动作 \(A_t \in \mathcal{A}\)，环境相应地给出奖励 \(R_{t+1} \in \mathcal{R} \subset \mathbb{R}\)，并以概率 \(p(s', r \mid s, a) \doteq \Pr\{S_{t+1}\!=\!s', R_{t+1}\!=\!r \mid S_t\!=\!s, A_t\!=\!a\}\) 转移到下一状态 \(S_{t+1} \in \mathcal{S} + \bot\)，其中 \(\mathcal{A}\)、\(\mathcal{S}\)、\(\mathcal{R}\) 均为有限集合。大写字母表示随步和回合而变化的随机变量；严格来说它们还应带有回合编号的下标，但我们在记号中略去了这一点。</p>
+
+          <p class="footnote">脚注 1：本文用符号 \(\doteq\) 表示按定义成立的等式，以区别于由先前已建立的定义推出的等式。</p>
+
+          <p>智能体的<em>主任务</em>是找到一个策略 \(\pi : \mathcal{S} \times \mathcal{A} \to [0,1]\)，最大化期望折扣奖励之和 \(\mathbb{E}\big[R_1 + \gamma R_2 + \cdots + \gamma^{L-1} R_L\big]\)，其中 \(\gamma \in [0,1)\) 是折扣率，作为问题的一个参数。价值函数 \(v_\pi : \mathcal{S} \to \mathbb{R}\) 给出从任意起始状态 \(s\) 出发的这一期望：</p>
+
+          $$v_\pi(s) \doteq \mathbb{E}_\pi\!\left[\sum_{j=1}^{L} \gamma^{\,j-1} R_j \;\middle|\; S_0 = s\right],\quad \forall s \in \mathcal{S}, \tag{1}$$
+
+          <p>其中期望隐含地以动作按 \(\pi\) 选择为条件。价值函数对任意 \(\pi\) 都有定义，但最常见的情形是 \(\pi\) 为智能体当前所遵循的策略，它逐渐逼近某个最优策略（即最大化 (1) 的策略）。</p>
+
+          <p><em>通用价值函数</em>（GVF [22,23]）在三个方面扩展了价值函数的思想。第一，奖励 \(R_t\) 被推广为任意待累加的量，即<em>累积量</em>（cumulant）\(C_t \doteq c(S_t)\)，其中 \(c : \mathcal{S} \to \mathbb{R}\) 为任意累积量函数。第二，累加不仅可以在终止时停止，还可以在任一时刻以概率 \(\beta(S_t)\) 停止，其中 \(\beta : \mathcal{S} \to [0,1]\) 为任意<em>停止函数</em>。第三，在停止时刻 \(K\)，还有一个<em>停止价值</em> \(z(S_K)\) 被加到累加之中，其中 \(z : \mathcal{S} \to \mathbb{R}\) 为任意停止价值函数。停止（stopping）不同于终止（termination）：终止会重置状态，而停止对状态轨迹没有任何影响。在终止时，累加总是停止（\(\beta(\bot) \doteq 1\)），且停止价值为零（\(z(\bot) \doteq 0\)）。形式上，GVF \(v^{c,z}_{\pi,\beta} : \mathcal{S} \to \mathbb{R}\) 定义为</p>
+
+          $$v^{c,z}_{\pi,\beta}(s) \doteq \mathbb{E}_{\pi,\beta}\!\left[\sum_{j=1}^{K} \gamma^{\,j-1} c(S_j) + \gamma^{\,K-1} z(S_K) \;\middle|\; S_0 = s\right],\quad \forall s \in \mathcal{S}, \tag{2}$$
+
+          <p>其中期望以动作由 \(\pi\) 决定、停止时刻 \(K \le L\) 由 \(\beta\) 决定为条件。GVF 给出的是：若从 \(s\) 出发遵循该策略、并按 \(\beta\) 停止，累积量与停止价值之和的期望。</p>
+
+          <p>用 GVF 来表述子任务时，上标函数 \(c, z\) 被视为固定的、定义子任务的部分，而下标函数 \(\pi, \beta\) 是可变的、被视为可能的解。下标函数给出一个策略和一个停止函数，换言之，就是一个<em>选项</em> [10]。<sup>2</sup> 选项是可能的行为与停止方式。若选项 \(\pi, \beta\) 在状态 \(S_t\) 被启动，则 \(A_t\) 及后续动作按 \(\pi\) 选择，直至选项在第 \(K\) 步按 \(\beta\) 结束（即停止）。求解子任务，就是找到一个最大化 (2) 的选项。</p>
+
+          <p class="footnote">脚注 2：最初表述的选项还指定了一个可启动该选项的状态集合。本文不使用这一成分，为简洁起见将其略去。</p>
+
+          <p>主任务是 GVF 任务的一个特例：\(C_t \doteq R_t\)，且不允许停止（\(\beta \doteq 0\) 或 \(z \doteq -\infty\)）。最短路径子任务的定义是：\(C_t \doteq -1\)，在子目标状态处 \(z(s) \doteq 0\)，在其他状态处 \(\beta \doteq 0\) 或 \(z(s) \doteq -\infty\)。GVF 任务涵盖文献中所有常见的子任务，包括那些基于好奇心与内在动机的子任务（例如 [24,25]）。</p>
+
+          <p><em>尊重奖励的子任务</em>是这样的 GVF 任务：其累积量与奖励完全相同，且其停止价值考虑了所停入状态的估计价值。也就是说，对于尊重奖励的子任务，\(c(S_t) \doteq R_t\)，且 \(z\) 基于（但不等同于）\(v_\pi\)。停止价值不应等于估计价值，否则该子任务将近似于主任务，求解它大概不会带来任何新东西。此外，若有多个子任务，每个子任务都应有自己的停止价值。</p>
+
+          <p>本文重点关注这样一类尊重奖励的子任务：其停止价值被设计为鼓励在某个特定状态特征较高时停止的解（选项）。这类<em>特征达成</em>（feature attainment）子任务在多方面都有吸引力，但对本文的主要结论并非必需。使用其他类型的尊重奖励子任务同样不会影响 STOMP 递进的其余部分。</p>
+
+          <p>为了精确描述特征达成子任务，我们需要描述我们的价值函数近似。我们假设状态被表示为一个特征向量 \(\mathbf{x}_t \doteq \mathbf{x}(S_t)\)，其中特征函数 \(\mathbf{x} : \mathcal{S} \to \mathbb{R}^d\)（且 \(\mathbf{x}(\bot) \doteq \vec{0}\)）可以由领域专家提供，也可以是神经网络的隐藏单元激活。我们进一步假设对 \(v_\pi\) 的近似 \(\hat{v}\) 关于 \(\mathbf{x}(s)\) 和可修改的权重向量 \(\mathbf{w} \in \mathbb{R}^d\) 是线性的：</p>
+
+          $$v_\pi(s) \approx \hat{v}(\mathbf{x}(s), \mathbf{w}) \doteq \mathbf{w}^{\!\top}\mathbf{x}(s) \doteq \sum_{i=1}^{d} w_i x_i(s),\quad \forall s \in \mathcal{S}, \tag{3}$$
+
+          <p>其中 \(w_i\) 与 \(x_i(s)\) 分别为 \(\mathbf{w}\) 与 \(\mathbf{x}(s)\) 的各分量。</p>
+
+          <p>非正式地说，求解达成第 \(i\) 个特征的尊重奖励子任务，就是要找到一个既获得大量奖励、又在 \(x_i\) 较高时停止的选项。更正式地，设 \(i\) 是这样一个特征：其在线性近似价值函数 (3) 中的权重 \(w_i\) 随时间变化；令 \(\overline{w}_i\) 表示它的某个最大取值，称为<em>加成权重</em>（bonus weight）。第 \(i\) 个子任务的停止价值函数定义为：估计价值，但用乐观的加成权重 \(\overline{w}_i\) 替换通常的权重 \(w_i\)。也就是说，第 \(i\) 个子任务的停止价值函数为</p>
+
+          $$z^{i}(s) \doteq \mathbf{w}^{\!\top}\mathbf{x}(s) - w_i x_i(s) + \overline{w}_i x_i(s). \tag{4}$$
+
+          <p>量 \((\overline{w}_i - w_i)x_i(s)\) 有时称为<em>停止奖励</em>（stopping bonus），因为它是在状态 \(s\) 停止时超出该状态在主任务上（估计）价值的额外奖励。若 \(x_i(s)\) 为零，则停止奖励为零；要获得大的停止奖励，选项必须停在既有高估计价值、特征 \(i\) 又较高的状态。注意 \(z^i\) 实际上并不依赖 \(w_i\)：内积中含有一项 \(w_i x_i\)，与等式的第二项相消，使 \(w_i\) 实际上被加成权重取代。还要注意，我们用同一个下标/上标 \(i\)——在上标位置表示子任务编号，在下标位置表示特征编号。本文全篇沿用这一约定。这种形式的子任务称为<em>特征达成型尊重奖励子任务</em>。</p>
+
+          <p>一般来说，只有当特征 \(i\) 的权重 \(w_i\)——即它对主任务价值的估计贡献——时高时低时，为达成该特征构建子任务才有用。若 \(w_i\) 从不变化，则它的静态值只需学习一次，永远不需要通过规划来改变。既然 STOMP 递进中所有子任务的最终用途都是规划，这样的子任务就永远不会有用。若 \(w_i\) 确实变化，则其加成权重被设为它的某个较高取值，从而可以学到一个选项，为它变高的时刻做好准备。</p>
+
+          <p>示意性例子（图 1）中使用的尊重奖励子任务是针对走廊状态的表格特征的，加成权重为 \(\overline{w}^h \doteq 1\)，其中 \(h\) 表示走廊状态特征的编号。最短路径子任务使用 \(C_t \doteq -1\)，并在到达走廊状态或终止目标状态时停止。</p>
+
+          <h2>3. 选项学习</h2>
+
+          <p>本节我们给出用于逼近最优价值函数与最优选项的离策略学习算法，这是 STOMP 递进中的第二步。</p>
+
+          <p>我们以一种略显不寻常的方式描述这些算法，从而能够非常紧凑而统一地覆盖所有情形，包括下一节的模型学习情形。首先定义一个通用的 TD（时序差分）误差函数 \(\delta : \mathbb{R}^4 \times [0,1] \to \mathbb{R}\)：</p>
+
+          $$\delta(c, z, v, v', \beta) \doteq c + \beta z + \gamma(1-\beta)v' - v. \tag{5}$$
+
+          <p>其次，定义一个带迹的通用学习更新过程，称为 UpdateWeights&amp;Traces（UWT）：</p>
+
+          $$\begin{aligned}
+          &\textbf{Procedure } \mathrm{UWT}\big(\mathbf{w},\, \mathbf{e},\, \nabla,\, \alpha\delta,\, \rho,\, \gamma\lambda(1-\beta)\big)\!:\\[2pt]
+          &\qquad \mathbf{e} \leftarrow \rho\,(\mathbf{e} + \nabla)\\
+          &\qquad \mathbf{w} \leftarrow \mathbf{w} + \alpha\delta\,\mathbf{e}\\
+          &\qquad \mathbf{e} \leftarrow \gamma\lambda(1-\beta)\,\mathbf{e}
+          \end{aligned}$$
+
+          <p>UWT 的前两个实参是一个权重向量和一个资格迹（eligibility-trace）向量。这两个实参既是输入也是输出；每个时间步都应提供同一对向量。权重向量是学习的最终结果；资格迹是一种帮助信用分配的短期记忆。第三个实参通常是关于权重向量的梯度向量。第四与第六个实参是标量——形式参数的名字只是暗示其用途。最后，第五个实参是离策略学习中使用的标量重要性采样比（在策略学习时应为 1）。请注意，我们并非以规定性的方式使用 UWT；没有什么妨碍我们在 STOMP 递进的各步中使用更高效的学习算法。这里使用 UWT，是为了紧凑地描述 STOMP 递进各步所用的学习算法，同时凸显它们彼此何其相似。</p>
+
+          <p>作为一个例子，下面说明如何用这些工具在主任务上实现在策略的线性 TD(\(\lambda\)) [26]。首先把 \(\mathbf{w}\) 及对应的资格迹向量 \(\mathbf{e} \in \mathbb{R}^d\) 初始化为零。然后让智能体按某个策略 \(\pi\) 行动，并在每个 \(S_t\) 非终止的时间步执行：</p>
+
+          $$\delta \leftarrow \delta\big(R_{t+1},\, 0,\, \hat{v}(\mathbf{x}_t, \mathbf{w}),\, \hat{v}(\mathbf{x}_{t+1}, \mathbf{w}),\, 0\big),\ \text{以及} \tag{6}$$
+
+          $$\mathrm{UWT}\big(\mathbf{w},\, \mathbf{e},\, \nabla_{\mathbf{w}}\hat{v}(\mathbf{x}_t, \mathbf{w}),\, \alpha\delta,\, 1,\, \gamma\lambda\big), \tag{7}$$
+
+          <p>其中 \(\alpha\) 与 \(\lambda\) 分别是步长参数与自举（bootstrapping）参数。注意在线性情形下，(7) 中的 \(\nabla\hat{v}(\mathbf{x}_t, \mathbf{w})\) 就是 \(\mathbf{x}_t\)。</p>
+
+          <p>再举一例：假设策略 \(\pi\) 由 \(\boldsymbol{\theta} \in \mathbb{R}^{d'}\) 参数化，我们还想在演员-评论家（actor-critic）算法 [27–29] 中学习它。这只需在每步中、紧随 (7) 之后再调用一次 UWT：</p>
+
+          $$\mathrm{UWT}\big(\boldsymbol{\theta},\, \mathbf{e}',\, \nabla_{\boldsymbol{\theta}}\ln\pi(A_t\,|\,S_t, \boldsymbol{\theta}),\, \alpha'\delta,\, 1,\, \gamma\lambda'\big), \tag{8}$$
+
+          <p>其中 \(\mathbf{e}' \in \mathbb{R}^{d'}\) 是另一个零初始化的资格迹向量，\(\alpha'\) 与 \(\lambda'\) 是演员（actor）的步长与自举参数。</p>
+
+          <p>现在我们展示如何用这些工具完成 STOMP 递进的第二步：从离策略经验中学习子任务的价值函数与选项。设 \(\mathcal{T} \subset \{1, \ldots, d\}\) 是我们为之设置了子任务的特征集合。每个子任务 \(i \in \mathcal{T}\) 都有一个价值函数权重向量 \(\mathbf{w}^i \in \mathbb{R}^d\) 与一个策略权重向量 \(\boldsymbol{\theta}^i \in \mathbb{R}^{d'}\)，使得 \(\hat{v}(\mathbf{x}(s), \mathbf{w}^i) \doteq \mathbf{w}^{i\top}\mathbf{x}(s) \approx v^{r,z^i}_{\pi^i, \beta^i}(s)\)（如 (2) 所定义），其中 \(r(S_t) \doteq R_t\)，\(\pi^i \doteq \pi(\cdot\,|\,\cdot, \boldsymbol{\theta}^i)\)，并且</p>
+
+          $$\beta^i(s) \doteq \begin{cases} 1, & \text{若 } z^i(s) \ge \mathbf{w}^{i\top}\mathbf{x}(s);\\[2pt] 0, & \text{否则}, \end{cases} \qquad \forall i \in \mathcal{T},\, s \in \mathcal{S}, \tag{9}$$
+
+          <p>且 \(\beta^i(\bot) \doteq 1\)。在此定义下，选项 \(\pi^i, \beta^i\) 在状态 \(s\) 停止，当且仅当停止价值 \(z^i(s)\)——即用加成权重 \(\overline{w}_i\) 替换 \(w_i\) 后的主任务估计价值——大于等于子任务的估计价值。换言之，若继续执行的子任务估计价值优于停止价值，选项就不停止。</p>
+
+          <p>我们是离策略学习，因此需要使用重要性采样比 \(\rho^i_t \doteq \frac{\pi^i(A_t|S_t)}{\mu(A_t|S_t)}\)，其中 \(\mu : \mathcal{A} \times \mathcal{S} \to [0,1]\) 是行为策略（即实际用于选取动作的策略，区别于正在被学习的策略）。对每个子任务 \(i \in \mathcal{T}\)，除 \(\mathbf{w}^i\) 与 \(\boldsymbol{\theta}^i\) 外，我们还有资格迹向量 \(\mathbf{e}^i \in \mathbb{R}^d\) 与 \(\mathbf{e}'^i \in \mathbb{R}^{d'}\)，全部初始化为零。然后，在每个 \(S_t\) 非终止的时间步，对每个 \(i \in \mathcal{T}\) 执行：</p>
+
+          $$\begin{aligned}
+          &\delta \leftarrow \delta\Big(R_{t+1},\; z^i(S_{t+1}),\; \hat{v}(\mathbf{x}_t, \mathbf{w}^i),\; \hat{v}(\mathbf{x}_{t+1}, \mathbf{w}^i),\; \beta^i(S_{t+1})\Big),\\
+          &\mathrm{UWT}\Big(\mathbf{w}^i,\; \mathbf{e}^i,\; \nabla_{\mathbf{w}}\hat{v}(\mathbf{x}_t, \mathbf{w}^i),\; \alpha\delta,\; \rho^i_t,\; \gamma\lambda\big(1-\beta^i(S_{t+1})\big)\Big),\ \text{以及}\\
+          &\mathrm{UWT}\Big(\boldsymbol{\theta}^i,\; \mathbf{e}'^i,\; \nabla_{\boldsymbol{\theta}^i}\ln\pi(A_t\,|\,S_t, \boldsymbol{\theta}^i),\; \alpha'\delta,\; \rho^i_t,\; \gamma\lambda'\big(1-\beta^i(S_{t+1})\big)\Big).
+          \end{aligned} \tag{10}$$
+
+          <p>在该算法下，学到的近似价值 \(\hat{v}(\mathbf{x}(s), \mathbf{w}^i) \doteq \mathbf{w}^{i\top}\mathbf{x}(s)\) 会逼近最优子任务价值 \(v^i_*(s) \doteq \max_{\pi,\beta} v^{r,z^i}_{\pi,\beta}(s)\)（对所有 \(s \in \mathcal{S}\)、\(i \in \mathcal{T}\)），选项 \(\langle\pi(\cdot\,|\,\cdot, \boldsymbol{\theta}^i), \beta^i\rangle\) 会逼近对应的最优选项。在表格情形下，只要有充分的探索、且步长被恰当地衰减，这些近似将趋于精确。</p>
+
+          <figure>
+            <img src="figs/fig2.png" alt="图 2">
+            <figcaption><strong>图 2. 选项学习实验。</strong>算法 (10) 为达成走廊特征的尊重奖励子任务找到了最优选项及其价值函数。红线为估计价值与最优价值之间的均方根误差，趋向于零（左侧刻度）。蓝线为走廊子任务上的估计价值，逼近其最优值 \(v^h_*(s_0) = \gamma^{11} \approx .895\)（右侧刻度）。数据为 100 次运行的平均，阴影为一个标准误。插图中，箭头表示学到的选项策略，红色格子表示该选项停止的状态。（关于图中颜色的解释，请读者参阅本文的网络版。）</figcaption>
+          </figure>
+
+          <p>我们把该算法应用于图 1 示意例子中引入的走廊特征达成子任务，行为策略以相等概率选取全部四个动作：\(\mu(a|s) \doteq 0.25\)，对所有 \(s \in \mathcal{S},\, a \in \mathcal{A}\)。状态特征向量为 one-hot（独热）向量，72 个非终止网格单元对应 \(d = 72\)。策略取 softmax 形式，偏好为线性：</p>
+
+          $$\pi(a\,|\,s, \boldsymbol{\theta}) \doteq \frac{e^{\boldsymbol{\theta}^{\!\top}\boldsymbol{\phi}(s,a)}}{\sum_b e^{\boldsymbol{\theta}^{\!\top}\boldsymbol{\phi}(s,b)}}, \tag{11}$$
+
+          <p>其中状态-动作特征向量 \(\boldsymbol{\phi}(s,a) \in \mathbb{R}^{d'}\) 同样是 one-hot 的（\(d' = 288\)）。所有权重向量都初始化为零，因此初始近似价值函数处处为零，初始策略为均匀随机。参数为 \(\alpha = \alpha' = 0.1\)，\(\lambda = \lambda' = 0\)。</p>
+
+          <p>作为学到的价值函数质量的度量，我们记录每一步估计状态价值与最优状态价值之间、对所有状态取平均的均方根误差（RMSE）；作为策略质量的度量，我们记录每一步起始状态的估计价值 \(\hat{v}^h(s_0) \doteq \hat{v}(s_0, \mathbf{w}^h)\)（见图 2）。与最优价值的误差先是上升——因为 \(\hat{v}^h\) 起初在逼近随机策略的价值——随后随着选项在走廊达成子任务上趋于最优而落向零。估计价值 \(\hat{v}^h(s_0)\) 从零开始，随后因近乎随机的策略误入灰色负奖励区域而下降，最终上升趋向 \(v^h_*(s_0) = \gamma^{11} \approx .895\)，即走廊子任务最优策略下起始状态的价值。</p>
+
+          <p>这些结果表明，演员-评论家算法 (10) 能够从离策略数据中学到正确的选项策略与价值函数。注意该选项或者在走廊状态停止，或者在目标状态停止（图 2 中以红色显示）。尊重奖励的选项在奖励、状态价值与停止奖励之间进行权衡：在右侧房间中靠近走廊状态处，去走廊状态更有利，因为停止奖励加上该状态的价值大于直接去目标状态的价值；而在更靠近目标状态的状态中，直接去目标状态好于折返走廊。</p>
+
+          <p>注意，主任务的策略与价值函数同样可以由演员-评论家算法 (10) 学习——只需把主任务当作又一个子任务（比如子任务 0），并取 \(\beta^0 \doteq 0\)。</p>
+
+          <h2>4. 模型学习</h2>
+
+          <p>本节描述 STOMP 递进的第三步：学习环境的动作转移与选项转移的模型。回忆一下，选项是一个二元组 \(o \doteq (\pi_o, \beta_o)\)，由一个策略和一个停止函数组成。动作是选项的特例：其策略 \(\pi_o\) 总是选择该动作，其停止函数总是停止，即 \(\beta_o(s) = 1\)，对所有 \(s \in \mathcal{S}\)。设 \(\mathcal{O}(s)\) 表示状态 \(s\) 中可用的选项（包括动作）的集合，\(\mathcal{O}\) 表示所有选项的集合（对所有状态取并）。稍微滥用一下记号，我们允许这些选项集合包含智能体已为之学得选项的状态特征编号 \(i \in \mathcal{T}\)；当这样的特征编号出现在期望是选项的位置时，我们指的是对应于该特征的选项。</p>
+
+          <p><em>理想模型</em>以底层环境状态 \(s \in \mathcal{S}\) 表述，并与真实的底层动态完全吻合。像所有模型一样，它由奖励部分和状态转移部分组成。奖励部分是一个函数 \(r : \mathcal{S} \times \mathcal{O} \to \mathbb{R}\)，返回从该状态开始执行该选项所能获得的期望累积折扣奖励：</p>
+
+          $$r(s, o) \doteq \mathbb{E}_{\pi_o, \beta_o}\!\left[\sum_{t=1}^{K} \gamma^{\,t-1} R_t \;\middle|\; S_0 = s\right],\quad \forall s \in \mathcal{S},\, o \in \mathcal{O}(s), \tag{12}$$
+
+          <p>其中期望以动作由 \(\pi_o\) 选择、停止时刻 \(K\) 由 \(\beta_o\) 决定为条件。理想模型的状态转移部分是一个函数 \(p : \mathcal{S} \times \mathcal{S} \times \mathcal{O} \to [0,1]\)，对每个可以启动选项的状态 \(s\)，返回在每个状态 \(s'\) 停止的概率，并按停止前经历的时间折扣：</p>
+
+          $$p(s'\,|\,s, o) \doteq \sum_{t=1}^{\infty} \gamma^{k}\,\Pr\big\{K\!=\!t,\, S_t\!=\!s' \,\big|\, S_0\!=\!s\big\},\quad \forall s \in \mathcal{S},\, o \in \mathcal{O}(s), \tag{13}$$
+
+          <p>其中概率以动作按选项 \(o\) 的策略选择、\(K\) 由其停止函数决定为条件。注意我们把 \(p\) 函数写成带 “\(|\)” 的形式，暗示它是一个概率分布，但当 \(\gamma &lt; 1\) 时它并不是。之所以要采取这一精确形式，是因为选项模型与动作模型必须能在价值迭代等规划方法中互换（见下一节）。</p>
+
+          <p><em>近似模型</em>一般无法访问环境状态，而必须使用由智能体构建的状态表示，可称之为<em>智能体状态</em>（agent state）。与环境状态不同，智能体状态一般不是历史的马尔可夫摘要。本文中我们假设智能体状态是一个特征向量 \(\mathbf{x} \in \mathbb{R}^d\)，可由已知函数 \(\mathbf{x} : \mathcal{S} \to \mathbb{R}^d\) 从环境状态确定。选项近似模型的奖励部分是一个函数 \(\hat{r} : \mathbb{R}^d \times \mathcal{O} \to \mathbb{R}\)，使得</p>
+
+          $$\hat{r}(\mathbf{x}(s), o) \approx r(s, o),\quad \forall s \in \mathcal{S}, \tag{14}$$
+
+          <p>并按某个状态分布（例如行为策略下的状态分布）加权。近似模型的状态转移部分可以取多种形式 [30]。本文使用<em>期望模型</em>（expectation model）[31]，其状态转移部分是一个函数 \(\hat{\mathbf{n}} : \mathbb{R}^d \times \mathcal{O} \to \mathbb{R}^d\)，使得</p>
+
+          $$\hat{\mathbf{n}}(\mathbf{x}(s), o) \approx \sum_{s' \in \mathcal{S}} p(s'\,|\,s, o)\,\mathbf{x}(s') = \mathbb{E}_{o}\!\Big[\gamma^{K}\mathbf{x}(S_{t+K}) \,\Big|\, S_t = s\Big],\quad \forall s \in \mathcal{S}, \tag{15}$$
+
+          <p>同样按某种状态加权（或许由行为策略给出），其中期望以动作按 \(o\) 的策略选择、停止时刻 \(K\) 由 \(o\) 的停止函数决定为条件。</p>
+
+          <p>对于图 1 的示意性例子，我们学习了对应于四个动作的选项模型以及为达成走廊状态的那个尊重奖励选项的模型。近似模型关于状态特征向量是线性的，即</p>
+
+          $$\hat{r}(\mathbf{x}, o) \doteq \mathbf{w}^{o\top}_r \mathbf{x} \qquad \text{以及} \qquad \hat{\mathbf{n}}(\mathbf{x}, o) \doteq \mathbf{W}^{o}\mathbf{x}, \tag{16}$$
+
+          <p>其中每个 \(\mathbf{w}^o_r \in \mathbb{R}^d\) 是学到的权重向量，每个 \(\mathbf{W}^o\) 是一个 \(d \times d\) 矩阵，其行为 \(\mathbf{w}^o_j\)。在这个表格问题中，状态以 one-hot 特征向量表示（\(d = |\mathcal{S}| = 72\)）。为学习这些权重，每个权重向量（\(\mathbf{w}^o_r\) 与 \(\mathbf{w}^o_j\)，\(o \in \mathcal{O},\, j = 1, \ldots, d\)）都配有一个资格迹向量 \(\mathbf{e}^o_r\) 或 \(\mathbf{e}^o_j\)。所有这些向量都初始化为零。智能体按等概率随机策略在两个房间中游荡 50,000 个时间步。在每个 \(S_t\) 非终止的转移 \((S_t, A_t, R_{t+1}, S_{t+1})\) 上，对每个 \(o \in \mathcal{O}\) 执行：</p>
+
+          $$\begin{aligned}
+          &\delta \leftarrow \delta\Big(R_{t+1},\; 0,\; \hat{r}(\mathbf{x}_t, o),\; \hat{r}(\mathbf{x}_{t+1}, o),\; \beta^o(S_{t+1})\Big)\\
+          &\mathrm{UWT}\Big(\mathbf{w}^o_r,\; \mathbf{e}^o_r,\; \nabla\hat{r}(\mathbf{x}_t, o),\; \alpha_r\delta,\; \rho^o_t,\; \gamma\lambda\big(1-\beta^o(S_{t+1})\big)\Big)\\
+          &\text{并且，对每个 } j = 1, \ldots, d:\\
+          &\qquad \delta \leftarrow \delta\Big(0,\; x_{j,t+1},\; \hat{n}_j(\mathbf{x}_t, o),\; \hat{n}_j(\mathbf{x}_{t+1}, o),\; \beta^o(S_{t+1})\Big)\\
+          &\qquad \mathrm{UWT}\Big(\mathbf{w}^o_j,\; \mathbf{e}^o_j,\; \nabla\hat{n}_j(\mathbf{x}_t, o),\; \alpha_p\delta,\; \rho^o_t,\; \gamma\lambda\big(1-\beta^o(S_{t+1})\big)\Big),
+          \end{aligned} \tag{17}$$
+
+          <p>其中 \(x_{j,t+1}\) 表示 \(\mathbf{x}_{t+1}\) 的第 \(j\) 个分量，\(\hat{n}_j\) 表示 \(\hat{\mathbf{n}}\) 所返回向量的第 \(j\) 个分量。这种用 TD(\(\lambda\)) 算法学习世界的时间抽象模型的方法由 Sutton 提出 [32,33, 17.2 节]。参数为 \(\alpha_r = \alpha_p = 0.1\)，\(\lambda = 0\)。</p>
+
+          <figure>
+            <img src="figs/fig3.png" alt="图 3">
+            <figcaption><strong>图 3. 模型学习实验。</strong>走廊达成选项模型的均方根误差在离策略训练下降向零。<em>插图</em>：在不同时刻 A–D 的模型被评估其在规划中的效用；越靠后、越精确的模型使规划更快地达到更好的策略。所有曲线为 100 次运行的平均。</figcaption>
+          </figure>
+
+          <p>上述过程使我们能高效地同时学习转移模型与奖励模型，如图 3 所示。我们还评估了使用不完善模型进行规划的影响，规划算法见下一节，结果见插图。模型训练约 20,000 步后，规划即可达到接近最优的性能。继续训练会降低模型误差，但在这个环境中并不会显著改善规划。经过 50,000 步之后的最终模型被用于图 1 中的规划结果。</p>
+
+          <p>线性期望模型并非环境模型的最一般形式，但仍可能是一个好的选择。更一般的是<em>分布模型</em>——其转移部分能够按正确的联合分布产生结果状态。分布模型在理论上很重要，并且在可以假定分布具有特殊形式（例如高斯）时已被有效地使用，如 PILCO 方法 [34]。一般而言，分布模型是非常庞大的对象，当 \(d\) 很大时将笨重到无法使用（除非分布具有特定形式，例如高斯）。所幸的是，若价值函数关于状态特征是线性的，那么在规划中使用期望模型不会带来任何一般性的损失 [31,30]。</p>
+
+          <p>更深层的问题在于：没有任何模型能够既完备又准确，因为世界远比智能体庞大和复杂 [35]。期望模型是从容接受这一事实的一种策略。</p>
+
+          <h2>5. 用选项进行规划</h2>
+
+          <p>我们的规划方法近似于异步价值迭代——一种经典的运筹学有限 MDP 规划算法——并扩展到选项 [10]。在表格（非近似）算法中，状态价值估计 \(V(s)\)（对所有 \(s \in \mathcal{S}\)）被任意初始化，然后按某种顺序逐一更新：</p>
+
+          $$V(s) \leftarrow \max_{o \in \mathcal{O}(s)}\left[r(s, o) + \sum_{s' \in \mathcal{S}} p(s'\,|\,s, o)\,V(s')\right], \tag{18}$$
+
+          <p>其中 \(r\) 与 \(p\) 是选项 \(o\) 理想模型的奖励部分与状态转移部分（如上一节定义），\(\mathcal{O}(s)\) 是状态 \(s\) 中被考虑的选项集合，可以包含全部或部分可用的原子动作。若 \(\mathcal{O}(s)\) 恰好就是原子动作，则 \(\hat{p}(s'|s,o)\) 恰为状态转移概率乘以 \(\gamma\)，而一般形式 (18) 退化为经典的价值迭代。</p>
+
+          <p>在我们的规划方法——<em>近似价值迭代</em>（approximate value iteration, AVI）——中，估计价值函数不再以表 \(V(s)\) 维护，而是以参数化形式 \(\hat{v}(\mathbf{x}(s), \mathbf{w})\) 维护，其中特征函数 \(\mathbf{x} : \mathcal{S} \to \mathbb{R}^d\)、权重向量 \(\mathbf{w} \in \mathbb{R}^d\)、且 \(d \ll |\mathcal{S}|\)。此外，规划器迭代的对象是状态特征向量 \(\mathbf{x} \in \mathbb{R}^d\) 而非环境状态 \(s \in \mathcal{S}\)。本文使用线性形式 \(\hat{v}(\mathbf{x}, \mathbf{w}) \doteq \mathbf{w}^{\!\top}\mathbf{x}\)，它与期望模型配合良好，但一般来说任何可微的参数化形式均可使用。权重向量被任意初始化，然后对某个状态特征向量序列中的每个 \(\mathbf{x}\) 依次更新：</p>
+
+          $$\mathbf{w} \leftarrow \mathbf{w} + \alpha\left(\max_{o \in \mathcal{O}(\mathbf{x})}\Big[\hat{r}(\mathbf{x}, o) + \hat{v}\big(\hat{\mathbf{n}}(\mathbf{x}, o), \mathbf{w}\big)\Big] - \hat{v}(\mathbf{x}, \mathbf{w})\right)\nabla_{\mathbf{w}}\hat{v}(\mathbf{x}, \mathbf{w}), \tag{19}$$
+
+          <p>其中 \(\alpha > 0\) 是步长参数，\(\hat{r}\) 与 \(\hat{\mathbf{n}}\) 是上一节所述近似模型的奖励部分与转移部分。</p>
+
+          <p>(19) 中的量 \(\hat{r}(\mathbf{x}, o) + \hat{v}(\hat{\mathbf{n}}(\mathbf{x}, o), \mathbf{w})\) 称为由 \(\mathbf{x}\) 表示的状态在选项 \(o\) 的模型向前投影、并使用权重 \(\mathbf{w}\) 给出的近似价值函数时的<em>备份值</em>（backed-up value）。对一个状态和一个选项计算一次备份值，在我们的结果图（例如图 1 的横轴）中计为一次规划前瞻操作。备份值是一个目标，类似于 (18) 中方括号内的量。式 (19) 是朝备份值方向的标准随机梯度下降更新（按强化学习中的常见做法，忽略更新对目标本身的影响）。注意 (18) 中对 \(|\mathcal{S}|\) 项求和的运算，在 (19) 中被一次 \(\hat{\mathbf{n}}\) 调用取代，其复杂度关于模型参数个数是线性的（例如线性情形下仅为 \(d^2\)，而 \(d \ll |\mathcal{S}|\)）。如前文所述，只要价值函数关于状态特征向量 \(\mathbf{x}\) 是线性的，这样做不会引入任何额外的近似误差 [31]。</p>
+
+          <p>近似价值迭代 (19) 被应用于双房间网格世界，得到图 1 中的结果。我们从完整状态集 \(\mathcal{S}\) 中随机采样状态 \(s\)，计算其特征向量 \(\mathbf{x}(s)\)，然后对每个状态依次执行 (19)。权重向量 \(\mathbf{w}\) 初始化为零。动作与选项的模型是按上一节所述、经 50,000 个随机步的离策略方法学得的模型。步长参数为 \(\alpha = 1\)。使用未学完全的模型的更多规划结果见图 3 插图。</p>
+
+          <p>本文的预设是：选项的模型通常是准确而稳定的，而近似价值函数则尚未被完全学好、也不稳定（否则就不需要进一步规划了）。这些假设值得注意，也值得推敲。当然存在它们适用的情形。例如在国际象棋中，博弈动态的模型是完全已知的（也本可以学得），但几乎所有状态的价值都只能近似，而且规划问题如此之大，以致它从未被彻底解决，状态价值也从未被全部精确知晓。</p>
+
+          <p>有用选项的首要定义是：其模型在某个状态上取得 (18) 或 (19) 中的最大值，从而对规划产生实际影响。为了使备份值大（从而更可能取得最大值），我们当然要寻找使选项期间累积奖励 \(r(s, o)\) 大的选项——这是尊重奖励选项的要点。我们还希望备份值的第二项也大，这在选项终止于高近似价值的状态时得以实现——这是采用乐观加成权重的原因。我们要寻找的选项，是那些产生高奖励、并把环境驱动到那些偶尔具有高价值的状态的选项。</p>
+
+          <h2>6. 停止奖励很重要</h2>
+
+          <p>在第 2 节中，我们借助加成权重 \(\overline{w}_i\) 定义了达成任意特征 \(i\) 的尊重奖励子任务；加成权重决定了在特征 \(x_i(s)\) 较高的状态 \(s\) 停止时的停止奖励（stopping bonus）\((\overline{w}_i - w_i)x_i(s)\)。加成权重控制停止奖励的大小，从而控制达成特征 \(i\) 与获取奖励之间的权衡，因此加成权重是子任务的一个重要参数。至此我们只考虑了 \(\overline{w}_i \doteq 1\) 的情形。现在我们评估不同加成权重选择的影响，尤其要说明：非常大的加成权重所产生的子任务，其解会紧密逼近最短路径选项。</p>
+
+          <figure>
+            <img src="figs/fig4.png" alt="图 4">
+            <figcaption><strong>图 4.</strong> 在加成权重 \(\overline{w}^h\) 取不同值时学到的尊重奖励选项。</figcaption>
+          </figure>
+
+          <p>图 4 展示了在双房间网格世界中，对 \(\overline{w}^h \in \{0.1, 1, 10, 100\}\) 各取值学到的尊重奖励选项。\(\overline{w}^h \doteq 1\) 的情形我们已经见过：其学到的选项走一条绕开灰色区域（每步 −1 奖励）的迂回路径。而对于最大的加成权重 \(\overline{w}^h \doteq 100\)，学到的选项走通往走廊状态的最短路径；\(\overline{w}^h \doteq 10\) 时学到的选项行为居中。注意这些策略是随机的；图中箭头只显示被选概率最大的动作。\(\overline{w}^h \doteq 0.1\) 的选择对本任务而言仍是乐观的，因为在学习这些选项时，主任务的估计价值函数仍处于其初始值零。在这种情形下，学到的选项在第一个房间中仍然避开负奖励区域，但在第二个房间中，它比其余三种情形更倾向直奔目标状态、而较少奔向走廊状态。正如预期，较小的 \(\overline{w}_i\) 使得达成特征 \(i\) 变得不那么重要。</p>
+
+          <figure>
+            <img src="figs/fig5.png" alt="图 5">
+            <figcaption><strong>图 5.</strong> 加成权重 \(\overline{w}^h\) 对规划效率的影响。</figcaption>
+          </figure>
+
+          <p>对这四个选项中的每一个，我们继续执行 STOMP 递进的其余步骤：学习选项的模型，然后用该模型进行近似价值迭代规划。四种情形下规划的进展仍以起始状态的估计价值来评估（见图 5）。蓝线（\(\overline{w}^h \doteq 1\)）与紫线（\(\overline{w}^h \doteq 100\)）复现了图 1 的结果：尊重奖励的子任务可以带来比最短路径子任务快得多的规划。绿线（\(\overline{w}^h \doteq 10\)）表明，尊重奖励子任务的优势对加成权重的选择是稳健的。\(\overline{w}^h \doteq 0.1\) 的情形则好坏参半：起初规划最快，大概是因为学到的选项本身就紧密逼近最优策略；但按此度量，从长期看规划反而受阻。</p>
+
+          <h2>7. 在更大的随机网格世界中的 STOMP</h2>
+
+          <p>本节我们在一个具有随机动态的更大问题上，使用多个子任务与选项，进一步检验尊重奖励子任务与 STOMP 递进的思想。我们还把尊重奖励的方法与本征选项（eigenoptions）[36,37]、选项-评论家架构（option-critic）[38]、以及（再次）最短路径选项进行比较和对照。对这四种产生选项的方式，我们都学习其选项的模型，并完全按照本文前述方式将模型用于规划。</p>
+
+          <figure>
+            <img src="figs/fig6.png" alt="图 6">
+            <figcaption><strong>图 6. 四房间网格世界及为达成其走廊状态 H1–H4 而学到的四个尊重奖励选项。</strong>起始状态以绿色高亮。箭头表示学到的选项在每个状态下最偏好的动作（实际策略是随机的），红色格子是选项确定性停止的状态。</figcaption>
+          </figure>
+
+          <p>用于这些比较的更大问题是图 6 四幅子图中所示的四房间回合制网格世界：起始状态在左上房间（以绿色高亮），终止目标状态在右下房间。与双房间网格世界一样，到达目标获得 +1 奖励并结束回合，穿过灰色区域每步产生 −1 奖励，其余转移的奖励为零。折扣因子同样为 \(\gamma = 0.99\)，同样有四个朝四个方向移动的动作，但现在它们是<em>随机的</em>：只以概率 2/3 朝预期方向移动，以各 1/9 的概率朝其余三个方向之一移动。若（随机化之后的）移动方向被墙挡住，则智能体位置不变。</p>
+
+          <p>对于尊重奖励的方法，我们定义了四个特征达成型尊重奖励子任务，分别指向达成四个走廊状态 H1–H4 之一的特征，并用第 3 节所述算法学到了其最优选项的紧密近似。四个子任务的加成权重均为 \(\overline{w}_i = 1\)。学到的选项如图 6 所示——策略以箭头表示、停止状态以红色格子表示。选项大体上走通往走廊或目标状态的最短路径，但负奖励区域使某些选项偏好更长的路径；特别是，在左下房间中，选项经常绕开灰色区域走一条迂回路线。步长参数为 \(\alpha = 0.05\)。图 7 展示了四个选项的学习进程。</p>
+
+          <figure>
+            <img src="figs/fig7.png" alt="图 7">
+            <figcaption><strong>图 7. 四房间网格世界中四个尊重奖励选项价值函数的离策略学习。</strong>对每个选项，学到的价值函数与最优价值函数之差降至接近零（红线，左侧刻度），同时其在起始状态的价值上升趋向最优值（蓝线，右侧刻度）。</figcaption>
+          </figure>
+
+          <p><em>本征选项</em>（eigenoptions）被定义为带有与主任务奖励无关的内在奖励的子任务的解 [36,37]。这些内在奖励由后继表示（successor representation）构造，作为对环境连通拓扑的图拉普拉斯算子的近似。我们定义了四个子任务，分别对应近似图拉普拉斯算子的前四个特征向量（按最大特征值排序）。用我们的记号，第 \(i\) 个子任务是最大化 GVF (2)，其中 \(z(S_K) \doteq 0\) 且 \(C_t \doteq \mathbf{e}_i^{\!\top}\big(\mathbf{x}(S_t) - \mathbf{x}(S_{t-1})\big)\)，\(\mathbf{e}_i\) 为第 \(i\) 个特征向量。停止被视为一个特殊动作 [37]，其动作价值被定义为零（因此无需学习）。在我们的实验中，其余动作的价值用随机行为策略下的单步 Q 学习来学习。最后，选项被定义为对这些动作价值的贪心策略。</p>
+
+          <p>选项-评论家架构则采用另一种方式来发现选项：不使用显式的子任务，也不使用主任务奖励之外的奖励信号 [38]。选项被随机初始化，然后沿一个全局目标函数的梯度上升。我们使用了 DeepMind 软件套件中选项-评论家架构的一个重新实现。每次运行时，该软件都会从求解主任务的经验中产生一组新的选项。</p>
+
+          <p>最后，我们按前文针对较小网格世界所述的同样方式，为四房间网格世界的走廊状态近似求得四个最短路径选项。对每个走廊，创建一个 GVF 子任务：对所有 \(t\)，\(C_t \doteq -1\)；在走廊状态处 \(z(s) \doteq 0\)，其他状态处为 \(-\infty\)。</p>
+
+          <p>给定以上四种方式产生的选项以及对应原子动作的选项，我们按本文前述方式计算它们的模型并进行规划。尊重奖励选项的模型学习进程的细节见附录 A。作为规划进展的度量，我们记录 AVI (19) 每一步之后起始状态的近似价值。图 8 给出这些规划结果。</p>
+
+          <figure>
+            <img src="figs/fig8.png" alt="图 8">
+            <figcaption><strong>图 8.</strong> 使用以不同方式发现的选项的模型，在四房间网格世界中的规划进展。</figcaption>
+          </figure>
+
+          <p>使用尊重奖励选项模型的规划最快，其次是最短路径选项、本征选项和选项-评论家选项。仅使用动作模型的规划起初慢于使用本征选项模型的规划，但随后变快，并且按此性能度量最终略微超过所有其他方法。仅用动作情形的渐近优势可能并不显著；请记住这些是估计价值而非实际价值。这一差异的一个例子是：许多方法的估计价值都略微超过了实际价值的最大可能值 \(v_*(s_0)\)，这大概源于随机环境导致的最大化偏差（maximization bias）[39,40]。实际价值可以通过平均蒙特卡洛回报直接估计，但那样数据的噪声更大，方法之间的差异更难分辨（见附录 B）。鉴于选项-评论家只考虑主任务奖励，其表现相对较差可能令人意外；附录 C 的进一步考察表明，这些选项在状态空间的大部分区域中学得很差。</p>
+
+          <p>在四房间网格世界中，当选项将被用于 STOMP 递进时，尊重奖励的选项看起来比其他子任务表述更为合适。我们在双房间网格世界中看到的优势，在扩展到更大的问题、多个子任务与选项、以及随机动态时依然保持。</p>
+
+          <h2>8. 结论与未来工作</h2>
+
+          <p>本文进一步发展了四个思想，其中没有一个是全然新颖的。最重要的是<em>尊重原问题奖励的子任务</em>这一思想：既在累积量上尊重奖励，又在停止价值中考虑所停入状态的估计价值。尊重奖励的子任务只是所有可能子任务中极小的一个子集，但它们在基于模型的强化学习中可能是最重要的。第二个思想是用于发展时间抽象认知结构的 STOMP 递进——一个古老的想法，本文以比先前工作更细致、更具一般性的方式对其做了阐释。第三个思想——可以说既是最新颖也是最未经检验的——是<em>达成状态特征</em>的子任务。它们是尊重奖励子任务中一类有吸引力的子集，因为它们在不要求状态完全可观测的前提下，达成了与某个状态相关的目标。达成某个状态特征可以是有效计划的一部分，而特征达成把选项发现问题归约为决定要最大化哪些特征的问题。最后，本文发展的第四个思想是以通用 TD 误差 (5) 和通用更新过程（UWT）来组织学习算法的结构。</p>
+
+          <p>未来的工作可以在几个重要方面扩展本文的成果。一个自然的下一步，是演示 STOMP 递进的所有步骤<em>同时</em>而非如本文这样按顺序进行。这看起来是直接的，但无疑会出现一些新问题。另一个自然的扩展是推广到一般的（非 one-hot）线性函数近似与多步资格迹。虽然此处描述的算法机制可以立即应用于这两种情形，但本文的实验并未实际使用这些功能。一个显而易见的进一步扩展是使用深度学习神经网络做非线性函数近似。然而，更好的做法或许是保留线性函数近似而扩展特征表示，从而保住线性函数近似与期望模型这一有利组合。一个相关的问题是从递进的后期阶段向前期阶段的反馈。例如，由（尚待发明的）搜索控制方法所评判的规划有效性，应当影响哪些模型被用于规划、哪些特征被用于构造特征达成选项及其模型。实际上，先于 STOMP 的特征构造步骤最终也应受特征在学习与规划各阶段效用的影响。这一扩展或可称为 FCSTOMP，或 “Oak” 架构（Options And Knowledge，选项与知识 [41]）。</p>
+
+          <p>本文中我们只把规划用于改进主任务的价值函数。一个自然而不那么显然的扩展，是把规划用于改进各子任务的价值函数。再进一步扩展，凡是具有通用价值函数形式的东西，按理都应当既可以学习也可以规划。由于我们把环境的转移模型表述为一组 GVF，一个引人遐想的可能是：模型本身也可以被规划。也就是说，转移模型的高层部分可以从低层部分规划出来。例如，任何选项的模型都可以通过用原子动作的模型进行规划而构造出来。这种规划——从关于世界如何运作的低层知识得出关于世界如何运作的结论——似乎配得上<em>推理</em>（reasoning）之名。</p>
+
+          <h2>利益冲突声明</h2>
+
+          <p>作者声明，他们没有任何已知的、可能影响本文所报告工作的经济利益竞争或个人关系。</p>
+
+          <h2>数据可用性</h2>
+
+          <p>本文所述研究未使用任何数据。</p>
+
+          <h2>致谢</h2>
+
+          <p>作者感谢 Joseph Modayil、Martha White、Michael Bowling 和 Mark Ring 的有益讨论，感谢匿名审稿人帮助厘清了本文的贡献，尤其感谢 Martin Klissarov 协助分析我们的选项-评论家结果，以及 Francesco Visin 对早期稿件的深刻反馈。我们还感谢 John Aslanides 提供产生选项-评论家选项的软件。</p>
+
+          <h2>附录 A. 四房间网格世界中的额外结果</h2>
+
+          <p>在第 7 节中，我们展示了使用四个特征达成型尊重奖励子任务的 STOMP 递进的结果。本附录给出有关模型学习（图 A.1）以及用未学完善的模型进行规划（图 A.2）的额外结果。</p>
+
+          <figure>
+            <img src="figs/figA1.png" alt="图 A.1">
+            <figcaption><strong>图 A.1. 四房间网格世界中的模型学习。</strong>四个选项各自的模型转移部分（蓝色，右侧刻度）与奖励部分（红色，左侧刻度）的学习进程。所有情形下误差都显著减小，但此处误差永远不会收敛到零，因为环境动态是随机的。所有曲线为 30 次运行的平均，阴影表示标准误。</figcaption>
+          </figure>
+
+          <figure>
+            <img src="figs/figA2.png" alt="图 A.2">
+            <figcaption><strong>图 A.2.</strong> 使用不同训练量下学得的近似模型进行规划的表现，对应图 A.1 中的竖直虚线。</figcaption>
+          </figure>
+
+          <h2>附录 B. 规划性能的蒙特卡洛估计</h2>
+
+          <p>在全文中，我们展示规划结果时都以起始状态的估计价值 \(\hat{v}(s_0, \mathbf{w})\) 作为由状态价值诱导的策略 \(\pi_{\mathbf{w}}\) 的价值的替代指标。然而，在某些情形下 \(\hat{v}(s_0, \mathbf{w})\) 是 \(v_{\pi_{\mathbf{w}}}(s_0)\) 的一个糟糕替代。这种偏差的一个例子是：在规划的早期阶段，价值估计总是接近零——因为 \(\mathbf{w}\) 从接近零开始且 \(\hat{v}\) 关于 \(\mathbf{w}\) 线性——而 \(v_{\pi_{\mathbf{w}}}(s_0)\) 依环境而定可正可负。具体来说，在我们最初的示意性例子——带 −1 奖励区域的双房间网格世界——中，初始回报中会含有若干 −1，总体上很可能为负，而规划初期的估计价值（见图 1）却略为正。</p>
+
+          <p>在本附录中，我们用对 \(v_{\pi_{\mathbf{w}}}(s_0)\) 更直接的蒙特卡洛估计重做全文所有的规划结果。</p>
+
+          <p>首先需要明确 \(\pi_{\mathbf{w}}\) 的定义。设 \(g(s)\) 表示在给定主任务当前状态价值权重向量 \(\mathbf{w}\) 以及模型 \(\hat{r}\)、\(\hat{\mathbf{n}}\) 时，状态 \(s\) 中的贪心选项：</p>
+
+          $$g(s) \doteq \arg\max_{o \in \mathcal{O}}\Big[\hat{r}(\mathbf{x}(s), o) + \hat{v}\big(\hat{\mathbf{n}}(\mathbf{x}(s), o), \mathbf{w}\big)\Big],\quad \forall s \in \mathcal{S}. \tag{B.1}$$
+
+          <p>对于 \(g(s)\) 是动作的状态 \(s\)，\(\pi_{\mathbf{w}}\) 被定义为确定性地采取该动作；对于 \(g(s)\) 是选项的状态，\(\pi_{\mathbf{w}}\) 被定义为按该选项的 softmax 策略 (11) 给出的概率随机选取动作。</p>
+
+          <p>在规划过程中，每次按 (19) 更新 \(\mathbf{w}\) 之后，我们在真实环境动态下遵循 \(\pi_{\mathbf{w}}\) 生成一条从起始状态到终止的轨迹。该轨迹上的回报被记录为 \(v_{\pi_{\mathbf{w}}}(s_0)\) 的一个含噪蒙特卡洛估计。若轨迹在 1000 步后仍未终止，则用部分回报作为回报的估计（\(\gamma^{1000} \approx 0.00004\)）。为降低噪声，这些估计先对 30 次运行取平均，再在若干次更新的分箱（bin）内取平均，得到下面的图。图 B.1 与 B.2 使用的分箱大小为 10，图 B.3–B.5 使用的分箱大小为 50。所有情形中，最初几百次更新的值均为负，未在图中显示（在零处截断）。</p>
+
+          <figure>
+            <img src="figs/figB1.png" alt="图 B.1">
+            <figcaption><strong>图 B.1.</strong> 与图 1 相同的实验，但使用价值的蒙特卡洛估计。</figcaption>
+          </figure>
+
+          <figure>
+            <img src="figs/figB2.png" alt="图 B.2">
+            <figcaption><strong>图 B.2.</strong> 与图 3 插图相同的实验，但使用价值的蒙特卡洛估计。</figcaption>
+          </figure>
+
+          <figure>
+            <img src="figs/figB3.png" alt="图 B.3">
+            <figcaption><strong>图 B.3.</strong> 与图 5 相同的实验，但使用价值的蒙特卡洛估计。</figcaption>
+          </figure>
+
+          <figure>
+            <img src="figs/figB4.png" alt="图 B.4">
+            <figcaption><strong>图 B.4.</strong> 与图 8 相同的实验，但使用价值的蒙特卡洛估计。</figcaption>
+          </figure>
+
+          <figure>
+            <img src="figs/figB5.png" alt="图 B.5">
+            <figcaption><strong>图 B.5.</strong> 与图 A.2 相同的实验，但使用价值的蒙特卡洛估计。</figcaption>
+          </figure>
+
+          <h2>附录 C. 理解选项-评论家的表现</h2>
+
+          <p>如正文所讨论的，用选项-评论家选项进行规划的糟糕表现（图 8 与 B.4）乍看可能令人意外，因为这些选项也是尊重奖励的。进一步的考察凸显了两个分布选择的重要性：我们从哪个状态分布中学习选项，以及执行 AVI 时用哪个分布采样状态特征向量。</p>
+
+          <p>在四房间网格世界中，正如预期，选项-评论家学到了能够稳定到达目标状态的接近最优的策略。然而，由于选项-评论家是一种在策略（on-policy）方法，它并不能在整个状态空间上学到准确的选项价值估计，而只能在选项可能访问到的那部分状态上学到——见图 C.1 中有代表性的已学策略与图 C.2 中的停止概率。由于我们执行 AVI 时按随机顺序选取状态特征向量 \(\mathbf{x}\)，就会有多个价值不准确的状态特征向量拖累规划性能，即便我们学到的模型非常准确（见图 C.3）。</p>
+
+          <figure>
+            <img src="figs/figC1.png" alt="图 C.1">
+            <figcaption><strong>图 C.1.</strong> 一次代表性运行中选项-评论家方法学到的选项策略。箭头表示每个状态中的贪心动作，数字表示该动作被采取的概率（实际策略是随机的）。绿色越深表示该状态下策略越接近确定性。</figcaption>
+          </figure>
+
+          <figure>
+            <img src="figs/figC2.png" alt="图 C.2">
+            <figcaption><strong>图 C.2.</strong> 上方图 C.1 所示选项策略的停止概率。绿色越深表示该选项在该状态停止得越频繁。在此情形下，从起始状态 S 出发，选项 1 在到达走廊状态之前不太可能停止，随后选项 3 在到达目标状态之前不太可能停止。</figcaption>
+          </figure>
+
+          <figure>
+            <img src="figs/figC3.png" alt="图 C.3">
+            <figcaption><strong>图 C.3.</strong> 使用一个选项-评论家选项在四房间网格世界中的模型学习。选项-评论家所学选项之一的模型转移部分（蓝色，右侧刻度）与奖励部分（红色，左侧刻度）的学习进程。所有曲线为 30 次运行的平均。</figcaption>
+          </figure>
+
+          <p>更有效的更新状态选取技术——即所谓的<em>搜索控制</em>（search-control）问题——或许能让选项-评论家学到的选项更有效，但这目前仍是一个开放问题。</p>
+
+          <p>图 C.1 与 C.2 所示的选项-评论家学到的选项，凸显了把停止价值定义得<em>不同于</em>选项所停入状态的估计价值的重要性。由于选项-评论家没有这样做，它很少学到四个彼此不同且有用的选项：选项-评论家学到的某些选项，在状态空间的大部分区域看起来常常像随机策略。注意，采用不同的停止价值——例如斟酌成本（deliberation cost）[42]——并不能完全解决这一问题，因为底层方法本质上是在策略的。这一讨论凸显了在设计子任务时考虑选项模型将如何被用于规划的重要性。</p>
+
+          <h2>参考文献</h2>
+
+          <ol class="refs">
+            <li>E.D. Sacerdoti, Planning in a hierarchy of abstraction spaces, Artif. Intell. 5 (2) (1974) 115–135.</li>
+            <li>C.A. Knoblock, Automatically generating abstractions for planning, Artif. Intell. 68 (2) (1994) 243–302.</li>
+            <li>G. Konidaris, L.P. Kaelbling, T. Lozano-Perez, From skills to symbols: learning symbolic representations for abstract high-level planning, J. Artif. Intell. Res. 61 (2018) 215–289.</li>
+            <li>S. Hochreiter, J. Schmidhuber, Long short-term memory, Neural Comput. 9 (8) (1997) 1735–1780.</li>
+            <li>Y. LeCun, L. Bottou, Y. Bengio, P. Haffner, Gradient-based learning applied to document recognition, Proc. IEEE 86 (11) (1998) 2278–2324.</li>
+            <li>V. Mnih, K. Kavukcuoglu, D. Silver, A.A. Rusu, J. Veness, M.G. Bellemare, A. Graves, M. Riedmiller, A.K. Fidjeland, G. Ostrovski, S. Petersen, C. Beattie, A. Sadik, I. Antonoglou, H. King, D. Wierstra, S. Legg, D. Hassabis, Human-level control through deep reinforcement learning, Nature 518 (2015) 529–533.</li>
+            <li>R.L. Rivest, R.E. Schapire, Diversity-based inference of finite automata, J. ACM 41 (3) (1994) 555–589.</li>
+            <li>M. Littman, R.S. Sutton, S. Singh, Predictive representations of state, Adv. Neural Inf. Process. Syst. 14 (2002).</li>
+            <li>H. Jaeger, Observable operator models for discrete stochastic time series, Neural Comput. 12 (6) (2000) 1371–1398.</li>
+            <li>R.S. Sutton, D. Precup, S. Singh, Between MDPs and semi-MDPs: a framework for temporal abstraction in reinforcement learning, Artif. Intell. 112 (1–2) (1999) 181–211.</li>
+            <li>S.P. Singh, A.G. Barto, N. Chentanez, Intrinsically motivated reinforcement learning, in: Advances in Neural Information Processing Systems, 2004.</li>
+            <li>J. Sorg, S.P. Singh, Linear options, in: Proceedings of the International Conference on Autonomous Agents and Multiagent Systems, 2010.</li>
+            <li>D. Silver, K. Ciosek, Compositional planning using optimal option models, in: Proceedings of the International Conference on Machine Learning, 2012.</li>
+            <li>M.B. Ring, Representing knowledge as forecasts (and state as knowledge), arXiv:2112.06336, 2021.</li>
+            <li>V. Veeriah, Discovery in Reinforcement Learning (Doctoral dissertation), Department of Computer Science and Engineering, University of Michigan, 2022, See Chapter 7.</li>
+            <li>A. McGovern, A.G. Barto, Automatic discovery of subgoals in reinforcement learning using diverse density, in: Proceedings of the International Conference on Machine Learning, 2001.</li>
+            <li>Ö. Simsek, A.G. Barto, Using relative novelty to identify useful temporal abstractions in reinforcement learning, in: Proceedings of the International Conference on Machine Learning, 2004.</li>
+            <li>Ö. Simsek, A.P. Wolfe, A.G. Barto, Identifying useful subgoals in reinforcement learning by local graph partitioning, in: Proceedings of the International Conference on Machine Learning, 2005.</li>
+            <li>M. Jaderberg, V. Mnih, W.M. Czarnecki, T. Schaul, J.Z. Leibo, D. Silver, K. Kavukcuoglu, Reinforcement learning with unsupervised auxiliary tasks, in: Proceedings of the International Conference on Learning Representations, 2017.</li>
+            <li>M.C. Machado, A. Barreto, D. Precup, M. Bowling, Temporal abstraction in reinforcement learning with the successor representation, J. Mach. Learn. Res. 24 (2023) 1–69.</li>
+            <li>A. Solway, C. Diuk, N. Cordova, D. Yee, A.G. Barto, Y. Niv, M. Botvinick, Optimal behavioral hierarchy, PLoS Comput. Biol. 10 (8) (2014).</li>
+            <li>R.S. Sutton, J. Modayil, M. Delp, T. Degris, P.M. Pilarski, A. White, D. Precup, Horde: a scalable real-time architecture for learning knowledge from unsupervised sensorimotor interaction, in: Proceedings of the International Conference on Autonomous Agents and Multiagent Systems, 2011.</li>
+            <li>J. Modayil, A. White, R.S. Sutton, Multi-timescale nexting in a reinforcement learning robot, Adapt. Behav. 22 (2) (2014) 146–160.</li>
+            <li>A. Baranes, P.-Y. Oudeyer, Active learning of inverse models with intrinsically motivated goal exploration in robots, Robot. Auton. Syst. 61 (1) (2013) 49–73.</li>
+            <li>B. Eysenbach, A. Gupta, J. Ibarz, S. Levine, Diversity is all you need: learning skills without a reward function, in: Proceedings of the International Conference on Learning Representations, 2019.</li>
+            <li>R.S. Sutton, Learning to predict by the methods of temporal differences, Mach. Learn. 3 (1988) 9–44 (important erratum p. 377).</li>
+            <li>R.S. Sutton, Temporal Credit Assignment in Reinforcement Learning (PhD dissertation), Department of Computer Science, University of Massachusetts, Amherst, 1984.</li>
+            <li>R.S. Sutton, D.A. McAllester, S.P. Singh, Y. Mansour, Policy Gradient Methods for Reinforcement Learning with Function Approximation, In Advances in Neural Information Processing Systems, vol. 12, MIT Press, Cambridge, MA, 2000, pp. 1057–1063.</li>
+            <li>V.R. Konda, J.N. Tsitsiklis, On actor-critic algorithms, SIAM J. Control Optim. 42 (4) (2003) 1143–1166.</li>
+            <li>K. Kudashkina, Model-based Reinforcement Learning Methods for Developing Intelligent Assistants (PhD dissertation), Department of Engineering, University of Guelph, 2022.</li>
+            <li>Y. Wan, M. Zaheer, A. White, M. White, R.S. Sutton, Planning with expectation models, in: Proceedings of the International Joint Conference on Artificial Intelligence, 2019.</li>
+            <li>R.S. Sutton, TD models: modeling the world at a mixture of time scales, in: Proceedings of the International Conference on Machine Learning, 1995.</li>
+            <li>R.S. Sutton, A. Barto, Reinforcement Learning: An Introduction, 2nd ed., MIT Press, 2018.</li>
+            <li>M.P. Deisenroth, C.E. Rasmussen, PILCO: a model-based and data-efficient approach to policy search, in: Proceedings of the International Conference on Machine Learning, 2011.</li>
+            <li>K. Javed, R.S. Sutton, The big world hypothesis and the necessity of online continual learning in big worlds (in preparation).</li>
+            <li>M.C. Machado, M.G. Bellemare, M. Bowling, A Laplacian framework for option discovery in reinforcement learning, in: Proceedings of the International Conference on Machine Learning, 2017.</li>
+            <li>M.C. Machado, C. Rosenbaum, X. Guo, M. Liu, G. Tesauro, M. Campbell, Eigenoption discovery through the deep successor representation, in: Proceedings of the International Conference on Learning Representations, 2018.</li>
+            <li>P.-L. Bacon, J. Harb, D. Precup, The option-critic architecture, in: Proceedings of the Association for Advancement of Artificial Intelligence, 2017.</li>
+            <li>H. van Hasselt, Double Q-learning, in: Advances in Neural Information Processing Systems 23, Curran Associates, Inc., 2010, pp. 2613–2621.</li>
+            <li>H. van Hasselt, Insights in Reinforcement Learning: Formal Analysis and Empirical Evaluation of Temporal-Difference Learning, SIKS dissertation series number 2011-04, 2011.</li>
+            <li>R.S. Sutton, M. Bowling, P.M. Pilarski, The Alberta plan for AI research, arXiv:2208.11173, 2022.</li>
+            <li>J. Harb, P.-L. Bacon, M. Klissarov, D. Precup, When waiting is not an option: learning options with a deliberation cost, in: Proceedings of the Association for Advancement of Artificial Intelligence, 2018.</li>
+          </ol>
+        </div>
+      </article>
+    </main>
+
+    <footer id="site-footer" class="mt-auto text-ink/70">
+      <div class="mx-auto w-full max-w-5xl px-6 sm:px-10 lg:px-12">
+        <div class="border-t border-ink/10 py-10">
+          <p class="text-xs tracking-wide text-ink/60">Oak Lab 中文翻译站 · 仅供个人学习</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
